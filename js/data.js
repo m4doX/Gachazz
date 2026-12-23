@@ -1,0 +1,297 @@
+/* Nightfold Vigil — content database.
+   Everything the game is made of: elements, roles, the summon pool,
+   enemy archetypes, zones and the observatory upgrades.
+   Balance formulas live at the bottom of this file. */
+
+const ELEMENTS = {
+  ember:   { name: 'Ember',   glyph: '炎', hue: '#ff8257', soft: '#ffc9a8', deep: '#5a2318' },
+  tide:    { name: 'Tide',    glyph: '水', hue: '#5bb6ff', soft: '#b6e2ff', deep: '#12324f' },
+  verdant: { name: 'Verdant', glyph: '木', hue: '#6fd389', soft: '#bfeec4', deep: '#15402a' },
+  gale:    { name: 'Gale',    glyph: '風', hue: '#7fe3d6', soft: '#c2f4ed', deep: '#143f3d' },
+  lumen:   { name: 'Lumen',   glyph: '光', hue: '#ffd166', soft: '#fff0bd', deep: '#4e3a12' },
+  umbra:   { name: 'Umbra',   glyph: '闇', hue: '#ae8bf5', soft: '#dbc9ff', deep: '#2d1c52' }
+};
+
+/* ember burns verdant, verdant drinks tide, tide drowns ember.
+   lumen and umbra answer each other. */
+const ELEMENT_BEATS = { ember: 'verdant', verdant: 'tide', tide: 'ember', lumen: 'umbra', umbra: 'lumen' };
+
+const ROLES = {
+  striker:  { name: 'Striker',  mark: '◈', atk: 1.26, hp: 0.90, def: 0.95, spd: 104 },
+  guard:    { name: 'Guard',    mark: '◘', atk: 0.76, hp: 1.42, def: 1.45, spd: 92  },
+  mender:   { name: 'Mender',   mark: '✚', atk: 0.86, hp: 1.12, def: 1.05, spd: 98  },
+  arcanist: { name: 'Arcanist', mark: '✦', atk: 1.16, hp: 0.86, def: 0.90, spd: 100 }
+};
+
+const RARITY = {
+  3: { stars: '★★★', hp: 700, atk: 70,  def: 34, cap: 60, dust: 30,  tone: 'r3' },
+  4: { stars: '★★★★', hp: 900, atk: 94, def: 48, cap: 70, dust: 85,  tone: 'r4' },
+  5: { stars: '★★★★★', hp: 1140, atk: 120, def: 62, cap: 80, dust: 220, tone: 'r5' }
+};
+
+/* ---------------------------------------------------------------- roster */
+/* look: hair style + two hair tones, eye tone, skin, crest (head accessory) */
+
+const CHARACTERS = [
+  /* ——— five star ——— */
+  {
+    id: 'kagari', name: 'Kagari', epithet: 'Nine-Tail Ember', rarity: 5,
+    element: 'ember', role: 'striker',
+    look: { hair: 'twintails', h1: '#ff9a6b', h2: '#c94a2d', eye: '#ffd24a', skin: '#ffe2d0', crest: 'ears' },
+    skill: { name: 'Foxfire Waltz', cd: 4, kind: 'multi', hits: 3, mult: 0.82, self: { atk: 0.30, turns: 3 },
+      text: 'Three ribbons of foxfire at one foe, then burns hotter for a while.' },
+    line: 'Keep up, would you? The fire does not wait.'
+  },
+  {
+    id: 'shirayuki', name: 'Shirayuki', epithet: 'Snowfall Oracle', rarity: 5,
+    element: 'tide', role: 'arcanist',
+    look: { hair: 'hime', h1: '#dff0ff', h2: '#8fb9d8', eye: '#73c8f0', skin: '#fdeadf', crest: 'flower' },
+    skill: { name: 'Hoarfrost Veil', cd: 5, kind: 'aoe', mult: 1.42, freeze: 0.55,
+      text: 'Frost over every foe and drag their turn gauges backward.' },
+    line: 'Snow falls the same on everyone. Be still.'
+  },
+  {
+    id: 'yurine', name: 'Yurine', epithet: 'Vesper Lantern', rarity: 5,
+    element: 'lumen', role: 'mender',
+    look: { hair: 'long', h1: '#fff0c0', h2: '#e0b65c', eye: '#8fe0c4', skin: '#ffe6d6', crest: 'halo' },
+    skill: { name: 'Lanternlight', cd: 4, kind: 'heal', mult: 2.3, shield: 0.6,
+      text: 'Mends the whole vigil and leaves a thin coat of light on them.' },
+    line: 'Sit. I will not have you bleeding on the stones.'
+  },
+  {
+    id: 'kuroha', name: 'Kuroha', epithet: 'Moonless Blade', rarity: 5,
+    element: 'umbra', role: 'striker',
+    look: { hair: 'ponytail', h1: '#6b5a96', h2: '#241a3d', eye: '#c9a4ff', skin: '#f5dccd', crest: 'ribbon' },
+    skill: { name: 'Eclipse Step', cd: 4, kind: 'single', mult: 3.5, crit: 0.45,
+      text: 'One cut from the blind side. Almost always finds the seam.' },
+    line: 'Do not look for me. Look at what is missing.'
+  },
+  {
+    id: 'sylvine', name: 'Sylvine', epithet: 'Thornwood Saint', rarity: 5,
+    element: 'verdant', role: 'guard',
+    look: { hair: 'braid', h1: '#a7e0a0', h2: '#3f7a4e', eye: '#f2b3c4', skin: '#f8e0cd', crest: 'horns' },
+    skill: { name: 'Bramble Ward', cd: 5, kind: 'shield', mult: 1.9, taunt: 3, def: 0.25,
+      text: 'Thorn walls over the whole vigil, and she stands in front of them.' },
+    line: 'Behind me. The thorns know whose side they are on.'
+  },
+  {
+    id: 'hinagiku', name: 'Hinagiku', epithet: 'Stormpetal Dancer', rarity: 5,
+    element: 'gale', role: 'arcanist',
+    look: { hair: 'buns', h1: '#c8f6ee', h2: '#5fb3a8', eye: '#ffc46b', skin: '#ffe4d2', crest: 'flower' },
+    skill: { name: 'Gale Chorus', cd: 4, kind: 'aoe', mult: 1.26, haste: 0.32,
+      text: 'A cutting wind over every foe; the vigil moves sooner for it.' },
+    line: 'One, two — and off we go!'
+  },
+
+  /* ——— four star ——— */
+  {
+    id: 'momoka', name: 'Momoka', epithet: 'Peachfire Alchemist', rarity: 4,
+    element: 'ember', role: 'arcanist',
+    look: { hair: 'bob', h1: '#ffc2cf', h2: '#e07a8e', eye: '#ff9a6b', skin: '#ffe6d8', crest: 'goggles' },
+    skill: { name: 'Peachfire Bloom', cd: 4, kind: 'aoe', mult: 1.2, burn: 0.35,
+      text: 'A sweet little detonation that keeps smouldering.' },
+    line: 'It is supposed to pop. That is the whole idea.'
+  },
+  {
+    id: 'nagi', name: 'Nagi', epithet: 'Tidewarden', rarity: 4,
+    element: 'tide', role: 'guard',
+    look: { hair: 'short', h1: '#8fd4ff', h2: '#3b6f9e', eye: '#4fc0d8', skin: '#f2dcc8', crest: 'ribbon' },
+    skill: { name: 'Tidewall', cd: 5, kind: 'shield', mult: 2.1, selfOnly: true, taunt: 4,
+      text: 'Raises a standing wave and dares the field to come at her.' },
+    line: 'The sea takes the first hit. Always has.'
+  },
+  {
+    id: 'suzuri', name: 'Suzuri', epithet: 'Inkwell Scribe', rarity: 4,
+    element: 'umbra', role: 'arcanist',
+    look: { hair: 'hime', h1: '#5b5278', h2: '#201b33', eye: '#9fe0d0', skin: '#f7e1d2', crest: 'flower' },
+    skill: { name: 'Ink Sigil', cd: 4, kind: 'single', mult: 2.5, defDown: 0.22,
+      text: 'Writes a flaw into the target, then leans on it.' },
+    line: 'Hold still. I am getting your name down.'
+  },
+  {
+    id: 'rinne', name: 'Rinne', epithet: 'Dawnbell Knight', rarity: 4,
+    element: 'lumen', role: 'striker',
+    look: { hair: 'ponytail', h1: '#ffe9a8', h2: '#d9a347', eye: '#7fb8ff', skin: '#ffe3cf', crest: 'horns' },
+    skill: { name: 'Dawnbell Charge', cd: 4, kind: 'single', mult: 2.75, crit: 0.2,
+      text: 'A running strike that rings on contact.' },
+    line: 'Morning! I am afraid this part goes badly for you.'
+  },
+  {
+    id: 'kotone', name: 'Kotone', epithet: 'Herbsong Apothecary', rarity: 4,
+    element: 'verdant', role: 'mender',
+    look: { hair: 'braid', h1: '#cfe8a0', h2: '#6f9440', eye: '#8fd0a0', skin: '#fbe2cc', crest: 'flower' },
+    skill: { name: 'Herbsong', cd: 4, kind: 'heal', mult: 1.85,
+      text: 'A hummed remedy. Tastes awful, works quickly.' },
+    line: 'Drink it. No, all of it.'
+  },
+  {
+    id: 'ayame', name: 'Ayame', epithet: 'Irisblade', rarity: 4,
+    element: 'gale', role: 'striker',
+    look: { hair: 'long', h1: '#bba7ef', h2: '#6b5aa8', eye: '#8fe3d4', skin: '#f6ddcb', crest: 'ribbon' },
+    skill: { name: 'Iris Flurry', cd: 4, kind: 'multi', hits: 2, mult: 1.15,
+      text: 'Two cuts so close together they sound like one.' },
+    line: 'Petals first. Then the stem.'
+  },
+  {
+    id: 'mikoto', name: 'Mikoto', epithet: 'Forgeheart Smith', rarity: 4,
+    element: 'ember', role: 'guard',
+    look: { hair: 'buns', h1: '#f0a98a', h2: '#9c4b2f', eye: '#ffcf5e', skin: '#f3d6bd', crest: 'goggles' },
+    skill: { name: 'Forgeguard', cd: 5, kind: 'shield', mult: 1.3, taunt: 3, def: 0.2,
+      text: 'Hammered plate for everyone, and she holds the line.' },
+    line: 'Made it myself. It will hold.'
+  },
+  {
+    id: 'tsukimi', name: 'Tsukimi', epithet: 'Moonviewing Priestess', rarity: 4,
+    element: 'umbra', role: 'mender',
+    look: { hair: 'long', h1: '#d8cdf5', h2: '#7a6bb0', eye: '#ffd98f', skin: '#fde6d8', crest: 'halo' },
+    skill: { name: 'Moonblessing', cd: 4, kind: 'heal', mult: 1.6, shield: 0.5,
+      text: 'Cool light over the vigil, and a little of it stays.' },
+    line: 'The moon is out. Nothing truly ends tonight.'
+  },
+
+  /* ——— three star ——— */
+  {
+    id: 'hana', name: 'Hana', epithet: 'Petal Scout', rarity: 3,
+    element: 'verdant', role: 'striker',
+    look: { hair: 'twintails', h1: '#ffc9d8', h2: '#d87f99', eye: '#8fd0a0', skin: '#ffe4d2', crest: 'flower' },
+    skill: { name: 'Petal Dash', cd: 4, kind: 'single', mult: 1.95, text: 'Quick in, quick out.' },
+    line: 'Scouted it! Mostly!'
+  },
+  {
+    id: 'sora', name: 'Sora', epithet: 'Skyward Apprentice', rarity: 3,
+    element: 'gale', role: 'arcanist',
+    look: { hair: 'short', h1: '#aee0ff', h2: '#5a8fbf', eye: '#9fe8dc', skin: '#f7e0cf', crest: 'ribbon' },
+    skill: { name: 'Updraft', cd: 4, kind: 'aoe', mult: 0.95, text: 'Lifts the whole room an inch, badly.' },
+    line: 'That was on purpose. Probably.'
+  },
+  {
+    id: 'umi', name: 'Umi', epithet: 'Tidepool Acolyte', rarity: 3,
+    element: 'tide', role: 'mender',
+    look: { hair: 'bob', h1: '#9fdcef', h2: '#4d8fa8', eye: '#7fc8e8', skin: '#fbe0cd', crest: 'flower' },
+    skill: { name: 'Brinewater', cd: 4, kind: 'heal', mult: 1.25, text: 'Salt water. It stings, then it helps.' },
+    line: 'Hold still, this is the clean kind.'
+  },
+  {
+    id: 'hotaru', name: 'Hotaru', epithet: 'Firefly Cadet', rarity: 3,
+    element: 'lumen', role: 'striker',
+    look: { hair: 'ponytail', h1: '#ffe9b0', h2: '#cfa04e', eye: '#a8e8c0', skin: '#ffe5d4', crest: 'halo' },
+    skill: { name: 'Lantern Jab', cd: 4, kind: 'single', mult: 1.9, text: 'A bright, rude little strike.' },
+    line: 'I glow when I am nervous. I am always nervous.'
+  },
+  {
+    id: 'kasumi', name: 'Kasumi', epithet: 'Mistveil Sentry', rarity: 3,
+    element: 'umbra', role: 'guard',
+    look: { hair: 'hime', h1: '#8f87b8', h2: '#3a3157', eye: '#c0a8f0', skin: '#f4ddcd', crest: 'horns' },
+    skill: { name: 'Veilguard', cd: 5, kind: 'shield', mult: 1.1, taunt: 3, text: 'Fog and a very stubborn stance.' },
+    line: 'You will not get past. It is the only thing I am good at.'
+  },
+  {
+    id: 'akane', name: 'Akane', epithet: 'Kindling Recruit', rarity: 3,
+    element: 'ember', role: 'striker',
+    look: { hair: 'short', h1: '#ff9f80', h2: '#b8452c', eye: '#ffcf5e', skin: '#ffe0cb', crest: 'ribbon' },
+    skill: { name: 'Kindle', cd: 4, kind: 'single', mult: 1.85, burn: 0.25, text: 'Sets a small, enthusiastic fire.' },
+    line: 'I can do the fire part! Just not the stopping part.'
+  },
+  {
+    id: 'yuzu', name: 'Yuzu', epithet: 'Citrus Hedgewitch', rarity: 3,
+    element: 'verdant', role: 'arcanist',
+    look: { hair: 'buns', h1: '#f5e39a', h2: '#b09438', eye: '#8fd8a8', skin: '#fce4d0', crest: 'flower' },
+    skill: { name: 'Sour Hex', cd: 4, kind: 'aoe', mult: 0.92, defDown: 0.14, text: 'Everything goes a bit bitter.' },
+    line: 'It is a hedge. It has opinions.'
+  },
+  {
+    id: 'shion', name: 'Shion', epithet: 'Harborkeep Novice', rarity: 3,
+    element: 'tide', role: 'guard',
+    look: { hair: 'braid', h1: '#a8c8ef', h2: '#4a6d99', eye: '#7fd0c0', skin: '#f6ddc9', crest: 'goggles' },
+    skill: { name: 'Breakwater', cd: 5, kind: 'shield', mult: 1.15, taunt: 3, text: 'Stands where the water hits hardest.' },
+    line: 'Harbour holds. That is the job.'
+  }
+];
+
+const BY_ID = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
+const POOL = {
+  3: CHARACTERS.filter(c => c.rarity === 3).map(c => c.id),
+  4: CHARACTERS.filter(c => c.rarity === 4).map(c => c.id),
+  5: CHARACTERS.filter(c => c.rarity === 5).map(c => c.id)
+};
+
+/* ----------------------------------------------------------------- zones */
+
+const ZONES = [
+  { name: 'Moonlit Glade',   element: 'verdant', foes: ['Glade Wisp', 'Mossback Slime', 'Thorn Hare'],     boss: 'Hollow Stagheart' },
+  { name: 'Hollow Tideway',  element: 'tide',    foes: ['Drowned Lamp', 'Brine Slime', 'Reefjaw'],          boss: 'Tideborn Leviathan' },
+  { name: 'Cinder Reach',    element: 'ember',   foes: ['Ash Wisp', 'Slagling', 'Emberjaw'],                boss: 'Pyre Magistrate' },
+  { name: 'Shrieking Pass',  element: 'gale',    foes: ['Keening Mote', 'Scourwind', 'Cragtalon'],          boss: 'Stormcrowned Rook' },
+  { name: 'Gilded Sanctum',  element: 'lumen',   foes: ['Votive Mote', 'Gilt Sentinel', 'Choir Shard'],     boss: 'Radiant Inquisitor' },
+  { name: 'Nightfold Abyss', element: 'umbra',   foes: ['Fold Wisp', 'Unlit Slime', 'Starved Wraith'],      boss: 'The Nightfold Itself' }
+];
+
+const FOE_SHAPES = ['wisp', 'slime', 'beast'];
+
+/* ----------------------------------------------------------- observatory */
+
+const UPGRADES = [
+  { id: 'starwell', name: 'Starwell', max: 40, base: 220, growth: 1.33, per: 0.16,
+    text: 'Deepens the well. +16% starlight per minute, each level.' },
+  { id: 'emberforge', name: 'Emberforge', max: 40, base: 200, growth: 1.33, per: 0.16,
+    text: 'Stokes the forge. +16% ember per minute, each level.' },
+  { id: 'prism', name: 'Astral Prism', max: 25, base: 520, growth: 1.38, per: 0.09,
+    text: 'Focuses the vigil. +9% attack for every character, each level.' },
+  { id: 'sigil', name: 'Ward Sigil', max: 25, base: 480, growth: 1.38, per: 0.10,
+    text: 'Reinforces the ward. +10% health for every character, each level.' },
+  { id: 'chrono', name: 'Chronoglass', max: 15, base: 900, growth: 1.45, per: 0.05,
+    text: 'Thins the hour. +5% turn speed for every character, each level.' }
+];
+
+/* -------------------------------------------------------------- formulas */
+
+const F = {
+  /* character stats */
+  statAt(base, level) { return base * (1 + 0.085 * (level - 1)); },
+  resonanceMult(r) { return (1 + 0.08 * r) * (r >= 6 ? 1.25 : 1); },
+  levelCost(level, rarity) {
+    return Math.round(30 * Math.pow(level, 1.35) * (1 + (rarity - 3) * 0.30));
+  },
+
+  /* enemies */
+  foeHp(stage, kind)  {
+    const m = kind === 'boss' ? 4.6 : (kind === 'beast' ? 1.25 : kind === 'slime' ? 1.1 : 0.8);
+    return Math.round(480 * Math.pow(1.118, stage - 1) * m);
+  },
+  foeAtk(stage, kind) {
+    const m = kind === 'boss' ? 1.38 : (kind === 'beast' ? 1.12 : kind === 'wisp' ? 0.9 : 1);
+    return Math.round(44 * Math.pow(1.095, stage - 1) * m);
+  },
+  foeDef(stage)  { return Math.round(22 * Math.pow(1.09, stage - 1)); },
+  foeSpd(kind)   { return kind === 'boss' ? 96 : kind === 'wisp' ? 112 : kind === 'beast' ? 102 : 88; },
+
+  /* a rough number the player can compare against their team power */
+  stageDemand(stage) {
+    return Math.round((F.foeHp(stage, 'beast') * 1.3 + F.foeAtk(stage, 'beast') * 12) / 10) * 10;
+  },
+
+  /* rewards */
+  clearStarlight(stage, boss) { return Math.round((16 + 5.2 * stage) * (boss ? 2.6 : 1)); },
+  clearEmber(stage, boss)     { return Math.round((34 + 12 * stage) * (boss ? 2.6 : 1)); },
+
+  /* idle income per second, from the deepest stage held */
+  idleStarlight(depth) { return 0.40 + 0.30 * depth; },
+  idleEmber(depth)     { return 0.95 + 0.75 * depth; },
+
+  upgradeCost(u, level) { return Math.round(u.base * Math.pow(u.growth, level)); },
+
+  /* damage. defence softens, it never cancels */
+  damage(atk, mult, def, elemMult, critMult) {
+    return Math.max(1, Math.round(atk * mult * elemMult * critMult * (450 / (450 + def))));
+  },
+
+  elementMult(a, b) {
+    if (ELEMENT_BEATS[a] === b) return 1.35;
+    if (ELEMENT_BEATS[b] === a) return 0.78;
+    return 1;
+  }
+};
+
+const COST = { one: 120, ten: 1100 };
+const PITY = { hard: 80, soft: 65, softStep: 0.065, four: 10 };
+const EXCHANGE = { 4: 600, 5: 2400 };

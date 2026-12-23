@@ -1,0 +1,46 @@
+# Nightfold Vigil
+
+An idle summoning game that runs entirely in the browser. No build step, no
+dependencies, no network calls — open `index.html` and it plays.
+
+## The loop
+
+1. **Farm.** The Starwell pours starlight and ember on its own, awake or not,
+   for up to eight hours while the tab is shut. Tapping it in a quick rhythm
+   builds a resonance multiplier and pays more.
+2. **Summon.** Starlight buys pulls at the Nightfold Gate. 22 characters across
+   three rarities, with a pity counter (★5 certain at 80, soft pity from 65)
+   and a vow system — half of every ★5 is the one you vowed to, and the half
+   you miss makes the next one certain.
+3. **Duplicate.** A repeat copy raises that character's resonance to VI, each
+   step adding stats and sharpening their skill. Past VI, copies melt into
+   echo dust, which buys any ★4 or ★5 outright at the Starforge.
+4. **Fight.** A team of four auto-battles through numbered stages: an ATB
+   turn gauge, six elements on a weakness cycle, four roles, and a warden
+   every tenth stage. Every stage you hold raises your passive income, which
+   funds the next round of summons.
+
+## Files
+
+| Path | What is in it |
+| --- | --- |
+| `index.html` | Page structure and the four views |
+| `css/game.css` | The whole visual system; design tokens at the top |
+| `js/data.js` | Characters, elements, zones, upgrades, balance formulas |
+| `js/portrait.js` | Every portrait and enemy, drawn as parameterised SVG |
+| `js/engine.js` | Save state, idle income, summon pool, auto-battle |
+| `js/ui.js` | Rendering and input |
+| `js/main.js` | Starfield, the clock, boot |
+
+Nothing loads an image. Every face in the game is generated from a handful of
+parameters in `js/data.js` — hair style, two hair tones, eye colour, skin,
+head crest — and drawn by `portraitSVG()`.
+
+## Tuning it
+
+Balance lives in one place: the `F` object at the bottom of `js/data.js`.
+Enemy health, attack and defence curves, level costs, idle rates and reward
+sizes are all there. `UPGRADES` sets the Observatory's cost curves and effects.
+
+Saves are kept in `localStorage` under `nightfold.vigil.v1`, in this browser
+only. "Erase this save" in the Observatory clears it.
