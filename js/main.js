@@ -83,7 +83,19 @@ function loop() {
   }
   /* the shop's prices and rite timers go stale otherwise; slow enough not to fight clicks */
   if (view === 'store' && ++shopTick >= 30) { shopTick = 0; renderStore(); }
-  if (++saveTick >= 100) { saveTick = 0; save(); }
+  if (++saveTick >= 100) {
+    saveTick = 0;
+    save();
+    if (typeof cloudPush === 'function') cloudPush();   /* no-op unless signed in */
+  }
+}
+
+/* Redraw every view against whatever is now in `state` — used after a cloud
+   save replaces the local one. */
+function rebootViews() {
+  renderBar(); renderTabs(); renderWell(); renderVigilChrome();
+  renderSummon(); renderKeep(); renderStore(); renderObservatory();
+  startBattle(state.stage); buildArena();
 }
 
 /* ------------------------------------------------------------------- boot */
@@ -122,7 +134,10 @@ function start(hot) {
 
   setInterval(loop, TICK);
   addEventListener('beforeunload', save);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { save(); if (typeof cloudPush === 'function') cloudPush(); }
+  });
+  if (typeof cloudInit === 'function') cloudInit();
 
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
     window.claude.hot.snapshot(() => JSON.parse(JSON.stringify(state)));

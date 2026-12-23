@@ -590,12 +590,30 @@ function wire() {
     }
   });
 
+  $('account').addEventListener('click', () => {
+    if (!cloudPossible()) return;
+    if (CLOUD.user) signOutCloud(); else openAuth('in');
+  });
+  $('auth-go').addEventListener('click', submitAuth);
+  $('auth-cancel').addEventListener('click', () => { $('authbox').hidden = true; });
+  $('auth-swap').addEventListener('click', () => {
+    $('auth-mode').value = $('auth-mode').value === 'up' ? 'in' : 'up';
+    $('auth-err').textContent = ''; paintAuth();
+  });
+  $('authbox').addEventListener('keydown', e => { if (e.key === 'Enter') submitAuth(); });
+  $('pick-take-cloud').addEventListener('click', takeCloudSave);
+  $('pick-keep-local').addEventListener('click', keepLocalSave);
+
   $('reveal-close').addEventListener('click', () => { $('reveal').hidden = true; });
   $('reveal-again').addEventListener('click', () => { $('reveal').hidden = true; doSummon(10); });
   $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('sheet').hidden = true; });
   $('reveal').addEventListener('click', e => { if (e.target.id === 'reveal') $('reveal').hidden = true; });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { $('sheet').hidden = true; $('reveal').hidden = true; $('welcome').hidden = true; }
+    if (e.key === 'Escape') {
+      $('sheet').hidden = true; $('reveal').hidden = true;
+      $('welcome').hidden = true; $('authbox').hidden = true;
+      /* the save picker stays: it must be answered */
+    }
   });
 
   $('pull-1').addEventListener('click', () => doSummon(1));

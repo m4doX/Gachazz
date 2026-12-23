@@ -19,6 +19,7 @@
     <div class="brand">
       <h1>Nightfold Vigil</h1>
       <span class="sub">an idle summoning game</span>
+      <button class="btn quiet" id="account" hidden>Sign in to save</button>
     </div>
     <div class="purse" id="purse"></div>
     <div class="boons" id="boons"></div>
@@ -168,12 +169,52 @@
   </div>
 </div>
 
+<div id="authbox" hidden>
+  <div class="box">
+    <h2 id="auth-title">Sign in</h2>
+    <p id="auth-note"></p>
+    <input type="hidden" id="auth-mode" value="in">
+    <label class="fld"><span>Email</span>
+      <input type="email" id="auth-email" autocomplete="email" placeholder="you@example.com"></label>
+    <label class="fld"><span>Password</span>
+      <input type="password" id="auth-pass" autocomplete="current-password" placeholder="at least 8 characters"></label>
+    <p class="err" id="auth-err" role="alert"></p>
+    <div class="acts">
+      <button class="btn gold" id="auth-go">Sign in</button>
+      <button class="btn quiet" id="auth-cancel">Not now</button>
+    </div>
+    <button class="linkish" id="auth-swap">Create an account instead</button>
+  </div>
+</div>
+
+<div id="picksave" hidden>
+  <div class="box wide">
+    <h2>Two saves found</h2>
+    <p>This device and your account disagree. Pick the one to keep — the other is replaced.</p>
+    <div class="twoup">
+      <div>
+        <h3>On this device</h3>
+        <div id="pick-local"></div>
+        <button class="btn" id="pick-keep-local">Keep this device</button>
+      </div>
+      <div>
+        <h3>In your account</h3>
+        <div id="pick-cloud"></div>
+        <button class="btn gold" id="pick-take-cloud">Use the cloud save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toasts"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
 <script src="js/data.js"></script>
 <script src="js/portrait.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

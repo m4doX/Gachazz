@@ -568,3 +568,52 @@ footer.credits button:hover { color: var(--rose); }
   font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
   color: var(--faint); margin-bottom: 9px; font-family: var(--body); font-weight: 500;
 }
+
+/* ------------------------------------------------------ accounts and saves */
+
+#account { margin-left: auto; font-size: 12.5px; }
+#account.on { border-color: var(--jade); color: var(--jade); }
+#account:disabled { opacity: .55; cursor: default; }
+
+#authbox, #picksave {
+  position: fixed; inset: 0; z-index: 78; background: rgba(6,7,14,.9);
+  display: grid; place-items: center; padding: 18px; overflow-y: auto;
+}
+#authbox[hidden], #picksave[hidden] { display: none; }
+#authbox .box, #picksave .box {
+  background: var(--ink-2); border: 1px solid var(--line-2); border-radius: 14px;
+  padding: 22px; max-width: 380px; width: 100%;
+}
+#picksave .box.wide { max-width: 620px; }
+#authbox h2, #picksave h2 { color: var(--gold-hi); font-size: 19px; margin-bottom: 6px; }
+#authbox p, #picksave p { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; line-height: 1.6; }
+
+.fld { display: block; margin-bottom: 11px; }
+.fld span {
+  display: block; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--faint); margin-bottom: 5px;
+}
+.fld input {
+  width: 100%; background: var(--ink); border: 1px solid var(--line-2); border-radius: 9px;
+  padding: 9px 11px; color: var(--paper); font-family: var(--body); font-size: 14px;
+}
+.fld input:focus { outline: 2px solid var(--gold-hi); outline-offset: 1px; border-color: var(--gold); }
+#authbox .err { color: var(--rose); font-size: 12.5px; min-height: 18px; margin: 0 0 10px; }
+#authbox .acts { display: flex; gap: 8px; }
+#authbox .acts .btn { flex: 1 1 0; }
+.linkish {
+  display: block; width: 100%; margin-top: 12px; background: none; border: 0;
+  color: var(--muted); font-size: 12px; text-decoration: underline; padding: 4px;
+}
+.linkish:hover { color: var(--paper); }
+
+.twoup { display: grid; gap: 14px; }
+@media (min-width: 560px) { .twoup { grid-template-columns: 1fr 1fr; } }
+.twoup > div {
+  background: var(--ink-3); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+}
+.twoup h3 { font-size: 14px; color: var(--paper); margin-bottom: 8px; }
+.twoup .btn { width: 100%; margin-top: 10px; }
+.twoup .haul { display: grid; gap: 4px; }
+.twoup .haul div { display: flex; justify-content: space-between; font-size: 12.5px; border-bottom: 1px dotted var(--line); padding: 3px 0; }
+.twoup .haul span { color: var(--muted); }
