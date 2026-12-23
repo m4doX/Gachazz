@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nightfold Vigil</title>
-<meta name="claude:search" content="Nightfold Vigil is a browser idle game. A starlight well earns currency even while the tab is shut; you spend it summoning cute anime characters at a gacha gate, and duplicates raise their resonance instead of being wasted. A team of four auto-battles through numbered stages against wisps, slimes and wardens, and every stage you hold raises your passive income. It has a pity counter, an echo-dust exchange and observatory upgrades, in a dark gold-and-indigo night theme. Similar to an AFK idle RPG or a gacha collection game.">
+<meta name="claude:search" content="Nightfold Vigil is a browser idle game. A starlight well earns currency even while the tab is shut; you spend it summoning cute anime characters at a gacha gate, and duplicates raise their resonance. A four-slot team auto-battles numbered stages against wisps, slimes and warden bosses, and every stage you hold raises your passive income. A store sells weapons, timed rites and bought duplicates. It has a pity counter, an echo-dust exchange and observatory upgrades, in a dark gold-and-indigo night theme. Like an AFK idle RPG or gacha collection game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@
       <span class="sub">an idle summoning game</span>
     </div>
     <div class="purse" id="purse"></div>
+    <div class="boons" id="boons"></div>
     <nav id="tabs" role="tablist"></nav>
   </div>
 
@@ -78,11 +79,6 @@
         ★3 — everything else. A duplicate raises resonance to VI, then becomes echo dust.
       </p>
     </div>
-
-    <div class="panel">
-      <header><h2>The Starforge</h2><span class="hint" id="forge-note"></span></header>
-      <div class="exrow" id="forge-list"></div>
-    </div>
   </section>
 
   <!-- ───────────────────────────────────────────────────────── the keep -->
@@ -95,6 +91,33 @@
       <header><h2>The roster</h2><span class="hint" id="keep-count"></span></header>
       <div class="filters" id="filters" style="margin-bottom:12px"></div>
       <div class="grid" id="roster"></div>
+    </div>
+  </section>
+
+  <!-- ──────────────────────────────────────────────────────── the store -->
+  <section class="view deck" id="v-store" role="tabpanel" aria-label="Store" hidden>
+    <div class="panel">
+      <header>
+        <h2>The Armoury</h2>
+        <span class="hint">One armament to a character. Buy a second copy to arm someone else &mdash; each copy costs more than the last. Assign them from a character&rsquo;s page in the Keep.</span>
+      </header>
+      <div class="shop" id="shop-arms"></div>
+    </div>
+
+    <div class="panel">
+      <header>
+        <h2>Rites</h2>
+        <span class="hint">Paid for in starlight, so every rite is a summon you chose not to take. Buying one again extends it.</span>
+      </header>
+      <div class="shop" id="shop-rites"></div>
+    </div>
+
+    <div class="panel">
+      <header><h2>The Starforge</h2><span class="hint" id="forge-note"></span></header>
+      <h3 class="subhead">Deepen a resonance</h3>
+      <div class="exrow" id="forge-dupes"></div>
+      <h3 class="subhead" style="margin-top:16px">Recruit outright</h3>
+      <div class="exrow" id="forge-list"></div>
     </div>
   </section>
 

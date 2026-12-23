@@ -9,6 +9,7 @@ let rosterFilter = 'all';
 let sheetId = null;
 let arenaBuilt = null;      /* the battle object whose DOM is on screen */
 let newSince = {};          /* ids summoned this session, for the badge */
+let lastTabSig = '';        /* tab markup only rebuilds when the badges change */
 
 /* ------------------------------------------------------------------ chrome */
 
@@ -31,18 +32,35 @@ function renderBar() {
       <span class="v num">${fmt(state.ember)}<span class="rate">+${fmtRate(r.ember)}/s</span></span></span></div>
     <div class="chip dust"><span class="glyph">◇</span><span>
       <span class="k">Echo dust</span><span class="v num">${fmt(state.dust)}</span></span></div>
+    <div class="chip seal"><span class="glyph">✶</span><span>
+      <span class="k">Warden seals</span><span class="v num">${fmt(state.seals)}</span></span></div>
     <div class="chip power"><span class="glyph">◈</span><span>
       <span class="k">Vigil power</span><span class="v num">${fmt(teamPower())}</span></span></div>`;
+
+  const live = activeRites();
+  $('boons').innerHTML = live.map(r =>
+    `<span class="boon">${esc(r.name)} <b>${fmtTime(riteLeft(r.id))}</b></span>`).join('');
 }
+
+/* ★5 breathes, ★4 is lit, ★3 and below stay plain. */
+function glow(rarity) { return rarity >= 5 ? ' rar-5' : rarity === 4 ? ' rar-4' : ' rar-3'; }
 
 function renderTabs() {
   const canPull = state.starlight >= COST.one;
+  const canShop = WEAPONS.some(w => {
+    const p = armPrice(w.id);
+    return state.ember >= p.ember && state.seals >= p.seals;
+  }) || RITES.some(r => state.starlight >= r.cost);
   const tabs = [
     ['vigil', 'Vigil', 'the field'],
     ['summon', 'Summon', 'the gate', canPull],
     ['keep', 'Keep', 'your roster'],
+    ['store', 'Store', 'arms & rites', canShop],
     ['observatory', 'Observatory', 'upgrades']
   ];
+  const sig = view + '|' + tabs.map(t => t[3] ? 1 : 0).join('');
+  if (sig === lastTabSig) return;      /* rebuilding steals keyboard focus */
+  lastTabSig = sig;
   $('tabs').innerHTML = tabs.map(([id, label, sub, dot]) =>
     `<button role="tab" aria-selected="${view === id}" data-tab="${id}">
        ${label}${dot ? '<span class="dot"></span>' : ''}<span class="n">${sub}</span></button>`).join('');
@@ -50,10 +68,11 @@ function renderTabs() {
 
 function show(id) {
   view = id;
-  ['vigil', 'summon', 'keep', 'observatory'].forEach(v => { $('v-' + v).hidden = v !== id; });
+  ['vigil', 'summon', 'keep', 'store', 'observatory'].forEach(v => { $('v-' + v).hidden = v !== id; });
   renderTabs();
   if (id === 'summon') renderSummon();
   if (id === 'keep') renderKeep();
+  if (id === 'store') renderStore();
   if (id === 'observatory') renderObservatory();
   if (id === 'vigil') renderVigilChrome();
 }
@@ -84,8 +103,9 @@ function renderVigilChrome() {
 function unitMarkup(u) {
   const art = u.side === 'ally' ? portraitSVG(u.ch) : u.art;
   const el = ELEMENTS[u.element];
+  const ring = u.side === 'ally' ? glow(u.ch.rarity) : '';
   return `<div class="unit ${u.side}" data-key="${u.key}">
-      <div class="frame">${art}</div>
+      <div class="frame${ring}">${art}</div>
       <div class="pops"></div>
       <div class="nm">${esc(u.name)}</div>
       <div class="el" style="color:${el.hue}">${el.glyph} ${u.side === 'ally' ? ROLES[u.role].name : (u.boss ? 'Warden' : 'Foe')}</div>
@@ -148,10 +168,11 @@ function showOutcome(out) {
   }
   b.innerHTML = out.won
     ? `<div class="big">Stage ${out.stage} cleared</div>
-       <div class="small">+${fmt(out.star)} ⟡ &nbsp; +${fmt(out.ember)} ✦${out.firstClear ? ' &nbsp;· first clear bonus' : ''}</div>`
+       <div class="small">+${fmt(out.star)} ⟡ &nbsp; +${fmt(out.ember)} ✦${out.seals ? ' &nbsp; +' + out.seals + ' ✶' : ''}${out.firstClear ? ' &nbsp;· first clear bonus' : ''}</div>`
     : `<div class="big">The vigil falls</div>
        <div class="small">Falling back to stage ${out.next}. Level up, or push the Observatory.</div>`;
   if (out.firstClear) toast('Stage ' + out.stage + ' held. Idle income is up.', 'gold');
+  if (out.seals) toast('The warden yields ' + out.seals + ' warden seals.', 'gold');
   if (!out.won) toast('Wiped on stage ' + out.stage + '. Farming stage ' + out.next + '.', 'bad');
 }
 
@@ -202,7 +223,7 @@ function renderSummon() {
 
   $('vow').innerHTML = POOL[5].map(id => {
     const c = BY_ID[id];
-    return `<button data-vow="${id}" aria-pressed="${state.focus === id}" title="${esc(c.epithet)}">
+    return `<button class="rar-5" data-vow="${id}" aria-pressed="${state.focus === id}" title="${esc(c.epithet)}">
       ${portraitSVG(c)}<div class="nm">${esc(c.name)}</div></button>`;
   }).join('');
 
@@ -217,15 +238,6 @@ function renderSummon() {
   $('pull-1').innerHTML = `Summon once<span class="sub">${COST.one} ⟡</span>`;
   $('pull-10').innerHTML = `Summon ten<span class="sub">${COST.ten} ⟡ · one ★4 or better guaranteed</span>`;
 
-  const forgeable = CHARACTERS.filter(c => c.rarity >= 4);
-  $('forge-list').innerHTML = forgeable.map(c => {
-    const price = EXCHANGE[c.rarity];
-    return `<button class="btn quiet" data-forge="${c.id}" ${state.dust < price ? 'disabled' : ''}>
-      ${esc(c.name)} <span style="color:var(--lilac)">${price} ◇</span></button>`;
-  }).join('');
-  $('forge-note').textContent = state.dust
-    ? `You hold ${fmt(state.dust)} echo dust. Duplicates past resonance VI become dust.`
-    : 'Duplicates raise resonance. Past resonance VI they melt into echo dust, which buys anyone here outright.';
 }
 
 function doSummon(n) {
@@ -241,7 +253,7 @@ function doSummon(n) {
   }
   $('reveal-sheet').innerHTML = res.map((r, i) => {
     const c = r.ch;
-    return `<div class="card r${r.rarity}" style="animation-delay:${i * 90}ms">
+    return `<div class="card r${r.rarity}${glow(r.rarity)}" style="animation-delay:${i * 90}ms">
       ${portraitSVG(c)}
       <div class="tag">
         <span class="pip">${RARITY[r.rarity].stars}</span>
@@ -264,7 +276,7 @@ function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n] || n; }
 function cardMarkup(id, owned) {
   const c = BY_ID[id], o = state.owned[id];
   const inTeam = state.team.indexOf(id) >= 0;
-  return `<button class="rc ${owned ? 'own-' + c.rarity : 'locked'}" data-char="${id}">
+  return `<button class="rc ${owned ? 'own-' + c.rarity : 'locked'}${glow(c.rarity)}" data-char="${id}">
     <span class="stars">${RARITY[c.rarity].stars}</span>
     ${owned && o.res ? `<span class="res">R${roman(o.res)}</span>` : ''}
     ${portraitSVG(c)}
@@ -284,7 +296,7 @@ function renderKeep() {
     const id = state.team[i];
     if (!id) return `<button class="slot" data-slot="${i}"><span class="empty">Empty post<br>tap to fill</span></button>`;
     const c = BY_ID[id];
-    return `<button class="slot filled" data-slot="${i}" style="border-color:${ELEMENTS[c.element].hue}66">
+    return `<button class="slot filled${glow(c.rarity)}" data-slot="${i}">
       ${portraitSVG(c)}<div class="nm">${esc(c.name)} · ${fmt(unitPower(id))}</div></button>`;
   }).join('');
 
@@ -357,9 +369,10 @@ function openSheet(id) {
       <div><span>Resonance</span><span>${o.res ? roman(o.res) : '—'} ${o.res ? '(+' + Math.round((F.resonanceMult(o.res) - 1) * 100) + '%)' : ''}</span></div>
     </div>
     <div class="skillbox">
-      <div class="sn">${esc(c.skill.name)} <span style="color:var(--muted);font-size:11.5px">· every ${c.skill.cd} turns</span></div>
+      <div class="sn">${esc(c.skill.name)} <span style="color:var(--muted);font-size:11.5px">· every ${Math.max(2, c.skill.cd - (s.cdCut || 0))} turns</span></div>
       <div class="sd">${esc(c.skill.text)}</div>
     </div>
+    ${armRow(id, o)}
     <div class="acts">
       <button class="btn gold" data-lv="1" ${maxed || state.ember < cost ? 'disabled' : ''}>
         Level up<span class="sub">${maxed ? 'at cap' : fmt(cost) + ' ✦'}</span></button>
@@ -369,6 +382,91 @@ function openSheet(id) {
       <button class="btn quiet" data-close="1">Close</button>
     </div>`;
   $('sheet').hidden = false;
+}
+
+function armRow(id, o) {
+  const equipped = o.arm && WEAP[o.arm] ? WEAP[o.arm] : null;
+  const options = WEAPONS.filter(w => armsFree(w.id) > 0 || o.arm === w.id);
+  return `<div class="armrow">
+    <div class="lab">Armament</div>
+    <div class="cur ${equipped ? '' : 'none'}">
+      ${equipped ? esc(equipped.name) + ' — ' + modLines(equipped.mods) : 'None carried'}
+    </div>
+    <div class="armpick">
+      ${options.map(w => `<button data-equip="${id}:${w.id}" aria-pressed="${o.arm === w.id}"
+          title="${esc(modLines(w.mods))}">${esc(w.name)}</button>`).join('')}
+      ${o.arm ? `<button data-equip="${id}:">Take it back</button>` : ''}
+      ${options.length ? '' : '<span style="font-size:11.5px;color:var(--muted)">Nothing spare in the armoury. Forge one in the Store.</span>'}
+    </div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ store */
+
+function priceTag(p) {
+  const bits = [];
+  if (p.ember) bits.push(`<span class="emb">${fmt(p.ember)} ✦</span>`);
+  if (p.seals) bits.push(`<span class="seal">${p.seals} ✶</span>`);
+  return `<span class="price">${bits.join(' &nbsp;')}</span>`;
+}
+
+function renderStore() {
+  /* armoury */
+  $('shop-arms').innerHTML = WEAPONS.map(w => {
+    const p = armPrice(w.id), have = armsOwned(w.id), free = armsFree(w.id);
+    const can = state.ember >= p.ember && state.seals >= p.seals;
+    return `<div class="item rar-${w.rarity}">
+      <div class="icon">${weaponSVG(w.kind, w.rarity)}</div>
+      <div>
+        <span class="pip">${RARITY[w.rarity].stars}</span>
+        <h3>${esc(w.name)}</h3>
+        <span class="eff">${modLines(w.mods)}</span>
+        <p>${esc(w.text)}</p>
+        ${have ? `<p class="held">You own ${have} · ${free} unassigned</p>` : ''}
+      </div>
+      <button class="btn buy ${can ? 'gold' : ''}" data-arm="${w.id}" ${can ? '' : 'disabled'}>
+        ${have ? 'Forge another' : 'Forge'}<span class="sub">${priceTag(p)}</span></button>
+    </div>`;
+  }).join('');
+
+  /* rites */
+  $('shop-rites').innerHTML = RITES.map(r => {
+    const left = riteLeft(r.id), can = state.starlight >= r.cost;
+    return `<div class="item rar-3" style="grid-template-columns:1fr">
+      <div>
+        <h3>${esc(r.name)}</h3>
+        <span class="eff">${r.mins} minutes${left ? ' · ' + fmtTime(left) + ' still running' : ''}</span>
+        <p>${esc(r.text)}</p>
+      </div>
+      <button class="btn buy ${can ? 'gold' : ''}" data-rite="${r.id}" ${can ? '' : 'disabled'}>
+        ${left ? 'Extend' : 'Observe'}<span class="sub"><span class="price">${fmt(r.cost)} ⟡</span></span></button>
+    </div>`;
+  }).join('');
+
+  /* starforge: deepen what you have, or recruit what you do not */
+  const mine = Object.keys(state.owned).sort((a, b) =>
+    BY_ID[b].rarity - BY_ID[a].rarity || BY_ID[a].name.localeCompare(BY_ID[b].name));
+  $('forge-dupes').innerHTML = mine.map(id => {
+    const c = BY_ID[id], o = state.owned[id], price = dupePriceFor(id);
+    if (price === null) return `<button class="btn quiet" disabled>${esc(c.name)} · resonance VI</button>`;
+    return `<button class="btn quiet" data-dupe="${id}" ${state.dust < price ? 'disabled' : ''}>
+      ${esc(c.name)} <span style="color:var(--muted)">R${o.res} → R${o.res + 1}</span>
+      <span class="dst">${fmt(price)} ◇</span></button>`;
+  }).join('');
+
+  const missing = CHARACTERS.filter(c => c.rarity >= 4 && !state.owned[c.id]);
+  $('forge-list').innerHTML = missing.length
+    ? missing.map(c => {
+        const price = EXCHANGE[c.rarity];
+        return `<button class="btn quiet" data-forge="${c.id}" ${state.dust < price ? 'disabled' : ''}>
+          ${esc(c.name)} <span style="color:var(--r${c.rarity})">${RARITY[c.rarity].stars}</span>
+          <span class="dst">${fmt(price)} ◇</span></button>`;
+      }).join('')
+    : '<p class="hint" style="margin:0">Every ★4 and ★5 is already yours. Spend dust on resonance instead.</p>';
+
+  $('forge-note').textContent = state.dust
+    ? `You hold ${fmt(state.dust)} echo dust.`
+    : 'Duplicates raise resonance to VI. Past that they melt into echo dust, which is spent here.';
 }
 
 /* ------------------------------------------------------------- observatory */
@@ -404,7 +502,7 @@ function renderObservatory() {
 
 function wire() {
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close]');
+    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip]');
 
     if (e.target.closest('#crystal')) {
       const r = channel();
@@ -458,7 +556,36 @@ function wire() {
       if (!g) { toast('Not enough echo dust.', 'bad'); return; }
       newSince[g.id] = true;
       toast(g.fresh ? g.ch.name + ' joins the vigil.' : g.ch.name + ' — resonance ' + roman(g.res) + '.', 'gold');
-      renderSummon(); renderBar(); save();
+      renderStore(); renderBar(); renderTabs(); save();
+      return;
+    }
+    if (t.dataset.dupe) {
+      const g = buyDupe(t.dataset.dupe);
+      if (!g) { toast('Not enough echo dust.', 'bad'); return; }
+      toast(g.ch.name + ' resonates to ' + roman(g.res) + '.', 'gold');
+      renderStore(); renderBar(); renderKeep(); save();
+      return;
+    }
+    if (t.dataset.arm) {
+      const w = WEAP[t.dataset.arm];
+      if (!buyWeapon(t.dataset.arm)) { toast('Not enough to pay for it.', 'bad'); return; }
+      toast(w.name + ' forged. Assign it from the Keep.', 'gold');
+      renderStore(); renderBar(); renderTabs(); save();
+      return;
+    }
+    if (t.dataset.rite) {
+      const r = RITE[t.dataset.rite];
+      if (!buyRite(t.dataset.rite)) { toast('Not enough starlight.', 'bad'); return; }
+      toast(r.name + ' is in effect for ' + r.mins + ' minutes.', 'good');
+      renderStore(); renderBar(); renderTabs(); save();
+      return;
+    }
+    if (t.dataset.equip !== undefined) {
+      const [cid, wid] = t.dataset.equip.split(':');
+      if (!equipWeapon(cid, wid || null)) { toast('No spare copy of that armament.', 'bad'); return; }
+      toast(wid ? BY_ID[cid].name + ' takes up the ' + WEAP[wid].name + '.'
+                : BY_ID[cid].name + ' sets the armament down.');
+      openSheet(cid); renderBar(); renderKeep(); renderVigilChrome(); save();
       return;
     }
   });

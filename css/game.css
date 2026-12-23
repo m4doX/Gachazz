@@ -169,7 +169,7 @@ nav#tabs button .dot {
 .unit .frame {
   position: relative; border-radius: 10px; overflow: hidden;
   border: 1px solid var(--line); background: #0b0c18;
-  aspect-ratio: 6 / 7;
+  aspect-ratio: 4 / 5;
 }
 .unit.foe .frame { aspect-ratio: 1 / 1; }
 .unit .frame svg { display: block; width: 100%; height: 100%; }
@@ -308,8 +308,6 @@ nav#tabs button .dot {
 .card svg { width: 100%; display: block; }
 .card .tag { font-size: 10.5px; padding: 4px 5px 6px; text-align: center; }
 .card .tag .nm { display: block; font-size: 11.5px; color: var(--paper); }
-.card.r4 { border-color: var(--r4); box-shadow: 0 0 14px rgba(169,154,242,.3); }
-.card.r5 { border-color: var(--r5); box-shadow: 0 0 10px rgba(240,192,112,.3), 0 0 34px rgba(240,192,112,.3); }
 .card.r5 .tag .nm { color: var(--gold-hi); }
 .card .pip { display: block; font-size: 10px; color: var(--muted); letter-spacing: .06em; }
 .card.r5 .pip { color: var(--gold); }
@@ -338,8 +336,6 @@ nav#tabs button .dot {
   overflow: hidden; text-align: left; padding: 0; position: relative; display: block; width: 100%;
 }
 .rc:hover { border-color: var(--line-2); }
-.rc.own-4 { border-color: rgba(169,154,242,.5); }
-.rc.own-5 { border-color: rgba(240,192,112,.6); }
 .rc.locked { opacity: .4; filter: grayscale(.85); }
 .rc svg { width: 100%; display: block; }
 .rc .meta { padding: 6px 7px 8px; }
@@ -368,7 +364,7 @@ nav#tabs button .dot {
 .filters button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-hi); }
 
 /* team strip */
-.team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.team { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 580px; }
 .slot {
   background: var(--ink-3); border: 1px dashed var(--line-2); border-radius: 10px;
   overflow: hidden; padding: 0; text-align: center; position: relative; min-height: 96px;
@@ -494,3 +490,81 @@ footer.credits button:hover { color: var(--rose); }
 
 .card.r4 .pip { color: var(--r4); }
 .card.r3 .pip { color: var(--r3); }
+
+
+/* ------------------------------------------------------------ rarity glow */
+/* ★5 breathes, ★4 sits lit, ★3 is left plain. Applied to any framed portrait:
+   roster cards, team posts, arena units, vow picks, summon cards, the sheet. */
+
+.rar-5 {
+  border-color: var(--r5) !important;
+  box-shadow: 0 0 0 1px rgba(240,192,112,.6), 0 0 15px rgba(240,192,112,.38),
+              inset 0 0 18px rgba(240,192,112,.1);
+  animation: rar5 3.4s ease-in-out infinite;
+}
+@keyframes rar5 {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(240,192,112,.55), 0 0 13px rgba(240,192,112,.32),
+                         inset 0 0 16px rgba(240,192,112,.09); }
+  50%      { box-shadow: 0 0 0 1px rgba(255,217,158,.95), 0 0 27px rgba(240,192,112,.62),
+                         inset 0 0 24px rgba(240,192,112,.2); }
+}
+.rar-4 {
+  border-color: var(--r4) !important;
+  box-shadow: 0 0 0 1px rgba(169,154,242,.42), 0 0 12px rgba(169,154,242,.3);
+}
+.rc.rar-5, .rc.rar-4 { border-style: solid; }
+.rc.locked.rar-5, .rc.locked.rar-4 { box-shadow: none; animation: none; border-color: var(--line) !important; }
+
+/* ------------------------------------------------------------------ store */
+
+.shop { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); }
+.item {
+  display: grid; grid-template-columns: 54px 1fr; gap: 11px; align-items: start;
+  background: var(--ink-3); border: 1px solid var(--line); border-radius: 10px; padding: 11px;
+}
+.item .icon { border-radius: 8px; overflow: hidden; background: #0b0c18; border: 1px solid var(--line); }
+.item .icon svg { width: 100%; display: block; }
+.item h3 { font-size: 13.5px; }
+.item .pip { font-size: 9.5px; letter-spacing: -1px; display: block; }
+.item.rar-5 .pip { color: var(--r5); } .item.rar-4 .pip { color: var(--r4); } .item.rar-3 .pip { color: var(--r3); }
+.item .eff { font-size: 11.5px; color: var(--jade); display: block; margin-top: 2px; line-height: 1.45; }
+.item p { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.item .held { font-size: 11px; color: var(--faint); }
+.item .buy { grid-column: 1 / -1; width: 100%; text-align: center; margin-top: 2px; }
+.price .seal { color: var(--rose); }
+.price .emb { color: #ffac7a; }
+.price .dst { color: var(--lilac); }
+
+.boons { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.boon {
+  font-size: 11px; border: 1px solid rgba(118,214,173,.55); color: var(--jade);
+  border-radius: 999px; padding: 2px 10px; background: rgba(118,214,173,.09);
+}
+.boon b { color: #c9f3e2; }
+
+.chip.seal .v { color: var(--rose); } .chip.seal .glyph { color: var(--rose); }
+
+/* armament row on the character sheet */
+.armrow { margin: 0 14px 12px; background: var(--ink-3); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.armrow .lab { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.armrow .cur { font-family: var(--display); font-size: 14px; color: var(--gold-hi); }
+.armrow .cur.none { color: var(--muted); font-family: var(--body); font-size: 13px; }
+.armpick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.armpick button {
+  background: var(--ink-4); border: 1px solid var(--line-2); border-radius: 8px;
+  padding: 4px 10px; font-size: 11.5px; color: var(--paper);
+}
+.armpick button:hover:not(:disabled) { border-color: var(--gold); }
+.armpick button:disabled { opacity: .4; cursor: not-allowed; }
+.armpick button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-hi); }
+
+@media (max-width: 620px) {
+  .shop { grid-template-columns: 1fr; }
+  nav#tabs button { font-size: 11.5px; letter-spacing: 0; }
+  nav#tabs button .n { display: none; }
+}
+
+.subhead {
+  font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--faint); margin-bottom: 9px; font-family: var(--body); font-weight: 500;
+}

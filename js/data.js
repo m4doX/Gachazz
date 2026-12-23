@@ -228,6 +228,56 @@ const ZONES = [
 
 const FOE_SHAPES = ['wisp', 'slime', 'beast'];
 
+/* --------------------------------------------------------------- armoury */
+/* Weapons are bought, not summoned. One to a character; buy again to arm
+   another. Each copy costs more than the last. */
+
+const WEAPONS = [
+  { id: 'dawnward', name: 'Dawnward Edge', rarity: 3, kind: 'sword', ember: 2600, seals: 0,
+    mods: { atk: 0.12 }, text: 'A clean soldier\u2019s blade, nothing clever about it.' },
+  { id: 'tidebreak', name: 'Tidebreak Guard', rarity: 3, kind: 'shield', ember: 2600, seals: 0,
+    mods: { hp: 0.18 }, text: 'Heavy, honest, and always in the way.' },
+  { id: 'emberfang', name: 'Emberfang', rarity: 4, kind: 'sword', ember: 19000, seals: 1,
+    mods: { atk: 0.22, crit: 0.08 }, text: 'Holds an edge of heat long after the forge.' },
+  { id: 'censer', name: 'Moonlit Censer', rarity: 4, kind: 'staff', ember: 19000, seals: 1,
+    mods: { hp: 0.26, def: 0.14 }, text: 'Smoke that settles over wounds and stays there.' },
+  { id: 'needle', name: 'Chrono Needle', rarity: 4, kind: 'needle', ember: 24000, seals: 2,
+    mods: { spd: 0.15 }, text: 'Thins the moment just before a strike.' },
+  { id: 'starcleaver', name: 'Starcleaver', rarity: 5, kind: 'greatsword', ember: 130000, seals: 6,
+    mods: { atk: 0.38, crit: 0.15 }, text: 'Far too large for anyone sensible to carry.' },
+  { id: 'aegis', name: 'Vigil Aegis', rarity: 5, kind: 'shield', ember: 130000, seals: 6,
+    mods: { hp: 0.46, def: 0.30 }, text: 'Nothing has come through it yet. Nothing.' },
+  { id: 'resonator', name: 'Nightfold Resonator', rarity: 5, kind: 'staff', ember: 190000, seals: 10,
+    mods: { atk: 0.28, cd: 1 }, text: 'Skills come round a full turn sooner.' }
+];
+const WEAP = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
+
+/* A weapon's mods, written the way the shop should read them. */
+function modLines(mods) {
+  const names = { atk: 'attack', hp: 'health', def: 'defence', spd: 'turn speed', crit: 'critical rate' };
+  const out = [];
+  for (const k in mods) {
+    if (k === 'cd') out.push('skills ready ' + mods[k] + ' turn sooner');
+    else out.push('+' + Math.round(mods[k] * 100) + '% ' + names[k]);
+  }
+  return out.join(', ');
+}
+
+/* ----------------------------------------------------------------- rites */
+/* Bought with starlight, so every rite is a pull you chose not to take. */
+
+const RITES = [
+  { id: 'plenty', name: 'Rite of Plenty', cost: 1600, mins: 30, mods: { income: 1.0 },
+    text: 'The well runs double for half an hour, awake or away.' },
+  { id: 'fury', name: 'Rite of Fury', cost: 2200, mins: 20, mods: { atk: 0.45 },
+    text: 'Every character strikes 45% harder for twenty minutes.' },
+  { id: 'ward', name: 'Rite of Warding', cost: 2200, mins: 20, mods: { hp: 0.55 },
+    text: 'Every character carries 55% more health for twenty minutes.' },
+  { id: 'haste', name: 'Rite of Haste', cost: 2800, mins: 20, mods: { spd: 0.30 },
+    text: 'The whole vigil takes its turns 30% sooner, twenty minutes.' }
+];
+const RITE = Object.fromEntries(RITES.map(r => [r.id, r]));
+
 /* ----------------------------------------------------------- observatory */
 
 const UPGRADES = [
@@ -280,6 +330,11 @@ const F = {
 
   upgradeCost(u, level) { return Math.round(u.base * Math.pow(u.growth, level)); },
 
+  /* a bought duplicate costs more the deeper the resonance already runs */
+  dupePrice(rarity, res) {
+    return Math.round(({ 3: 130, 4: 430, 5: 1500 })[rarity] * (1 + res * 0.55));
+  },
+
   /* damage. defence softens, it never cancels */
   damage(atk, mult, def, elemMult, critMult) {
     return Math.max(1, Math.round(atk * mult * elemMult * critMult * (450 / (450 + def))));
@@ -293,5 +348,7 @@ const F = {
 };
 
 const COST = { one: 120, ten: 1100 };
+const SEALS = { perWarden: 3, firstWarden: 12 };
+const ARM_PRICE_GROWTH = 1.7;
 const PITY = { hard: 80, soft: 65, softStep: 0.065, four: 10 };
 const EXCHANGE = { 4: 600, 5: 2400 };

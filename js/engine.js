@@ -11,14 +11,15 @@ const STARTER = ['hana', 'akane', 'umi', 'kasumi'];
 function freshState() {
   const s = {
     v: 1,
-    starlight: 2400, ember: 700, dust: 0,
+    starlight: 2400, ember: 700, dust: 0, seals: 0,
+    arms: {}, rites: {},
     owned: {}, team: STARTER.slice(), depth: 0, stage: 1, advance: true,
     pity5: 0, pity4: 0, guaranteed: false, focus: 'kagari',
     up: { starwell: 0, emberforge: 0, prism: 0, sigil: 0, chrono: 0 },
     stats: { pulls: 0, five: 0, clears: 0, best: 0, taps: 0 },
     lastTick: Date.now(), firstRun: true
   };
-  STARTER.forEach(id => { s.owned[id] = { level: 1, res: 0, copies: 1 }; });
+  STARTER.forEach(id => { s.owned[id] = { level: 1, res: 0, copies: 1, arm: null }; });
   return s;
 }
 
@@ -37,6 +38,15 @@ function adopt(raw) {
   state = Object.assign(base, raw);
   state.up = Object.assign(base.up, raw.up || {});
   state.stats = Object.assign(base.stats, raw.stats || {});
+  state.arms = raw.arms || {};
+  state.rites = raw.rites || {};
+  state.seals = raw.seals || 0;
+  /* saves written before the armoury existed carry no arm field */
+  for (const id in state.owned) {
+    const o = state.owned[id];
+    if (!('arm' in o)) o.arm = null;
+    if (o.arm && !WEAP[o.arm]) o.arm = null;
+  }
   state.team = (raw.team || []).slice(0, 4);
   while (state.team.length < 4) state.team.push(null);
   state.team = state.team.map(id => (id && state.owned[id]) ? id : null);
@@ -57,13 +67,33 @@ function wipe() {
   state = freshState();
 }
 
+/* ---------------------------------------------------------------- rites */
+/* Bought with starlight, so every rite is a summon you chose not to take. */
+
+function riteLeft(id) {
+  const end = state.rites[id];
+  return end && end > Date.now() ? (end - Date.now()) / 1000 : 0;
+}
+function activeRites() { return RITES.filter(r => riteLeft(r.id) > 0); }
+function riteMod(key) {
+  return activeRites().reduce((n, r) => n + (r.mods[key] || 0), 0);
+}
+function buyRite(id) {
+  const r = RITE[id];
+  if (!r || state.starlight < r.cost) return false;
+  state.starlight -= r.cost;
+  const from = Math.max(Date.now(), state.rites[id] || 0);
+  state.rites[id] = from + r.mins * 60000;   /* buying again extends it */
+  return true;
+}
+
 /* ------------------------------------------------------------- economy */
 
 function rates() {
-  const d = state.depth;
+  const d = state.depth, boon = 1 + riteMod('income');
   return {
-    star: F.idleStarlight(d) * (1 + UP.starwell.per * state.up.starwell),
-    ember: F.idleEmber(d) * (1 + UP.emberforge.per * state.up.emberforge)
+    star: F.idleStarlight(d) * (1 + UP.starwell.per * state.up.starwell) * boon,
+    ember: F.idleEmber(d) * (1 + UP.emberforge.per * state.up.emberforge) * boon
   };
 }
 
@@ -112,12 +142,62 @@ function unitStats(id) {
   const o = state.owned[id], ch = BY_ID[id];
   if (!o || !ch) return null;
   const R = RARITY[ch.rarity], ro = ROLES[ch.role], rm = F.resonanceMult(o.res);
+  const w = (o.arm && WEAP[o.arm]) ? WEAP[o.arm].mods : {};
   return {
-    atk: F.statAt(R.atk * ro.atk, o.level) * rm * (1 + UP.prism.per * state.up.prism),
-    hp:  F.statAt(R.hp  * ro.hp,  o.level) * rm * (1 + UP.sigil.per * state.up.sigil),
-    def: F.statAt(R.def * ro.def, o.level) * rm,
-    spd: ro.spd * (1 + UP.chrono.per * state.up.chrono)
+    atk: F.statAt(R.atk * ro.atk, o.level) * rm
+         * (1 + UP.prism.per * state.up.prism + (w.atk || 0) + riteMod('atk')),
+    hp:  F.statAt(R.hp  * ro.hp,  o.level) * rm
+         * (1 + UP.sigil.per * state.up.sigil + (w.hp || 0) + riteMod('hp')),
+    def: F.statAt(R.def * ro.def, o.level) * rm * (1 + (w.def || 0)),
+    spd: ro.spd * (1 + UP.chrono.per * state.up.chrono + (w.spd || 0) + riteMod('spd')),
+    crit: w.crit || 0,
+    cdCut: w.cd || 0
   };
+}
+
+/* --------------------------------------------------------------- armoury */
+
+function armsOwned(wid) { return state.arms[wid] || 0; }
+function armsEquipped(wid) {
+  return Object.keys(state.owned).filter(id => state.owned[id].arm === wid).length;
+}
+function armsFree(wid) { return armsOwned(wid) - armsEquipped(wid); }
+
+function armPrice(wid) {
+  const w = WEAP[wid], n = armsOwned(wid);
+  return {
+    ember: Math.round(w.ember * Math.pow(ARM_PRICE_GROWTH, n)),
+    seals: w.seals ? Math.round(w.seals * Math.pow(1.45, n)) : 0
+  };
+}
+function buyWeapon(wid) {
+  const p = armPrice(wid);
+  if (state.ember < p.ember || state.seals < p.seals) return false;
+  state.ember -= p.ember; state.seals -= p.seals;
+  state.arms[wid] = armsOwned(wid) + 1;
+  return true;
+}
+function equipWeapon(charId, wid) {
+  const o = state.owned[charId];
+  if (!o) return false;
+  if (!wid) { o.arm = null; return true; }
+  if (o.arm === wid) return true;
+  if (armsFree(wid) < 1) return false;
+  o.arm = wid;
+  return true;
+}
+
+/* ------------------------------------------------------- bought duplicates */
+
+function dupePriceFor(id) {
+  const o = state.owned[id];
+  return o && o.res < 6 ? F.dupePrice(BY_ID[id].rarity, o.res) : null;
+}
+function buyDupe(id) {
+  const price = dupePriceFor(id);
+  if (price === null || state.dust < price) return null;
+  state.dust -= price;
+  return grant(id);
 }
 
 function unitPower(id) {
@@ -259,6 +339,7 @@ function makeAllies() {
     return {
       side: 'ally', key: 'a' + i, id, ch, name: ch.name, element: ch.element, role: ch.role,
       maxHp: Math.round(s.hp), hp: Math.round(s.hp), atk: s.atk, def: s.def, spd: s.spd,
+      critBonus: s.crit, cdCut: s.cdCut, arm: state.owned[id].arm,
       gauge: 420 + i * 55, energy: 1, shield: 0, buffs: [], alive: true
     };
   });
@@ -299,7 +380,7 @@ function dealDamage(src, tgt, mult, opts) {
   const atk = src.atk * (1 + buffValue(src, 'atk'));
   const def = tgt.def * (1 - Math.min(0.5, buffValue(tgt, 'defDown'))) * (1 + buffValue(tgt, 'def'));
   const em = F.elementMult(src.element, tgt.element);
-  const critRate = 0.05 + buffValue(src, 'crit') + (opts.crit || 0);
+  const critRate = 0.05 + buffValue(src, 'crit') + (src.critBonus || 0) + (opts.crit || 0);
   const crit = Math.random() < critRate;
   let dmg = F.damage(atk, mult, def, em, crit ? CRIT_MULT : 1);
 
@@ -356,9 +437,10 @@ function act(u, mine, theirs) {
   }
 
   const sk = u.ch.skill;
+  const cd = Math.max(2, sk.cd - (u.cdCut || 0));
   const hurt = living(mine).filter(a => a.hp < a.maxHp * 0.92);
   const wantsHeal = (sk.kind === 'heal') && hurt.length > 0;
-  const ready = u.energy >= sk.cd && (sk.kind !== 'heal' || wantsHeal);
+  const ready = u.energy >= cd && (sk.kind !== 'heal' || wantsHeal);
 
   if (!ready) {
     const t = chooseFoeTarget(theirs);
@@ -441,6 +523,10 @@ function finishBattle() {
     state.starlight += out.star;
     state.ember += out.ember;
     state.stats.clears++;
+    if (boss) {
+      out.seals = SEALS.perWarden + (st > state.depth ? SEALS.firstWarden : 0);
+      state.seals += out.seals;
+    }
     if (st > state.depth) {
       state.depth = st;
       state.stats.best = Math.max(state.stats.best, st);

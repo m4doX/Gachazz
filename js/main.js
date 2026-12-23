@@ -47,7 +47,7 @@ function startSky() {
 
 /* ------------------------------------------------------------------ clock */
 
-let holdUntil = 0, barTick = 0, saveTick = 0;
+let holdUntil = 0, barTick = 0, saveTick = 0, shopTick = 0;
 
 function loop() {
   const dt = TICK / 1000;
@@ -76,7 +76,13 @@ function loop() {
   paintArena();
   paintCombo();
 
-  if (++barTick >= 3) { barTick = 0; renderBar(); if (view === 'vigil') renderWell(); }
+  if (++barTick >= 3) {
+    barTick = 0;
+    renderBar(); renderTabs();
+    if (view === 'vigil') renderWell();
+  }
+  /* the shop's prices and rite timers go stale otherwise; slow enough not to fight clicks */
+  if (view === 'store' && ++shopTick >= 30) { shopTick = 0; renderStore(); }
   if (++saveTick >= 100) { saveTick = 0; save(); }
 }
 
@@ -96,6 +102,7 @@ function start(hot) {
   renderVigilChrome();
   renderSummon();
   renderKeep();
+  renderStore();
   renderObservatory();
   show('vigil');
   startBattle(state.stage);

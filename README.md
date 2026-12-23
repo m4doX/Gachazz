@@ -18,7 +18,13 @@ dependencies, no network calls — open `index.html` and it plays.
 4. **Fight.** A team of four auto-battles through numbered stages: an ATB
    turn gauge, six elements on a weakness cycle, four roles, and a warden
    every tenth stage. Every stage you hold raises your passive income, which
-   funds the next round of summons.
+   funds the next round of summons. Wardens also drop warden seals.
+5. **Spend.** The Store has three counters. The **Armoury** forges armaments
+   (one to a character, each further copy dearer than the last) paid for in
+   ember and warden seals. **Rites** are timed buffs bought with starlight, so
+   each one is a summon you chose not to take. The **Starforge** turns echo
+   dust into a deeper resonance on someone you have, or recruits a ★4 or ★5
+   you don't.
 
 ## Files
 
@@ -27,7 +33,7 @@ dependencies, no network calls — open `index.html` and it plays.
 | `index.html` | Page structure and the four views |
 | `css/game.css` | The whole visual system; design tokens at the top |
 | `js/data.js` | Characters, elements, zones, upgrades, balance formulas |
-| `js/portrait.js` | Every portrait and enemy, drawn as parameterised SVG |
+| `js/portrait.js` | Every portrait, enemy and weapon, drawn as parameterised SVG |
 | `js/engine.js` | Save state, idle income, summon pool, auto-battle |
 | `js/ui.js` | Rendering and input |
 | `js/main.js` | Starfield, the clock, boot |
@@ -39,8 +45,14 @@ head crest — and drawn by `portraitSVG()`.
 ## Tuning it
 
 Balance lives in one place: the `F` object at the bottom of `js/data.js`.
-Enemy health, attack and defence curves, level costs, idle rates and reward
-sizes are all there. `UPGRADES` sets the Observatory's cost curves and effects.
+Enemy health, attack and defence curves, level costs, duplicate prices, idle
+rates and reward sizes are all there. `UPGRADES`, `WEAPONS` and `RITES` set
+the Observatory, Armoury and rite effects beside it.
+
+Rarity is shown by a glow rather than a label: ★5 frames breathe gold, ★4 sit
+lit in violet, ★3 and below stay plain. It is one CSS rule — `.rar-5` /
+`.rar-4` in `css/game.css` — applied by `glow()` in `js/ui.js` to every place a
+portrait is framed.
 
 Saves are kept in `localStorage` under `nightfold.vigil.v1`, in this browser
 only. "Erase this save" in the Observatory clears it.
