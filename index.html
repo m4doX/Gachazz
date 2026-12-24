@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=27">
+<link rel="stylesheet" href="css/game.css?v=28">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -26,6 +26,10 @@
 
   <!-- ─────────────────────────────── the stage: never hidden, never idle -->
   <section id="stage" aria-label="The battle">
+    <!-- Two layers so a zone change cross-fades instead of popping. -->
+    <div class="stage-art" id="stage-art-a" aria-hidden="true"></div>
+    <div class="stage-art" id="stage-art-b" aria-hidden="true"></div>
+    <div class="stage-scrim" aria-hidden="true"></div>
     <div class="stage-head" id="stagehead"></div>
     <div class="boons" id="boons"></div>
 
@@ -380,6 +384,7 @@
     <div class="stats-list" id="pf-stats"></div>
 
     <div class="pfsec"><h3>Face</h3><div class="pfrow" id="pf-faces"></div></div>
+    <div class="pfsec"><h3>Banner</h3><div class="pfrow wrap" id="pf-plates"></div></div>
     <div class="pfsec"><h3>Frame</h3><div class="pfrow" id="pf-frames"></div></div>
     <div class="pfsec"><h3>Title</h3><div class="pfrow wrap" id="pf-titles"></div></div>
     <p class="hint" id="pf-more"></p>
@@ -403,17 +408,17 @@
 <div id="toasts"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=27"></script>
-<script src="js/data.js?v=27"></script>
-<script src="js/changelog.js?v=27"></script>
-<script src="js/portrait.js?v=27"></script>
-<script src="js/armory.js?v=27"></script>
-<script src="js/finery.js?v=27"></script>
-<script src="js/engine.js?v=27"></script>
-<script src="js/gate.js?v=27"></script>
-<script src="js/ui.js?v=27"></script>
-<script src="js/cloud.js?v=27"></script>
-<script src="js/admin.js?v=27"></script>
-<script src="js/main.js?v=27"></script>
+<script src="js/config.js?v=28"></script>
+<script src="js/data.js?v=28"></script>
+<script src="js/changelog.js?v=28"></script>
+<script src="js/portrait.js?v=28"></script>
+<script src="js/armory.js?v=28"></script>
+<script src="js/finery.js?v=28"></script>
+<script src="js/engine.js?v=28"></script>
+<script src="js/gate.js?v=28"></script>
+<script src="js/ui.js?v=28"></script>
+<script src="js/cloud.js?v=28"></script>
+<script src="js/admin.js?v=28"></script>
+<script src="js/main.js?v=28"></script>
 </body>
 </html>

@@ -232,6 +232,41 @@ Capping a five-star weapon costs about 1.42x what capping a five-star
 character costs, so it reads as a second investment in someone rather than a
 formality.
 
+## The artwork, and where it hides
+
+Nineteen pictures live under `img/`, and the whole set is under a megabyte:
+
+| folder | what | size |
+| --- | --- | --- |
+| `zone/` | six stage backdrops, 1152x864 | ~400 KB total |
+| `gate/` | the two summon rooms, square | 140 KB |
+| `banner/` | the two banner backings, 2:1 | 144 KB |
+| `plate/` | seven profile banners, 4:1 | 237 KB |
+| `bg/`, `ui/` | page nebula, paper grain, filigree | 95 KB |
+
+All WebP. The originals were JPEG and PNG; `img/unused/` still holds the
+drawings nobody found a home for.
+
+Two things about this that will bite if you forget them.
+
+**CSS `url()` resolves against the stylesheet, not the page.** `game.css`
+sits in `css/`, so every path in it is `../img/...`. Inline styles written
+from JavaScript resolve against the document, so those are `img/...` with
+no prefix. Both forms are in the codebase and both are correct where they
+are. Getting this wrong fails silently: the rule parses, the image 404s,
+and you see the colour underneath.
+
+**Only one zone backdrop is ever fetched.** `setStageArt()` in `js/ui.js`
+keeps two stacked layers and swaps the one that is not showing, so walking
+between zones cross-fades. Loading all six up front would be most of a
+megabyte on a phone for five pictures nobody is looking at.
+
+The scrim over each backdrop is not decoration. The stage head sits top
+left and the two buttons sit along the bottom, so both ends are darkened
+and the middle is left alone. Sakura is a light skin and gets its own
+scrim built from the opposite colour, or white text lands on a white
+cathedral floor.
+
 ## Finery, and why it had to exist
 
 Measured, every sink in this game but one ran dry. Gold buys 55 million
@@ -335,7 +370,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=27/?v=28/g' index.html     # the current value is 27
+    sed -i 's/?v=28/?v=29/g' index.html     # the current value is 28
 
 
 ## Where the money goes

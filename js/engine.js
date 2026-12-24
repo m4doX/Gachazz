@@ -86,12 +86,13 @@ function adopt(raw) {
      held was forged, which leaves every price exactly where it stands today. */
   state.armBought = raw.armBought || Object.assign({}, state.arms);
   state.look = Object.assign(freshLook(), raw.look || {});
-  ['frames', 'titles', 'told'].forEach(k => {
+  ['frames', 'titles', 'plates', 'told'].forEach(k => {
     if (!Array.isArray(state.look[k])) state.look[k] = [];
   });
   /* a frame or title that left the game must not leave a dead id behind */
   state.look.frames = state.look.frames.filter(id => FRAME[id]);
   state.look.titles = state.look.titles.filter(id => TITLE[id]);
+  state.look.plates = state.look.plates.filter(id => PLATE[id]);
   /* A weapon sold or renamed out of the game must not leave numbers behind,
      and a level past a cap that moved must come back down. */
   for (const k in state.armLv) {

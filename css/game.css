@@ -1490,3 +1490,191 @@ html[data-skin="sakura"] .arena { border: 1px solid #2b2440; }
 .facepick.ring { display: grid; place-items: center; overflow: visible; background: none; border-color: transparent; }
 .facepick.ring.on { background: rgba(227,177,99,.1); border-radius: 10px; }
 #pf-more { margin: 14px 0 0; }
+
+/* =========================================================================
+   PAINTED ART
+
+   Everything below lays real artwork under interface that was designed
+   without it. The rule each time is the same: the picture may set the mood,
+   it may never fight the text. Hence a scrim on every one of them, and a
+   dimming that gets heavier the smaller the screen, where panels crowd the
+   art most.
+   ========================================================================= */
+
+/* ----------------------------------------------------- the zone backdrop */
+.stage-art {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center 42%;
+  opacity: 0; transition: opacity .9s ease;
+}
+.stage-art.on { opacity: .62; }
+/* Readability, not decoration: the head sits top-left and the controls sit
+   bottom-centre, so both ends get darkened and the middle is left alone. */
+.stage-scrim {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(8,9,20,.80) 0%, rgba(8,9,20,.16) 15%,
+                            rgba(8,9,20,.18) 58%, rgba(8,9,20,.82) 100%),
+    radial-gradient(120% 86% at 50% 44%, transparent 38%, rgba(8,9,20,.55) 100%);
+}
+#stage > *:not(.stage-art):not(.stage-scrim) { position: relative; z-index: 2; }
+
+/* A phone shows the same picture at a third of the width, so the same
+   opacity reads as twice the clutter. */
+@media (max-width: 879px) {
+  .stage-art.on { opacity: .52; }
+}
+html[data-skin="sakura"] .stage-art.on { opacity: .34; }
+html[data-skin="sakura"] .stage-scrim {
+  background:
+    linear-gradient(180deg, rgba(253,244,246,.88) 0%, rgba(253,244,246,.42) 26%,
+                            rgba(253,244,246,.36) 58%, rgba(253,244,246,.86) 100%),
+    radial-gradient(120% 86% at 50% 44%, transparent 38%, rgba(253,244,246,.5) 100%);
+}
+html[data-skin="neon"] .stage-art.on { opacity: .54; filter: saturate(1.25) contrast(1.05); }
+@media (prefers-reduced-motion: reduce) { .stage-art { transition: none; } }
+
+/* The arena used to be an opaque slab, which was right when there was
+   nothing behind it. With a painted zone under the stage it was a lid: the
+   backdrop only showed in two thin strips down the sides. It is now just a
+   layout box, and the fighters stand in the place itself. Each unit keeps a
+   translucent plate, because Gilded Sanctum is nearly white and a portrait
+   with no backing vanishes into it. */
+#stage .arena {
+  background: none;
+  border-color: transparent;
+}
+#stage .arena .unit .frame {
+  background: rgba(9,10,20,.58);
+  border-color: rgba(255,255,255,.14);
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+}
+#stage .arena .divider {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+}
+#stage .arena .unit .nm,
+#stage .arena .unit .hpnum { text-shadow: 0 1px 4px #000, 0 0 8px rgba(0,0,0,.8); }
+html[data-skin="sakura"] #stage .arena .unit .frame {
+  background: rgba(255,252,253,.72); border-color: rgba(120,80,100,.22);
+  box-shadow: 0 6px 16px rgba(120,80,100,.18);
+}
+html[data-skin="sakura"] #stage .arena .unit .nm,
+html[data-skin="sakura"] #stage .arena .unit .hpnum { text-shadow: 0 1px 3px rgba(255,255,255,.9); }
+
+/* ------------------------------------------------------- the page itself */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background: url(../img/bg/night.webp) center / cover no-repeat;
+  opacity: .55;
+}
+html[data-skin="sakura"] body::before { opacity: .12; filter: invert(1) hue-rotate(185deg) saturate(.5); }
+html[data-skin="neon"] body::before { opacity: .62; filter: saturate(1.5) hue-rotate(-18deg); }
+
+/* --------------------------------------------------------- panel texture */
+/* The overlays are the only large flat surfaces left in this layout: the
+   dock is a stack of cards with gaps between them, and a tile that small
+   shows a 256px texture as noise rather than grain. */
+#profile .box, #whatsnew .box, #menu .box, #adminbox .box {
+  position: relative;
+}
+#profile .box::after, #whatsnew .box::after,
+#menu .box::after, #adminbox .box::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  border-radius: inherit;
+  background: url(../img/ui/paper.webp) repeat;
+  background-size: 256px 256px;
+  opacity: .5; mix-blend-mode: soft-light;
+}
+#profile .box > *, #whatsnew .box > *,
+#menu .box > *, #adminbox .box > * { position: relative; z-index: 1; }
+
+/* ------------------------------------------------------------ the gates */
+#gate {
+  background-size: cover; background-position: center;
+  background-repeat: no-repeat;
+}
+#gate::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 46%, rgba(6,7,14,.34), rgba(2,3,8,.88) 80%);
+}
+#gate:not([data-mode="forge"]) { background-image: url(../img/gate/star.webp); }
+#gate[data-mode="forge"] { background-image: url(../img/gate/forge.webp); }
+#gate[data-mode="forge"]::before {
+  background: radial-gradient(circle at 50% 54%, rgba(14,7,2,.26), rgba(3,2,6,.88) 78%);
+}
+#gate-fx, #gate .skip { position: relative; z-index: 2; }
+
+/* ------------------------------------------------- the two banner heroes */
+.vowhero {
+  background: url(../img/banner/char.webp) center / cover no-repeat, #0b0c18;
+}
+.vowhero.arm {
+  background: url(../img/banner/arm.webp) center / cover no-repeat, #0b0c18;
+}
+/* The portrait is a cut-out with transparent corners, so without this the
+   banner art runs straight into the character's face. */
+.vowhero::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(70% 90% at 50% 42%, rgba(6,7,14,.55), transparent 72%);
+}
+.vowhero .art-wrap, .vowhero .cap { position: relative; z-index: 2; }
+/* The filigree went on the banner hero first, where the portrait covered
+   both top corners and the caption covered both bottom ones, and then on
+   the profile banner, which turned out to be 110px of avatar and a name
+   field. Every corner of this interface already has something in it. The
+   one surface that does not is the summon overlay, which is also the only
+   moment the game asks you to sit and watch — so it is framed there, and
+   nowhere else. Four files rather than one, because the drawing has a
+   direction and CSS will not mirror a background layer. */
+#gate::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    url(../img/ui/corner.webp)    left  top    / 132px 132px no-repeat,
+    url(../img/ui/corner-tr.webp) right top    / 132px 132px no-repeat,
+    url(../img/ui/corner-bl.webp) left  bottom / 132px 132px no-repeat,
+    url(../img/ui/corner-br.webp) right bottom / 132px 132px no-repeat;
+  opacity: .42;
+}
+@media (max-width: 879px) { #gate::after { background-size: 86px 86px; opacity: .34; } }
+
+/* ------------------------------------------------------- profile banners */
+#profile .pfhead {
+  position: relative; border-radius: var(--rad);
+  background-size: cover; background-position: center;
+  padding: 14px; overflow: hidden;
+  transition: background-image .25s;
+}
+/* Without this the name sits on whatever the banner happens to be doing
+   under it, and Gold Leaf eats white text alive. */
+#profile .pfhead.plated::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(6,7,14,.84), rgba(6,7,14,.52) 62%, rgba(6,7,14,.3));
+}
+#profile .pfhead.plated > * { position: relative; z-index: 1; }
+#profile .pfhead.plated #pf-name { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+#profile .pfhead.plated .pftitle { color: var(--gold-hi); text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+html[data-skin="sakura"] #profile .pfhead.plated::before {
+  background: linear-gradient(90deg, rgba(10,6,12,.78), rgba(10,6,12,.42) 62%, rgba(10,6,12,.22));
+}
+
+.platepick {
+  position: relative; width: 112px; height: 38px; flex: 0 0 auto;
+  border-radius: 8px; border: 1px solid var(--line); cursor: pointer;
+  background-size: cover; background-position: center; background-color: #0b0c18;
+  overflow: hidden; padding: 0;
+}
+/* The label used to be a scrim over the whole swatch, which hid the very
+   thing you are choosing between. It sits along the bottom now. */
+.platepick span {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 4px;
+  font-size: 10px; letter-spacing: .04em; color: #fff; text-align: center;
+  background: linear-gradient(180deg, transparent, rgba(6,7,14,.86) 55%);
+  text-shadow: 0 1px 3px #000;
+}
+
+.platepick.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(214,178,106,.35); }
+.plate-chip {
+  width: 62px; height: 34px; flex: 0 0 auto; border-radius: 7px;
+  border: 1px solid var(--line); background-size: cover; background-position: center;
+  background-color: #0b0c18;
+}

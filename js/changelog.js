@@ -12,9 +12,18 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.4';
 
 const CHANGELOG = [
+  { v: '2.4', date: '24 Dec', title: 'Somewhere to actually stand',
+    notes: [
+      'The six zones are painted now. Moonlit Glade is a standing stone circle under the moon, the Tideway is a flooded sea cavern, Cinder Reach is cracked lava field, the Pass is a snowbound rope bridge, the Sanctum is a candlelit hall and the Abyss is broken stone adrift under a black sun. Walking from one into the next fades between them.',
+      'The arena stopped being a box. Your four and the three in front of them now stand in the place itself instead of on a dark slab laid over it.',
+      'The two gates got their own rooms: the star gate looks up through an observatory oculus, the forge opens onto an anvil and a lit hearth. Both are framed in gold filigree.',
+      'Both banners are painted behind the character and the weapon — silk and gold for one, struck steel for the other.',
+      'New in Finery: seven profile banners, from a still lake under petals to black lacquer and gold leaf. They sit behind your name and face. Priced across all four currencies, same as the frames.',
+      'All of it is under a megabyte for the whole game, and only the zone you are standing in is ever fetched.'
+    ] },
   { v: '2.3', date: '24 Dec', title: 'A face of your own, and somewhere for the money to go',
     notes: [
       'New: your profile. Pick any character you own as your face, give yourself a name, wear a frame and a title. The frame shows on the menu button, so it is always on screen.',

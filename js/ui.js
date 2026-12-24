@@ -106,8 +106,30 @@ function placeFeed() {
 
 /* ------------------------------------------------------------------- vigil */
 
+/* ------------------------------------------------------- the zone backdrop
+
+   Two stacked layers, so walking from one zone into the next cross-fades
+   rather than snapping. Only the zone you are standing in is ever fetched:
+   six backdrops at once would be most of a megabyte on a phone for five
+   pictures nobody is looking at. */
+let artOn = 'a', artNow = '';
+
+function setStageArt(zone) {
+  const want = zone && zone.art ? zone.art : '';
+  if (want === artNow) return;
+  artNow = want;
+  const next = artOn === 'a' ? 'b' : 'a';
+  const inc = $('stage-art-' + next), out = $('stage-art-' + artOn);
+  if (!inc || !out) return;
+  inc.style.backgroundImage = want ? 'url(img/zone/' + want + '.webp)' : 'none';
+  inc.classList.add('on');
+  out.classList.remove('on');
+  artOn = next;
+}
+
 function renderVigilChrome() {
   const s = state.stage, demand = F.stageDemand(s), power = teamPower();
+  setStageArt(zoneOf(s));
   const ready = power >= demand * 0.78;
   /* The power comparison reads beside the zone rather than under it: the head
      is one line on a phone, and the empty middle of that line was the only
@@ -1034,7 +1056,7 @@ function wire() {
       const it = fineryItem(kind, id);
       if (fineryBuy(kind, id)) {
         fineryEquip(kind, id);
-        toast((kind === 'frame' ? it.name : it.text) + ' is yours, and you are wearing it.', 'gold');
+        toast((kind === 'title' ? it.text : it.name) + ' is yours, and you are wearing it.', 'gold');
       }
       renderFinery(); renderBar(); syncAvatar();
       if (!$('profile').hidden) renderProfile();

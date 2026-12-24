@@ -231,12 +231,12 @@ const POOL = {
 /* ----------------------------------------------------------------- zones */
 
 const ZONES = [
-  { name: 'Moonlit Glade',   element: 'verdant', foes: ['Mossbead', 'Dewdrop', 'Thornjelly'],     boss: 'Mossfur the Unbothered' },
-  { name: 'Hollow Tideway',  element: 'tide',    foes: ['Brinedrop', 'Reefbead', 'Tidejelly'],          boss: 'Brinewhisker the Damp' },
-  { name: 'Cinder Reach',    element: 'ember',   foes: ['Cinderdrop', 'Slagbead', 'Emberjelly'],                boss: 'Cinderpaw the Unsinged' },
-  { name: 'Shrieking Pass',  element: 'gale',    foes: ['Gustdrop', 'Keening Bead', 'Scourjelly'],          boss: 'Galetail the Unruffled' },
-  { name: 'Gilded Sanctum',  element: 'lumen',   foes: ['Votive Drop', 'Giltbead', 'Choirjelly'],     boss: 'The Gilded Tabby' },
-  { name: 'Nightfold Abyss', element: 'umbra',   foes: ['Folddrop', 'Unlit Bead', 'Starved Jelly'],      boss: 'The Nightfold, Asleep' }
+  { name: 'Moonlit Glade',   art: 'glade', element: 'verdant', foes: ['Mossbead', 'Dewdrop', 'Thornjelly'],     boss: 'Mossfur the Unbothered' },
+  { name: 'Hollow Tideway',  art: 'tideway', element: 'tide',    foes: ['Brinedrop', 'Reefbead', 'Tidejelly'],          boss: 'Brinewhisker the Damp' },
+  { name: 'Cinder Reach',    art: 'cinder', element: 'ember',   foes: ['Cinderdrop', 'Slagbead', 'Emberjelly'],                boss: 'Cinderpaw the Unsinged' },
+  { name: 'Shrieking Pass',  art: 'pass', element: 'gale',    foes: ['Gustdrop', 'Keening Bead', 'Scourjelly'],          boss: 'Galetail the Unruffled' },
+  { name: 'Gilded Sanctum',  art: 'sanctum', element: 'lumen',   foes: ['Votive Drop', 'Giltbead', 'Choirjelly'],     boss: 'The Gilded Tabby' },
+  { name: 'Nightfold Abyss', art: 'abyss', element: 'umbra',   foes: ['Folddrop', 'Unlit Bead', 'Starved Jelly'],      boss: 'The Nightfold, Asleep' }
 ];
 
 const FOE_SHAPES = ['wisp', 'slime', 'beast'];

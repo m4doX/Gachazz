@@ -47,6 +47,22 @@ const TITLES = [
 ];
 const TITLE = Object.fromEntries(TITLES.map(t => [t.id, t]));
 
+/* Banners sit behind your name on the profile. The third thing worth
+   owning, and the only one anybody else would notice at a glance. They are
+   priced across all four currencies on purpose: gold alone would make the
+   whole shelf a single afternoon's idling. */
+const PLATES = [
+  { id: 'none',    name: 'Bare',          note: 'No banner at all.' },
+  { id: 'stars',   name: 'The Deep Field', note: 'The sky the vigil was named for.', cost: { star: 400000 } },
+  { id: 'sakura',  name: 'Petalfall',      note: 'A still lake, and something drifting on it.', cost: { ember: 120000 } },
+  { id: 'aurora',  name: 'Cold Light',     note: 'The pass, on a night the sky bothered.', cost: { dust: 3500 } },
+  { id: 'ice',     name: 'Black Ice',      note: 'The tideway, frozen over and holding.', cost: { star: 2000000 } },
+  { id: 'ember',   name: 'Forge Wall',     note: 'Sparks off the anvil, caught mid-air.', cost: { ember: 250000 } },
+  { id: 'neon',    name: 'Rainglass',      note: 'Somewhere warm, seen through a wet window.', cost: { seals: 55 } },
+  { id: 'lacquer', name: 'Gold Leaf',      note: 'Black lacquer and gold. Nothing cheap about it.', cost: { star: 8000000 } }
+];
+const PLATE = {}; PLATES.forEach(p => PLATE[p.id] = p);
+
 const PURSE = {
   star:  { key: 'starlight', mark: '\u27e1', name: 'gems' },
   ember: { key: 'ember',     mark: '\u2726', name: 'gold' },
@@ -59,7 +75,8 @@ function lookOf() {
   return state.look;
 }
 function freshLook() {
-  return { name: '', face: null, frame: 'none', title: 'watcher', frames: ['none'], titles: ['none'], told: [] };
+  return { name: '', face: null, frame: 'none', title: 'watcher', plate: 'none',
+           frames: ['none'], titles: ['none'], plates: ['none'], told: [] };
 }
 
 function lookName() {
@@ -77,13 +94,32 @@ function lookFrame() {
   const f = lookOf().frame;
   return FRAME[f] && hasFinery('frame', f) ? f : 'none';
 }
+function lookPlate() {
+  const p = lookOf().plate;
+  return PLATE[p] && hasFinery('plate', p) ? p : 'none';
+}
+/* One place decides what a banner looks like, so the profile and the shelf
+   can never drift apart. */
+function plateStyle(id) {
+  return id && id !== 'none' ? 'background-image:url(img/plate/' + id + '.webp)' : '';
+}
 function lookTitle() {
   const t = lookOf().title;
   return TITLE[t] && hasFinery('title', t) ? t : 'none';
 }
 
-function fineryItem(kind, id) { return kind === 'frame' ? FRAME[id] : TITLE[id]; }
-function fineryList(kind) { return kind === 'frame' ? FRAMES : TITLES; }
+const KINDS = {
+  frame: { map: FRAME, list: FRAMES, bag: 'frames', slot: 'frame' },
+  title: { map: TITLE, list: TITLES, bag: 'titles', slot: 'title' },
+  plate: { map: PLATE, list: PLATES, bag: 'plates', slot: 'plate' }
+};
+function fineryItem(kind, id) { return KINDS[kind] ? KINDS[kind].map[id] : null; }
+function fineryList(kind) { return KINDS[kind] ? KINDS[kind].list : []; }
+function fineryBag(kind) {
+  const L = lookOf(), k = KINDS[kind].bag;
+  if (!Array.isArray(L[k])) L[k] = ['none'];
+  return L[k];
+}
 
 /* Earned items need no purchase; bought ones are remembered on the save. */
 function hasFinery(kind, id) {
@@ -91,8 +127,7 @@ function hasFinery(kind, id) {
   if (!it) return false;
   if (it.need && !it.cost) return !!it.need(state);
   if (!it.cost || !Object.keys(it.cost).length) return true;
-  const L = lookOf();
-  return (kind === 'frame' ? L.frames : L.titles).indexOf(id) >= 0;
+  return fineryBag(kind).indexOf(id) >= 0;
 }
 function fineryAfford(it) {
   if (!it.cost) return true;
@@ -103,12 +138,12 @@ function fineryBuy(kind, id) {
   if (!it || hasFinery(kind, id) || !fineryAfford(it)) return false;
   if (it.need && !it.need(state)) return false;
   for (const k in it.cost) state[PURSE[k].key] -= it.cost[k];
-  (kind === 'frame' ? lookOf().frames : lookOf().titles).push(id);
+  fineryBag(kind).push(id);
   return true;
 }
 function fineryEquip(kind, id) {
   if (!hasFinery(kind, id)) return false;
-  if (kind === 'frame') lookOf().frame = id; else lookOf().title = id;
+  lookOf()[KINDS[kind].slot] = id;
   return true;
 }
 function costText(it) {
@@ -142,14 +177,14 @@ function syncAvatar() {
 function fineryRow(kind, it) {
   const owned = hasFinery(kind, it.id);
   const locked = it.need && it.cost && !it.need(state);
-  const on = (kind === 'frame' ? lookFrame() : lookTitle()) === it.id;
+  const on = lookOf()[KINDS[kind].slot] === it.id;
   const can = !owned && !locked && fineryAfford(it);
   return `<div class="item finery${on ? ' on' : ''}">
-    ${kind === 'frame'
-      ? avatarHTML(it.id, lookFace(), 'mini')
+    ${kind === 'frame' ? avatarHTML(it.id, lookFace(), 'mini')
+      : kind === 'plate' ? `<span class="plate-chip" style="${plateStyle(it.id)}"></span>`
       : `<span class="tt-chip">${esc(it.text)}</span>`}
     <div class="grow">
-      <div class="nm">${esc(kind === 'frame' ? it.name : it.text)}${it.anim ? ' <i class="live">moves</i>' : ''}</div>
+      <div class="nm">${esc(kind === 'title' ? it.text : it.name)}${it.anim ? ' <i class="live">moves</i>' : ''}</div>
       <div class="ep">${esc(it.note || (it.need ? it.needText : '') || '')}</div>
     </div>
     ${owned
@@ -168,6 +203,8 @@ function renderFinery() {
   box.innerHTML =
     '<div class="subhead">Frames</div>'
     + FRAMES.map(f => fineryRow('frame', f)).join('')
+    + '<div class="subhead">Banners</div>'
+    + PLATES.filter(p => p.id !== 'none').map(p => fineryRow('plate', p)).join('')
     + '<div class="subhead">Titles</div>'
     + TITLES.filter(t => t.id !== 'none').map(t => fineryRow('title', t)).join('');
 }
@@ -176,6 +213,12 @@ function renderFinery() {
 
 function renderProfile() {
   const L = lookOf(), face = lookFace();
+  const head = document.querySelector('#profile .pfhead');
+  if (head) {
+    const pl = lookPlate();
+    head.style.backgroundImage = pl === 'none' ? '' : 'url(img/plate/' + pl + '.webp)';
+    head.classList.toggle('plated', pl !== 'none');
+  }
   $('pf-av').innerHTML = avatarHTML(lookFrame(), face, 'big');
   $('pf-name').value = L.name || '';
   $('pf-title').textContent = lookTitle() === 'none' ? '' : TITLE[lookTitle()].text;
@@ -199,6 +242,9 @@ function renderProfile() {
   $('pf-frames').innerHTML = mine('frame').map(f =>
     `<button class="facepick ring${f.id === lookFrame() ? ' on' : ''}" data-wear="frame:${f.id}"
        title="${esc(f.name)}">${avatarHTML(f.id, face, 'mini')}</button>`).join('');
+  $('pf-plates').innerHTML = mine('plate').map(pl =>
+    `<button class="platepick${pl.id === lookPlate() ? ' on' : ''}" data-wear="plate:${pl.id}"
+       style="${plateStyle(pl.id)}" title="${esc(pl.name)}"><span>${esc(pl.name)}</span></button>`).join('');
   $('pf-titles').innerHTML = mine('title').map(t =>
     `<button class="tt-chip pick${t.id === lookTitle() ? ' on' : ''}" data-wear="title:${t.id}">${esc(t.text)}</button>`).join('');
   /* Two different kinds of "not yours yet", and telling a player to go
@@ -206,7 +252,7 @@ function renderProfile() {
      is not sold. */
   const unsold = k => fineryList(k).filter(it => it.cost && Object.keys(it.cost).length && !hasFinery(k, it.id)).length;
   const unearned = k => fineryList(k).filter(it => it.need && !it.cost && !hasFinery(k, it.id)).length;
-  const buy = unsold('frame') + unsold('title'), earn = unearned('title');
+  const buy = unsold('frame') + unsold('title') + unsold('plate'), earn = unearned('title');
   const bits = [];
   if (buy) bits.push(buy + (buy > 1 ? ' pieces are' : ' piece is') + ' for sale in the Store, under Finery');
   if (earn) bits.push(earn + (earn > 1 ? ' titles are' : ' title is') + ' still out there to be earned');
