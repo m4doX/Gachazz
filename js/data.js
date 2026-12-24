@@ -231,12 +231,12 @@ const POOL = {
 /* ----------------------------------------------------------------- zones */
 
 const ZONES = [
-  { name: 'Moonlit Glade',   element: 'verdant', foes: ['Glade Wisp', 'Mossback Slime', 'Thorn Hare'],     boss: 'Hollow Stagheart' },
-  { name: 'Hollow Tideway',  element: 'tide',    foes: ['Drowned Lamp', 'Brine Slime', 'Reefjaw'],          boss: 'Tideborn Leviathan' },
-  { name: 'Cinder Reach',    element: 'ember',   foes: ['Ash Wisp', 'Slagling', 'Emberjaw'],                boss: 'Pyre Magistrate' },
-  { name: 'Shrieking Pass',  element: 'gale',    foes: ['Keening Mote', 'Scourwind', 'Cragtalon'],          boss: 'Stormcrowned Rook' },
-  { name: 'Gilded Sanctum',  element: 'lumen',   foes: ['Votive Mote', 'Gilt Sentinel', 'Choir Shard'],     boss: 'Radiant Inquisitor' },
-  { name: 'Nightfold Abyss', element: 'umbra',   foes: ['Fold Wisp', 'Unlit Slime', 'Starved Wraith'],      boss: 'The Nightfold Itself' }
+  { name: 'Moonlit Glade',   element: 'verdant', foes: ['Glade Wisp', 'Mossback Slime', 'Thorn Hare'],     boss: 'Mossfur the Unbothered' },
+  { name: 'Hollow Tideway',  element: 'tide',    foes: ['Drowned Lamp', 'Brine Slime', 'Reefjaw'],          boss: 'Brinewhisker the Damp' },
+  { name: 'Cinder Reach',    element: 'ember',   foes: ['Ash Wisp', 'Slagling', 'Emberjaw'],                boss: 'Cinderpaw the Unsinged' },
+  { name: 'Shrieking Pass',  element: 'gale',    foes: ['Keening Mote', 'Scourwind', 'Cragtalon'],          boss: 'Galetail the Unruffled' },
+  { name: 'Gilded Sanctum',  element: 'lumen',   foes: ['Votive Mote', 'Gilt Sentinel', 'Choir Shard'],     boss: 'The Gilded Tabby' },
+  { name: 'Nightfold Abyss', element: 'umbra',   foes: ['Fold Wisp', 'Unlit Slime', 'Starved Wraith'],      boss: 'The Nightfold, Asleep' }
 ];
 
 const FOE_SHAPES = ['wisp', 'slime', 'beast'];
