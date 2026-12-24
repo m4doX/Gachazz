@@ -12,9 +12,16 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.6';
 
 const CHANGELOG = [
+  { v: '2.6', date: '24 Dec', title: 'Every weapon is painted',
+    notes: [
+      'All eighteen weapons now have real artwork instead of the drawn shapes \u2014 in the armoury, on the banner, in the shop, on the forge screen and in every reveal.',
+      'The rarity still reads at a glance: three stars are plain steel and wood, four carry one strong colour, five glow and have pieces that float.',
+      'The six signatures look like the character who carries them. Foxfire Crescent is lacquer and foxfire, Hoarfrost Verse is a book frozen mid-page, Bramblewall is grown rather than forged.',
+      'The whole set is 726 KB, which is less than one of the zone backdrops.'
+    ] },
   { v: '2.5', date: '24 Dec', title: 'The banner reads properly now',
     notes: [
       'The summon banner was showing a horizontal band across the character\u2019s eyes \u2014 forehead gone, chin gone. The drawings are 4:5 and the banner is nearly 2:1, so filling one with the other had to crop that hard.',

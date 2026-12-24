@@ -1314,8 +1314,11 @@ html[data-skin="sakura"] .arena { border: 1px solid #2b2440; }
 /* ------------------------------------------------------- the armoury gate */
 .gatepane[hidden] { display: none; }
 .arm-art { background: #0b0c18; }
+/* No plate behind the weapon: unlike the character drawings these are cut
+   out, so they stand on the struck steel directly and the rarity glow does
+   the separating. */
 .vowhero.arm .art-wrap { height: 200px; width: 160px; display: grid; place-items: center;
-  background: rgba(9,10,20,.5); }
+  background: none; border-color: transparent; box-shadow: none; }
 .vowhero.arm .art-wrap > svg { height: 100%; width: auto; }
 .vowthumbs button .arm-art { background: #0b0c18; }
 /* The forge is lit from the metal, not from the sky, so its curtain is warmer
@@ -1693,4 +1696,24 @@ html[data-skin="sakura"] #profile .pfhead.plated::before {
   width: 62px; height: 34px; flex: 0 0 auto; border-radius: 7px;
   border: 1px solid var(--line); background-size: cover; background-position: center;
   background-color: #0b0c18;
+}
+
+/* ------------------------------------------------------ the weapon art
+   Eighteen cut-outs at the drawing's own 4:5, which is also the shape of
+   every box they go in, so `contain` crops nothing anywhere. The glow
+   behind them replaces the one the generated shape used to carry inside
+   its own backing plate, and keeps rarity readable at 115px. */
+.art-paint.arm { background-size: contain; background-position: center; }
+.arm-art.painted {
+  background:
+    radial-gradient(circle at 50% 48%,
+      color-mix(in srgb, var(--armglow) 22%, transparent),
+      color-mix(in srgb, var(--armglow) 6%, transparent) 46%, transparent 68%);
+}
+.arm-art.painted.r3 { background: none; }
+.arm-art.painted.r5 {
+  background:
+    radial-gradient(circle at 50% 48%,
+      color-mix(in srgb, var(--armglow) 34%, transparent),
+      color-mix(in srgb, var(--armglow) 10%, transparent) 48%, transparent 70%);
 }

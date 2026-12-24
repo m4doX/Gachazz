@@ -102,8 +102,24 @@ function weaponSVG(w) {
   </svg>`;
 }
 
+/* Every weapon is painted now. The generated shape stays in the markup all
+   the same: it is what gives the wrapper its height, and it is the fallback
+   the moment a drawing is added to the game before its artwork exists. Hide
+   it with visibility, never display — a hidden element still sizes its
+   parent, a removed one does not. */
+const ARM_ART = {};
+['aegis', 'aurora', 'bramble', 'bulwark', 'censer', 'chorus', 'dawnward',
+ 'eclipse', 'emberfang', 'foxfire', 'glasspin', 'hoarfrost', 'lantern',
+ 'needle', 'quillstaff', 'resonator', 'starcleaver', 'tidebreak']
+  .forEach(id => { ARM_ART[id] = 1; });
+
 /* The same wrapper the portraits use, so a weapon drops into a card, a reveal
    or an equip row without any of them knowing the difference. */
 function armArt(w) {
-  return `<div class="art-wrap arm-art">${weaponSVG(w)}</div>`;
+  if (!ARM_ART[w.id]) return `<div class="art-wrap arm-art">${weaponSVG(w)}</div>`;
+  /* The drawings are cut out and the SVG's own backing plate goes with it, so
+     the rarity glow the shape used to carry is re-hung on the wrapper. */
+  return `<div class="art-wrap arm-art painted r${w.rarity}" style="--armglow:${armPalette(w).hue}">`
+       + weaponSVG(w)
+       + `<div class="art-paint arm" style="background-image:url(img/arm/${w.id}.webp)"></div></div>`;
 }

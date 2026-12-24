@@ -242,6 +242,7 @@ Nineteen pictures live under `img/`, and the whole set is under a megabyte:
 | `gate/` | the two summon rooms, square | 140 KB |
 | `banner/` | the two banner backings, 2:1 | 144 KB |
 | `plate/` | seven profile banners, 4:1 | 237 KB |
+| `arm/` | eighteen weapons, 4:5 cut-outs | 726 KB |
 | `bg/`, `ui/` | page nebula, paper grain, filigree | 95 KB |
 
 All WebP. The originals were JPEG and PNG; `img/unused/` still holds the
@@ -266,6 +267,31 @@ left and the two buttons sit along the bottom, so both ends are darkened
 and the middle is left alone. Sakura is a light skin and gets its own
 scrim built from the opposite colour, or white text lands on a white
 cathedral floor.
+
+## The weapon art
+
+Eighteen cut-outs in `img/arm/<id>.webp`, keyed to the weapon's own id, all
+512x640. That is the drawing's 4:5, which is also the shape of the card,
+the sheet, the banner slot and the reveal, so `contain` crops nothing
+anywhere and one file serves every size.
+
+`armArt()` in `js/armory.js` is the only place that decides. It keeps the
+generated shape in the markup and hides it with `visibility`, exactly as
+the portraits do, because a hidden element still sizes its parent and a
+removed one does not. Add a weapon to `data.js` without an image and it
+falls back to its drawn shape on its own; no other file needs to know.
+
+The glow behind each weapon is on the wrapper, not in the art. The drawn
+shapes carried their own backing plate with a rarity-tinted radial on it,
+and the cut-outs have no backing at all, so without `--armglow` on the
+wrapper a five-star would have looked exactly as cheap as a three-star.
+
+One wart: **Vigil Aegis**. The supplied drawing had its central motif
+painted out in flat black, so `img/arm/aegis.webp` is the original with
+that hole filled by carrying the surrounding rays inward and dimming them
+toward the middle. It reads as a dark lens. Regenerating that one image
+with a plain sunburst and no eye would be better than any amount of code.
+
 
 ## Why the banner portrait has a frame round it
 
@@ -390,7 +416,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=29/?v=30/g' index.html     # the current value is 29
+    sed -i 's/?v=30/?v=31/g' index.html     # the current value is 30
 
 
 ## Where the money goes
