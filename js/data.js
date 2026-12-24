@@ -312,24 +312,26 @@ const RITE = Object.fromEntries(RITES.map(r => [r.id, r]));
 /* ----------------------------------------------------------- observatory */
 
 const UPGRADES = [
-  { id: 'starwell', name: 'Starwell', max: 40, base: 220, growth: 1.33, per: 0.16,
+  { id: 'starwell', name: 'Starwell', max: 40, base: 220, growth: 1.25, per: 0.16,
     text: 'Deepens the well. +16% gems per minute, each level.' },
-  { id: 'emberforge', name: 'Goldforge', max: 40, base: 200, growth: 1.33, per: 0.16,
+  { id: 'emberforge', name: 'Goldforge', max: 40, base: 200, growth: 1.25, per: 0.16,
     text: 'Stokes the forge. +16% gold per minute, each level.' },
-  { id: 'prism', name: 'Astral Prism', max: 25, base: 520, growth: 1.38, per: 0.09,
+  { id: 'prism', name: 'Astral Prism', max: 25, base: 520, growth: 1.34, per: 0.09,
     text: 'Focuses the vigil. +9% attack for every character, each level.' },
-  { id: 'sigil', name: 'Ward Sigil', max: 25, base: 480, growth: 1.38, per: 0.10,
+  { id: 'sigil', name: 'Ward Sigil', max: 25, base: 480, growth: 1.34, per: 0.10,
     text: 'Reinforces the ward. +10% health for every character, each level.' },
-  { id: 'chrono', name: 'Chronoglass', max: 15, base: 900, growth: 1.45, per: 0.05,
+  { id: 'chrono', name: 'Chronoglass', max: 15, base: 900, growth: 1.42, per: 0.05,
     text: 'Thins the hour. +5% turn speed for every character, each level.' },
 
   /* The one upgrade paid for in gems, and the one with no real ceiling. Every
      other sink in the game runs dry: the roster fills, resonance caps at VI,
      the other upgrades complete. Gems kept arriving after that and had nothing
      left to buy. This takes them for as long as a player cares to feed it —
-     120 levels at 1.15x each is past any reachable total — and always gives
-     something back for it. */
-  { id: 'vigil', name: 'The Long Vigil', max: 120, base: 1800, growth: 1.15, per: 0.035, pay: 'gems',
+     120 levels at 1.112x each is still past any reachable total — 111 days of
+     idling at depth 48 to finish it — and always gives something back. The
+     growth came down from 1.15, where the 80th level alone was 91 days and
+     the cap was not a goal but a joke. */
+  { id: 'vigil', name: 'The Long Vigil', max: 120, base: 1800, growth: 1.112, per: 0.035, pay: 'gems',
     text: 'Stand the watch longer. +3.5% attack and health for every character, each level.' }
 ];
 
@@ -360,13 +362,26 @@ const F = {
     return Math.round((F.foeHp(stage, 'beast') * 1.3 + F.foeAtk(stage, 'beast') * 12) / 10) * 10;
   },
 
-  /* rewards */
-  clearStarlight(stage, boss) { return Math.round((16 + 5.2 * stage) * (boss ? 2.6 : 1)); },
-  clearEmber(stage, boss)     { return Math.round((34 + 12 * stage) * (boss ? 2.6 : 1)); },
+  /* Income is geometric in depth, because everything it buys is geometric too.
+
+     It used to be linear, and that was the game's deepest fault. A stage
+     deeper cost about 1.57x the gems of the one before it and paid 1.02x
+     more, so the gap widened by half again EVERY stage: invisible at stage
+     10, an outright wall by 48. Measured at depth 48, building the income
+     engine from nothing took 61 hours of idling and the Long Vigil's 80th
+     level took 91 days. The same two now take 40 minutes and 38 hours.
+
+     Gems climb at 1.035 and gold at 1.05 — gold faster because gold is what
+     the ceilinged upgrades eat, while gems feed the endless one and should
+     stay worth something. The early game barely moves: x1.03 at depth 1,
+     x1.19 by depth 5. The clear rewards carry the same factors so that
+     playing actively keeps paying the ~1.8x over idling that it always did. */
+  clearStarlight(stage, boss) { return Math.round((16 + 5.2 * stage) * Math.pow(1.035, stage) * (boss ? 2.6 : 1)); },
+  clearEmber(stage, boss)     { return Math.round((34 + 12 * stage) * Math.pow(1.05, stage) * (boss ? 2.6 : 1)); },
 
   /* idle income per second, from the deepest stage held */
-  idleStarlight(depth) { return 0.40 + 0.30 * depth; },
-  idleEmber(depth)     { return 0.95 + 0.75 * depth; },
+  idleStarlight(depth) { return (0.40 + 0.30 * depth) * Math.pow(1.035, depth); },
+  idleEmber(depth)     { return (0.95 + 0.75 * depth) * Math.pow(1.05, depth); },
 
   upgradeCost(u, level) { return Math.round(u.base * Math.pow(u.growth, level)); },
 

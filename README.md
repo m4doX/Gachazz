@@ -157,6 +157,31 @@ The clear happens **only when the final push is known to have landed**. If it
 failed — offline, or refused because the account is banned — the device keeps
 the progress and says so, because erasing then would erase the only copy.
 
+## The economy
+
+Income is **geometric in depth**, because everything it buys is geometric too.
+It was linear once, and that was the deepest fault in the game: a stage deeper
+cost about 1.57x the gems of the one before and paid 1.02x more, so the gap
+widened by half again every single stage. Invisible at stage 10, a wall by 48.
+
+Measured at depth 48, before and after:
+
+| | was | now |
+|---|---|---|
+| Goldforge 0 → 40, idling | 61 hours | 40 minutes |
+| Astral Prism 0 → 25 | 4.4 hours | 13 minutes |
+| The Long Vigil to level 80 | 91 days | 38 hours |
+| The Long Vigil to its cap | 24,000 days | 111 days |
+
+Gems climb at `1.035^depth` and gold at `1.05^depth` — gold faster, because
+gold feeds the upgrades that have a ceiling while gems feed the one that does
+not. The early game is untouched on purpose: x1.03 at depth 1, x1.19 by depth
+5. Clear rewards carry the same factors, so playing actively still pays about
+1.8x over idling, exactly as it did before.
+
+The cost curves came down too: the income upgrades from 1.33 to 1.25, the stat
+upgrades from 1.38 to 1.34, the Long Vigil from 1.15 to 1.112.
+
 ## Two traps worth knowing
 
 **A centred overlay cannot be scrolled.** `place-content: center` on a
@@ -185,7 +210,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=21/?v=22/g' index.html     # the current value is 21
+    sed -i 's/?v=22/?v=23/g' index.html     # the current value is 22
 
 
 ## Where the money goes
