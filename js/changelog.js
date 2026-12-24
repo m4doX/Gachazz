@@ -12,9 +12,15 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.11';
+const APP_VERSION = '2.12';
 
 const CHANGELOG = [
+  { v: '2.12', date: '24 Dec', title: 'Three things that were in the way',
+    notes: [
+      'Holding an upgrade button threw a new message on screen for every single level. The same message now lands once and counts itself \u2014 \u201cThe Long Vigil raised. \u00d714\u201d \u2014 and no more than four can ever be up at once.',
+      'On a tablet, or any short window, the fighters were being cut off at the top and bottom. The arena was measured in pixels on a screen that is measured in neither; it now shrinks to fit instead of cropping. Checked at eighteen sizes from 320\u00d7568 to 2560\u00d71440.',
+      'A character\u2019s own signature weapon now sits first in the equip list, in gold, with a star. Six characters have one and the only way to know which was to have memorised it.'
+    ] },
   { v: '2.11', date: '24 Dec', title: 'A friend\u2019s card, properly',
     notes: [
       'The avatar on a friend\u2019s profile was a dot. It is the full portrait and frame now.',

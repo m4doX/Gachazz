@@ -874,7 +874,11 @@ footer.credits button:hover { color: var(--rose); }
   /* 41dvh leaves the crystal, the nav and the whole fight on a 390x844
      screen at once, which is the one thing this layout exists to do. */
   html[data-view="vigil"] #stage { height: 44dvh; }
-  #stage .unit { width: 58px; }
+  /* 56, not 58. At 390x844 the stack came to about six pixels more than the
+     arena had, and .arena clips from both ends, so the foes lost a sliver of
+     their frames and the allies a sliver of theirs. Two pixels off the unit
+     and one off each meter buys it back with a little to spare. */
+  #stage .unit { width: 56px; }
   #stage .arena { padding: 4px; }
   /* one line, not two: the deepest-held line is a luxury at this width */
   #stage .stage-sub { display: none; }
@@ -886,7 +890,7 @@ footer.credits button:hover { color: var(--rose); }
   #stage .unit .nm { font-size: 9.5px; margin-top: 2px; }
   #stage .divider { margin: 2px 4px; }
   #stage .rank.foes { margin-bottom: 2px; }
-  #stage .meter { margin-top: 3px; }
+  #stage .meter { margin-top: 2px; }
   #stage .hpn { font-size: 8.5px; line-height: 1.15; }
   /* A guard raising a shield adds a bar, and a stage sized to the quiet case
      then clips the moment one goes up. The row is always there and simply
@@ -1907,3 +1911,109 @@ html[data-skin="sakura"] #profile .pfhead.plated::before {
 #fc-head .pfwho { min-width: 0; }
 #fc-head .pftitle { font-size: 13px; }
 .frhint.warn { color: var(--gold); }
+
+/* ------------------------------------------------- toasts that count up */
+.toast .tn {
+  margin-left: 7px; padding: 0 5px; border-radius: 7px;
+  background: rgba(255,255,255,.14); font-size: 11px; font-weight: 700;
+  letter-spacing: .02em;
+}
+.toast .tn[hidden] { display: none; }
+.toast.bump { animation: tbump .22s ease-out; }
+@keyframes tbump {
+  0% { transform: scale(1); } 45% { transform: scale(1.045); } 100% { transform: scale(1); }
+}
+
+/* --------------------------------------------- a signature in the picker */
+.armpick button.sig {
+  border-color: var(--gold); color: var(--gold-hi);
+  background: linear-gradient(180deg, rgba(227,177,99,.14), rgba(227,177,99,.05));
+}
+.armpick button.sig[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--gold), 0 0 10px rgba(227,177,99,.35); }
+.sigmark { margin-right: 4px; font-size: 9px; vertical-align: 1px; color: var(--gold-hi); }
+
+/* ------------------------------------------- the arena on a short screen
+   It was sized in pixels and the viewport is not. On a tablet, or any
+   window that is wide enough for the desktop layout but short, 126px units
+   and their meters came to more than the stage row had; .arena clips rather
+   than scrolls, and centring meant the overflow was taken off both ends, so
+   the enemies lost the tops of their heads. The width follows the height of
+   the viewport now, because height is the axis that runs out. The phone
+   layout keeps its own fixed 58px and is untouched. */
+@media (min-width: 880px) {
+  #stage .unit { width: clamp(56px, 11.5dvh, 126px); }
+}
+@media (min-width: 880px) and (max-height: 780px) {
+  #stage .unit .el { display: none; }
+  #stage .unit .nm { font-size: 10px; margin-top: 3px; }
+  #stage .divider { margin: 5px 4px; }
+  #stage .rank.foes { margin-bottom: 4px; }
+  #stage .arena { padding: 6px; }
+}
+@media (min-width: 880px) and (max-height: 620px) {
+  #stage .unit .nm { display: none; }
+  #stage .hpn { font-size: 9px; }
+  #stage .divider { margin: 3px 4px; }
+}
+
+/* ------------------------------------------ the arena on narrow screens
+   Three bands each picked a unit width in pixels — 56 under 620, 104 from
+   620 to 879, 126 above — and each was chosen against one tall screen. The
+   arena clips from both ends, so on anything shorter the fighters lost the
+   tops and bottoms of their frames and nobody was told. Every band now
+   derives its width from the viewport height and keeps its old number as
+   the ceiling, so a tall screen looks exactly as it did and a short one
+   shrinks instead of cutting. */
+@media (max-width: 619px) {
+  #stage .unit { width: clamp(40px, 6.1dvh, 56px); }
+}
+@media (min-width: 620px) and (max-width: 879px) {
+  #stage .unit { width: clamp(48px, 8.2dvh, 104px); }
+}
+
+/* Chrome costs the same on every screen, so on a short one it is the first
+   thing to go: the element line, then the names. */
+@media (max-width: 879px) and (max-height: 780px) {
+  #stage .unit .el { display: none; }
+  #stage .unit .nm { font-size: 9px; margin-top: 1px; }
+  #stage .divider { margin: 1px 4px; }
+  #stage .rank.foes { margin-bottom: 1px; }
+  #stage .meter { margin-top: 2px; }
+}
+
+/* Shrinking the fighters is not enough below about 760px of viewport: the
+   head, the controls and the meters cost the same on every screen, and on a
+   short phone they are most of the stage. So the stage takes a larger share
+   of a smaller screen — the dock below it scrolls and the fight does not —
+   and the labels go in the order one can most afford to lose them. */
+@media (max-width: 879px) and (max-height: 760px) {
+  html[data-view="vigil"] #stage { height: 52dvh; }
+  #stage .unit .hpn { font-size: 8px; line-height: 1.1; }
+  #stage .stage-head { gap: 6px; }
+  #stage .arena { padding: 3px; }
+}
+@media (max-width: 879px) and (max-height: 650px) {
+  html[data-view="vigil"] #stage { height: 58dvh; }
+  #stage .unit .nm { display: none; }
+  #stage .boons { display: none; }
+}
+/* The desktop layout has the same floor, one pixel over on a 880x600 window. */
+@media (min-width: 880px) and (max-height: 620px) {
+  #stage .divider { margin: 2px 4px; }
+  #stage .arena { padding: 3px; }
+}
+
+/* A 620-879 window is wide enough for the roomier stage but was still given
+   46dvh of it, which a 900px-tall tablet overran by ten pixels. */
+@media (min-width: 620px) and (max-width: 879px) {
+  html[data-view="vigil"] #stage { height: 50dvh; }
+}
+/* And the last of it. An 880x600 window came out with a tenth of a pixel to
+   spare, which is not a margin, it is a coincidence waiting for a different
+   font to render a pixel taller. The shortest desktop windows get their own
+   floor. */
+@media (min-width: 880px) and (max-height: 620px) {
+  #stage .unit { width: clamp(50px, 10.5dvh, 126px); }
+  #stage .rank.foes { margin-bottom: 2px; }
+  #stage .unit .nm { margin-top: 2px; }
+}

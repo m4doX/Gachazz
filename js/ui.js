@@ -13,12 +13,50 @@ let lastTabSig = '';        /* tab markup only rebuilds when the badges change *
 
 /* ------------------------------------------------------------------ chrome */
 
+/* Hold-to-upgrade fires once per level, and the old toast appended a node
+   every time: fourteen identical slips covering the screen, each saying the
+   same four words. The same message now lands on the one slip and counts
+   itself, and there is a hard ceiling on how many can ever be up at once. */
+const TOASTS = new Map();
+const TOAST_LIFE = 3200, TOAST_MAX = 4;
+
 function toast(text, kind) {
+  const box = $('toasts'); if (!box) return;
+  const key = (kind || '') + '\u0000' + text;
+  const live = TOASTS.get(key);
+
+  if (live) {
+    live.n++;
+    live.cnt.textContent = '\u00d7' + live.n;
+    live.cnt.hidden = false;
+    /* restart the nudge, so a run of them visibly ticks rather than sitting
+       there looking like one message that has not moved */
+    live.el.classList.remove('bump'); void live.el.offsetWidth; live.el.classList.add('bump');
+    clearTimeout(live.timer);
+    live.timer = setTimeout(() => { live.el.remove(); TOASTS.delete(key); }, TOAST_LIFE);
+    return;
+  }
+
   const d = document.createElement('div');
   d.className = 'toast ' + (kind || '');
-  d.textContent = text;
-  $('toasts').appendChild(d);
-  setTimeout(() => d.remove(), 3200);
+  const body = document.createElement('span');
+  body.textContent = text;
+  const cnt = document.createElement('b');
+  cnt.className = 'tn';
+  cnt.hidden = true;
+  d.append(body, cnt);
+  box.appendChild(d);
+
+  const rec = { el: d, n: 1, cnt, timer: 0 };
+  rec.timer = setTimeout(() => { d.remove(); TOASTS.delete(key); }, TOAST_LIFE);
+  TOASTS.set(key, rec);
+
+  /* Different messages can still pile up, so the stack itself is capped. */
+  while (box.children.length > TOAST_MAX) {
+    const oldest = box.firstElementChild;
+    for (const [k, v] of TOASTS) if (v.el === oldest) { clearTimeout(v.timer); TOASTS.delete(k); }
+    oldest.remove();
+  }
 }
 
 function renderBar() {
@@ -722,7 +760,10 @@ function openSheet(id) {
 
 function armRow(id, o) {
   const equipped = o.arm && WEAP[o.arm] ? WEAP[o.arm] : null;
-  const options = WEAPONS.filter(w => armsFree(w.id) > 0 || o.arm === w.id);
+  /* Her own weapon goes first and says so. Six characters have one and the
+     only way to know which was to have memorised the pairing. */
+  const options = WEAPONS.filter(w => armsFree(w.id) > 0 || o.arm === w.id)
+    .sort((a, b) => (b.sig === id) - (a.sig === id));
   /* The printed mods are level-1 figures. Showing them here while the sheet's
      stats use the levelled ones would have the two disagree on the same row. */
   return `<div class="armrow">
@@ -736,7 +777,10 @@ function armRow(id, o) {
     </div>
     <div class="armpick">
       ${options.map(w => `<button data-equip="${id}:${w.id}" aria-pressed="${o.arm === w.id}"
-          title="${esc(modLines(w.mods))}">${esc(w.name)}</button>`).join('')}
+          class="${w.sig === id ? 'sig' : ''}"
+          title="${w.sig === id ? 'Her signature \u2014 ' : ''}${esc(modLines(w.mods))}">${
+          w.sig === id ? '<span class="sigmark" aria-hidden="true">\u2605</span>' : ''
+        }${esc(w.name)}</button>`).join('')}
       ${o.arm ? `<button data-equip="${id}:">Take it back</button>` : ''}
       ${options.length ? '' : '<span style="font-size:11.5px;color:var(--muted)">Nothing spare in the armoury. Forge one in the Store.</span>'}
     </div>
