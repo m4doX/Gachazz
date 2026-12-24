@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nightfold Vigil</title>
 <meta name="claude:search" content="Nightfold Vigil is a browser idle game. A well earns gems and gold even while the tab is shut; you spend gems summoning cute anime characters at a gacha gate, and duplicates raise their resonance. A four-slot team auto-battles numbered stages against wisps, slimes and warden bosses, and every stage you hold raises your passive income. A store sells weapons, timed rites, bought duplicates and gold for gems. It has a pity counter, a shard exchange and permanent upgrades, in a dark gold-and-indigo night theme. Like an AFK idle RPG or gacha collection game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,154 +15,177 @@
 
 <div id="shell">
 
-  <div id="bar">
-    <div class="brand">
-      <h1>Nightfold Vigil</h1>
-      <span class="sub">an idle summoning game</span>
-      <div id="skins" role="group" aria-label="Visual style">
-        <button data-skin="midnight">Midnight</button>
-        <button data-skin="sakura">Sakura</button>
-        <button data-skin="neon">Neon</button>
-      </div>
-      <button class="btn quiet" id="account" hidden>Sign in to save</button>
-    </div>
-    <div class="purse" id="purse"></div>
+  <!-- ──────────────────────────────────────────────── the resource bar -->
+  <header id="bar">
+    <button class="purse" id="purse" aria-expanded="false" aria-label="Show every resource"></button>
+    <button class="menu-btn" id="menu-btn" aria-haspopup="dialog">
+      <span class="ico" aria-hidden="true">☰</span><span class="lbl">Menu</span>
+      <span class="dot" id="menu-dot" hidden></span>
+    </button>
+  </header>
+
+  <!-- ─────────────────────────────── the stage: never hidden, never idle -->
+  <section id="stage" aria-label="The battle">
+    <div class="stage-head" id="stagehead"></div>
     <div class="boons" id="boons"></div>
-    <nav id="tabs" role="tablist"></nav>
-  </div>
 
-  <!-- ─────────────────────────────────────────────────────── the field -->
-  <section class="view deck split" id="v-vigil" role="tabpanel" aria-label="The field">
-    <div class="panel">
-      <div class="stage-head" id="stagehead"></div>
+    <div class="arena" id="arena">
+      <div class="rank foes" id="foes"></div>
+      <div class="divider"></div>
+      <div class="rank allies" id="allies"></div>
+      <div class="banner" id="arena-banner" hidden></div>
+    </div>
 
-      <div class="arena" id="arena">
-        <div class="rank foes" id="foes"></div>
-        <div class="divider"></div>
-        <div class="rank allies" id="allies"></div>
-        <div class="banner" id="arena-banner" hidden></div>
-      </div>
+    <div class="controls" id="stage-controls">
+      <button class="btn" id="advance"></button>
+      <button class="btn quiet" id="restart">Restart</button>
+    </div>
 
-      <div class="controls">
-        <button class="btn" id="advance"></button>
-        <button class="btn quiet" id="restart">Restart this fight</button>
-      </div>
+    <div class="feedslot" id="feed-stage">
       <div class="feed" id="feed"><div>The vigil takes up position.</div></div>
     </div>
+    <div class="tapback" id="tapback" hidden>Tap to return to the battle</div>
+  </section>
 
-    <div class="panel">
-      <header><h2>The Starwell</h2></header>
+  <!-- ───────────────────────────────────────── the dock: the only scroller -->
+  <main id="dock">
+
+    <!-- ...................................................... the well -->
+    <section class="view" id="v-vigil" role="tabpanel" aria-label="The Starwell">
       <div class="well">
-        <div style="position:relative">
+        <div class="wellcore">
           <button id="crystal" aria-label="Draw gems from the well"></button>
           <div class="pops" id="well-pops"></div>
         </div>
         <div class="combo" id="combo"></div>
         <div class="rateline" id="rateline"></div>
-        <p class="hint" style="font-size:11.5px;line-height:1.7;margin:0">
-          The well runs on its own. Close the tab and it keeps filling for up to eight hours —
-          the deeper the stage you hold, the faster it pours.
-        </p>
+        <details class="info">
+          <summary>How the well works</summary>
+          <p>It runs on its own. Close the tab and it keeps filling for up to eight
+             hours — the deeper the stage you hold, the faster it pours.</p>
+        </details>
       </div>
-    </div>
-  </section>
+      <div class="feedslot" id="feed-dock"></div>
+    </section>
 
-  <!-- ──────────────────────────────────────────────────────── the gate -->
-  <section class="view deck" id="v-summon" role="tabpanel" aria-label="Summon" hidden>
-    <div class="panel">
-      <header>
-        <h2>The Nightfold Gate</h2>
-        <span class="hint">Vow to one ★5 — two in three of the ★5s you pull will be them, and a miss makes the very next one certain.</span>
-      </header>
-      <div class="vow" id="vow"></div>
+    <!-- ...................................................... the gate -->
+    <section class="view" id="v-summon" role="tabpanel" aria-label="Summon" hidden>
+      <div class="banner-art" id="vow"></div>
       <div class="pityline" id="pityline"></div>
-      <div class="controls" style="margin-top:14px">
+      <details class="info" id="rates">
+        <summary>Rates</summary>
+        <p class="odds">
+          ★5 — 2% a pull, climbing steeply from 45 and certain at 65. ★4 — 8.5%, certain within 10.
+          ★3 — everything else. A duplicate raises resonance to VI, then becomes shards.
+          Vow to one ★5 and two in three of the ★5s you pull will be them; a miss makes the very next one certain.
+        </p>
+      </details>
+      <div class="pulls">
         <button class="btn" id="pull-1"></button>
         <button class="btn gold" id="pull-10"></button>
         <button class="btn quiet toggle" id="gate-toggle" aria-pressed="true">Animation on</button>
       </div>
-      <p class="odds">
-        ★5 — 2% a pull, climbing steeply from 45 and certain at 65. ★4 — 8.5%, certain within 10.
-        ★3 — everything else. A duplicate raises resonance to VI, then becomes shards.
-      </p>
-    </div>
-  </section>
+    </section>
 
-  <!-- ───────────────────────────────────────────────────────── the keep -->
-  <section class="view deck" id="v-keep" role="tabpanel" aria-label="Characters" hidden>
-    <div class="panel">
-      <header><h2>Your vigil</h2><span class="hint">Four posts. Tap a post to empty it, tap a character to assign them.</span></header>
-      <div class="team" id="team"></div>
-    </div>
-    <div class="panel">
-      <header><h2>The roster</h2><span class="hint" id="keep-count"></span></header>
-      <div class="filters" id="filters" style="margin-bottom:12px"></div>
+    <!-- .................................................. the characters -->
+    <section class="view" id="v-keep" role="tabpanel" aria-label="Characters" hidden>
+      <div class="pinned">
+        <div class="team" id="team"></div>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="subhead rowline"><span>The roster</span><span class="hint" id="keep-count"></span></div>
       <div class="grid" id="roster"></div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ──────────────────────────────────────────────────────── the store -->
-  <section class="view deck" id="v-store" role="tabpanel" aria-label="Store" hidden>
-    <div class="panel">
-      <header>
-        <h2>The Armoury</h2>
-        <span class="hint">One armament to a character. Buy a second copy to arm someone else &mdash; each copy costs more than the last. Assign them from a character&rsquo;s page under Characters.</span>
-      </header>
-      <div class="shop" id="shop-arms"></div>
-    </div>
+    <!-- ....................................................... the store -->
+    <section class="view" id="v-store" role="tabpanel" aria-label="Store" hidden>
+      <div class="pinned">
+        <div class="subtabs" id="shop-tabs" role="tablist" aria-label="Store sections">
+          <button role="tab" data-shop="arms">Armoury</button>
+          <button role="tab" data-shop="rites">Rites</button>
+          <button role="tab" data-shop="font">Font</button>
+          <button role="tab" data-shop="forge">Starforge</button>
+        </div>
+      </div>
 
-    <div class="panel">
-      <header>
-        <h2>Rites</h2>
-        <span class="hint">Paid for in gems, so every rite is a summon you chose not to take. Buying one again extends it.</span>
-      </header>
-      <div class="shop" id="shop-rites"></div>
-    </div>
+      <div class="shoppane" id="pane-arms">
+        <p class="hint">One armament to a character. Each extra copy costs more than the last.
+           Assign them from a character's page.</p>
+        <div class="shop" id="shop-arms"></div>
+      </div>
 
-    <div class="panel">
-      <header>
-        <h2>The Gilded Font</h2>
-        <span class="hint">Gems buy gold here, at a worse rate than earning it &mdash; somewhere for a surplus to go once the gate has had its fill, not a shortcut.</span>
-      </header>
-      <div class="shop" id="shop-font"></div>
-    </div>
+      <div class="shoppane" id="pane-rites" hidden>
+        <p class="hint">Paid for in gems, so every rite is a summon you chose not to take.
+           Buying one again extends it.</p>
+        <div class="shop" id="shop-rites"></div>
+      </div>
 
-    <div class="panel">
-      <header><h2>The Starforge</h2><span class="hint" id="forge-note"></span></header>
-      <h3 class="subhead">Deepen a resonance</h3>
-      <div class="exrow" id="forge-dupes"></div>
-      <h3 class="subhead" style="margin-top:16px">Recruit outright</h3>
-      <div class="exrow" id="forge-list"></div>
-    </div>
-  </section>
+      <div class="shoppane" id="pane-font" hidden>
+        <p class="hint">Gems buy gold here, at a worse rate than earning it — somewhere for a
+           surplus to go, not a shortcut.</p>
+        <div class="shop" id="shop-font"></div>
+      </div>
 
-  <!-- ────────────────────────────────────────────────── the observatory -->
-  <section class="view deck" id="v-observatory" role="tabpanel" aria-label="Characters upgrades" hidden>
-    <div class="panel">
-      <header><h2>Upgrades</h2><span class="hint">Bought once and kept for good. Everything here is paid in gold, except the Long Vigil, which takes gems and never finishes.</span></header>
+      <div class="shoppane" id="pane-forge" hidden>
+        <p class="hint" id="forge-note"></p>
+        <div class="subhead">Deepen a resonance</div>
+        <div class="exrow" id="forge-dupes"></div>
+        <div class="subhead">Recruit outright</div>
+        <div class="exrow" id="forge-list"></div>
+      </div>
+    </section>
+
+    <!-- .................................................... the upgrades -->
+    <section class="view" id="v-observatory" role="tabpanel" aria-label="Upgrades" hidden>
       <div class="ups" id="ups"></div>
-    </div>
-    <div class="panel">
-      <header><h2>The record</h2></header>
-      <div class="stats-list" id="stats-list"></div>
-    </div>
-    <footer class="credits">
-      Everything on this page is drawn in code — no images are loaded.
-      Your progress lives in this browser only.<br>
-      <button id="wipe">Erase this save</button>
-    </footer>
-  </section>
+    </section>
 
+  </main>
+
+  <nav id="tabs" role="tablist" aria-label="Sections"></nav>
 </div>
 
 <!-- ───────────────────────────────────────────────────────────── overlays -->
 
-<div id="gate" hidden>
-    <canvas id="gate-fx"></canvas>
-    <button class="btn quiet skip" id="gate-skip">Skip</button>
-  </div>
+<div id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="box">
+    <div class="menuhead">
+      <div><h2>Nightfold Vigil</h2><span class="sub">an idle summoning game</span></div>
+      <button class="btn quiet" id="menu-close" aria-label="Close the menu">Close</button>
+    </div>
 
-  <div id="reveal" hidden>
+    <div class="menusec">
+      <h3>Your save</h3>
+      <button class="btn quiet" id="account" hidden></button>
+    </div>
+
+    <div class="menusec">
+      <h3>Visual style</h3>
+      <div id="skins" role="group" aria-label="Visual style">
+        <button data-skin="midnight">Midnight</button>
+        <button data-skin="sakura">Sakura</button>
+        <button data-skin="neon">Neon</button>
+      </div>
+    </div>
+
+    <div class="menusec">
+      <h3>The record</h3>
+      <div class="stats-list" id="stats-list"></div>
+    </div>
+
+    <footer class="credits">
+      Everything here is drawn in code, bar the character and enemy art.<br>
+      <button id="wipe">Erase this save</button>
+    </footer>
+  </div>
+</div>
+
+<div id="gate" hidden>
+  <canvas id="gate-fx"></canvas>
+  <button class="btn quiet skip" id="gate-skip">Skip</button>
+</div>
+
+<div id="reveal" hidden>
   <div>
     <div class="hdr" id="reveal-hdr"></div>
     <div class="sheet" id="reveal-sheet"></div>
@@ -232,7 +255,7 @@
 <script src="js/data.js?v=15"></script>
 <script src="js/portrait.js?v=15"></script>
 <script src="js/engine.js?v=15"></script>
-  <script src="js/gate.js?v=15"></script>
+<script src="js/gate.js?v=15"></script>
 <script src="js/ui.js?v=15"></script>
 <script src="js/cloud.js?v=15"></script>
 <script src="js/main.js?v=15"></script>

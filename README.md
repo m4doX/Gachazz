@@ -30,7 +30,7 @@ dependencies, no network calls — open `index.html` and it plays.
 
 | Path | What is in it |
 | --- | --- |
-| `index.html` | Page structure and the four views |
+| `index.html` | The shell — resource bar, stage, dock, nav — and the five dock views |
 | `css/game.css` | The whole visual system; design tokens at the top |
 | `js/data.js` | Characters, elements, zones, upgrades, balance formulas |
 | `js/portrait.js` | Every portrait, enemy and weapon, drawn as parameterised SVG |
@@ -38,14 +38,50 @@ dependencies, no network calls — open `index.html` and it plays.
 | `js/ui.js` | Rendering and input |
 | `js/main.js` | Starfield, the clock, boot |
 
-Nothing loads an image. Every face in the game is generated from a handful of
-parameters in `js/data.js` — hair style, two hair tones, eye colour, skin,
-head crest — and drawn by `portraitSVG()`.
+Every face below five stars is generated from a handful of parameters in
+`js/data.js` — hair style, two hair tones, eye colour, skin, head crest — and
+drawn by `portraitSVG()`. The five-stars and the enemies are drawings; see
+`img/README.md`.
+
+## Layout
+
+The battle never leaves the screen. It is not a tab you visit: `#stage` sits
+outside every view and stays mounted on all five, because a fight you cannot
+see is a fight you stop caring about. Everything else opens in `#dock`, which
+is the only part of the page that scrolls.
+
+```
+phone                          desktop (880px and up)
++----------------------+       +------+-------------+---------+
+| resource bar    menu |       |      | bar               menu|
++----------------------+       | nav  +-------------+---------+
+| STAGE  (44dvh)       |       | rail |    STAGE    |  DOCK   |
++----------------------+       |      |             | ~420px  |
+| DOCK (scrolls alone) |       +------+-------------+---------+
++----------------------+
+| Battle Heroes ... nav|
++----------------------+
+```
+
+`show()` writes the chosen tab to `document.documentElement.dataset.view`, and
+the CSS keys off it: which chips the bar shows, whether the stage is at full
+height or collapsed to a strip you can tap to get back, and how wide the dock
+runs. On a phone the stage holds 44dvh on Battle and about 190px elsewhere.
+
+Two things are easy to break here:
+
+* The stage is sized to the *worst* case, not the quiet one. A guard raising a
+  shield adds a bar to every unit, so that row is always present and simply
+  invisible until used. Take that out and the arena clips mid-fight.
+* `renderStore()` runs every three seconds while the Store is open, to keep
+  prices and rite timers honest. The open sub-tab lives in `storeTab` in
+  `js/ui.js`, and the sub-tab buttons are static markup, so a re-render cannot
+  throw you back to the Armoury or lose your place in a list.
 
 ## Look and feel
 
 Three visual directions ship in `css/game.css`, switched from the buttons in
-the header and remembered per browser:
+the menu panel and remembered per browser:
 
 | | |
 | --- | --- |
@@ -56,6 +92,10 @@ the header and remembered per browser:
 Each one only re-points the design tokens at the top of the file. Nothing in
 the skins block touches layout, so settling on one means deleting the other
 two blocks and the switcher.
+
+Sakura is the exception worth knowing about: it is a light theme, but the
+stage keeps its night sky, a lit window onto the field. Everything written on
+the stage therefore needs a light colour of its own in that block.
 
 ## Character art
 

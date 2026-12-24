@@ -192,6 +192,12 @@ async function signOutCloud() {
 function renderAccount() {
   const el = $('account');
   if (!el) return;
+
+  /* Sign-in now lives a tap deeper, inside the menu, so the menu button has to
+     carry the fact that the save is not backed up anywhere. A dot only when
+     there is something to do about it: never when accounts are unavailable. */
+  const dot = $('menu-dot');
+  if (dot) dot.hidden = !(cloudPossible() && !CLOUD.user);
   if (!cloudPossible()) {
     el.hidden = false;
     el.className = 'btn quiet';

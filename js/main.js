@@ -108,6 +108,7 @@ function start(hot) {
 
   document.getElementById('crystal').innerHTML = crystalSVG();
   wire();
+  placeFeed();
   renderBar();
   renderTabs();
   renderWell();

@@ -35,7 +35,7 @@ function renderBar() {
     <div class="chip seal"><span class="glyph">✶</span><span>
       <span class="k">Medals</span><span class="v num">${fmt(state.seals)}</span></span></div>
     <div class="chip power"><span class="glyph">◈</span><span>
-      <span class="k">Team power</span><span class="v num">${fmt(teamPower())}</span></span></div>`;
+      <span class="k">Power</span><span class="v num">${fmt(teamPower())}</span></span></div>`;
 
   const live = activeRites();
   $('boons').innerHTML = live.map(r =>
@@ -75,19 +75,33 @@ function renderTabs() {
   if (sig === lastTabSig) return;      /* rebuilding steals keyboard focus */
   lastTabSig = sig;
   $('tabs').innerHTML = tabs.map(([id, label, sub, dot]) =>
-    `<button role="tab" aria-selected="${view === id}" data-tab="${id}">
-       ${label}${dot ? '<span class="dot"></span>' : ''}<span class="n">${sub}</span></button>`).join('');
+    `<button role="tab" aria-selected="${view === id}" data-tab="${id}"${id === 'summon' ? ' class="lift"' : ''}>
+       <span class="lab">${label}<span class="n">${sub}</span></span>${dot ? '<span class="dot"></span>' : ''}
+     </button>`).join('');
 }
 
 function show(id) {
   view = id;
   ['vigil', 'summon', 'keep', 'store', 'observatory'].forEach(v => { $('v-' + v).hidden = v !== id; });
+  /* The layout keys off this: which chips the bar shows, whether the stage is
+     at full height or collapsed to a strip, how wide the dock runs. */
+  document.documentElement.dataset.view = id;
+  $('tapback').hidden = id === 'vigil';
+  $('dock').scrollTop = 0;
   renderTabs();
   if (id === 'summon') renderSummon();
   if (id === 'keep') renderKeep();
   if (id === 'store') renderStore();
   if (id === 'observatory') renderObservatory();
-  if (id === 'vigil') renderVigilChrome();
+  if (id === 'vigil') { renderWell(); renderVigilChrome(); }
+}
+
+/* The battle log has one home on a wide screen (under the stage, where there
+   is room) and another on a phone (the foot of the Battle dock, because the
+   stage has none to spare). One element, moved, so the id stays single. */
+function placeFeed() {
+  const host = $(matchMedia('(min-width: 880px)').matches ? 'feed-stage' : 'feed-dock');
+  if ($('feed').parentNode !== host) host.appendChild($('feed'));
 }
 
 /* ------------------------------------------------------------------- vigil */
@@ -95,13 +109,18 @@ function show(id) {
 function renderVigilChrome() {
   const s = state.stage, demand = F.stageDemand(s), power = teamPower();
   const ready = power >= demand * 0.78;
+  /* The power comparison reads beside the zone rather than under it: the head
+     is one line on a phone, and the empty middle of that line was the only
+     spare room on the whole stage. */
   $('stagehead').innerHTML = `
     <div>
       <div class="stage-id">${esc(zoneName(s))} · <em>Stage ${s}</em>
         ${isBossStage(s) ? '<span class="boss-flag">Warden</span>' : ''}</div>
-      <div class="stage-sub">${state.depth ? 'Deepest held: stage ' + state.depth : 'Nothing held yet'} ·
-        suggested power <span class="num">${fmt(demand)}</span>
-        <span style="color:${ready ? 'var(--jade)' : 'var(--rose)'}">(you: ${fmt(power)})</span></div>
+      <div class="stage-sub">${state.depth ? 'Deepest held: stage ' + state.depth : 'Nothing held yet'}</div>
+    </div>
+    <div class="stage-pow">
+      <span class="${ready ? 'ok' : 'low'}">${ready ? 'ready' : 'under-powered'}</span><br>
+      <b>${fmt(power)}</b> vs <b>${fmt(demand)}</b> needed
     </div>
     <div style="display:flex;gap:6px;align-items:center">
       <button class="btn quiet" id="stage-down" ${s <= 1 ? 'disabled' : ''} aria-label="Previous stage">◀</button>
@@ -236,31 +255,59 @@ function renderSummon() {
   const one = state.starlight >= COST.one, ten = state.starlight >= COST.ten;
   const toPity = Math.max(0, PITY.hard - state.pity5);
   const warm = state.pity5 >= PITY.soft;
+  const hero = BY_ID[state.focus];
 
-  $('vow').innerHTML = POOL[5].map(id => {
-    const c = BY_ID[id];
-    return `<button class="rar-5" data-vow="${id}" aria-pressed="${state.focus === id}" title="${esc(c.epithet)}">
-      ${art(c)}<div class="nm">${esc(c.name)}</div></button>`;
-  }).join('');
+  /* A banner, not a radio group: the character you are chasing is the point of
+     the screen, so they are the thing you see. The other five are thumbnails
+     and still carry data-vow, which is what the click handler reads. */
+  $('vow').innerHTML = `
+    <div class="vowhero">
+      ${art(hero)}
+      <div class="cap">
+        <h3>${esc(hero.name)}</h3>
+        <div class="ep">${esc(hero.epithet)} &middot; your vow</div>
+      </div>
+    </div>
+    <div class="vowthumbs">
+      ${POOL[5].filter(id => id !== state.focus).map(id => {
+        const c = BY_ID[id];
+        return `<button data-vow="${id}" aria-pressed="false"
+                  aria-label="Vow to ${esc(c.name)} instead"
+                  title="Vow to ${esc(c.name)} instead">${art(c)}</button>`;
+      }).join('')}
+    </div>`;
 
-  /* Two different promises live here and the old wording ran them together:
-     one is WHEN a 5-star arrives, the other is WHICH 5-star it is. Reading
-     "your vow, certain" as "a 5-star is coming" is the obvious mistake, so
-     each line now says which of the two it is talking about. */
-  const vowName = esc(BY_ID[state.focus].name);
+  /* Two different promises, and the old wording ran them together: one is WHEN
+     a 5-star arrives, the other is WHICH 5-star it is. Reading "your vow,
+     certain" as "a 5-star is due" is the obvious mistake, so each line now
+     names which of the two it answers. The bar carries the first. */
+  const pct = Math.min(100, state.pity5 / PITY.hard * 100);
+  const softAt = PITY.soft / PITY.hard * 100;
+  const vowName = esc(hero.name);
   $('pityline').innerHTML = `
-    <span>Pulls since a ★5: <b class="num">${state.pity5}</b></span>
-    <span class="${warm ? 'warm' : ''}">${warm ? 'The gate is warm — ' : ''}a ★5 within <b class="num">${toPity}</b> more</span>
-    <span>When a ★5 lands: <b>${state.guaranteed
-        ? vowName + ', certain'
-        : '2 in 3 it is ' + vowName}</b></span>
-    <span>Total summons: <b class="num">${state.stats.pulls}</b></span>`;
+    <div class="pitywrap">
+      <div class="lbl">
+        <span>Pulls since a &#9733;5: <b class="num">${state.pity5}</b></span>
+        <span class="${warm ? 'warm' : ''}">${warm ? 'the gate is warm &middot; ' : ''}certain within <b class="num">${toPity}</b></span>
+      </div>
+      <div class="pitybar${warm ? ' warm' : ''}" role="progressbar"
+           aria-valuemin="0" aria-valuemax="${PITY.hard}" aria-valuenow="${state.pity5}"
+           aria-label="Pulls towards a certain 5-star">
+        <i style="width:${pct}%"></i>
+        <div class="mark" style="left:${softAt}%" title="the odds start climbing here"></div>
+      </div>
+      <div class="lbl">
+        <span>When a &#9733;5 lands: <b>${state.guaranteed
+          ? vowName + ', certain'
+          : '2 in 3 it is ' + vowName}</b></span>
+        <span>${fmt(state.stats.pulls)} summoned</span>
+      </div>
+    </div>`;
 
   $('pull-1').disabled = !one;
   $('pull-10').disabled = !ten;
-  $('pull-1').innerHTML = `Summon once<span class="sub">${COST.one} ⟡</span>`;
-  $('pull-10').innerHTML = `Summon ten<span class="sub">${COST.ten} ⟡ · one ★4 or better guaranteed</span>`;
-
+  $('pull-1').innerHTML = `Summon once<span class="sub">${COST.one} \u27e1</span>`;
+  $('pull-10').innerHTML = `Summon ten<span class="sub">${COST.ten} \u27e1 &middot; a \u26054 at least</span>`;
 }
 
 function doSummon(n) {
@@ -435,81 +482,107 @@ function priceTag(p) {
   return `<span class="price">${bits.join(' &nbsp;')}</span>`;
 }
 
+/* Which section of the store is open. It lives here rather than in the markup
+   because main.js re-renders the store every three seconds to keep prices and
+   rite timers honest, and a re-render must not throw you back to the Armoury
+   or lose your place in a long list. Only the open section is built. */
+let storeTab = 'arms';
+
+function setStoreTab(id) {
+  storeTab = id;
+  renderStore();
+  $('dock').scrollTop = 0;
+}
+
 function renderStore() {
-  /* armoury */
-  $('shop-arms').innerHTML = WEAPONS.map(w => {
-    const p = armPrice(w.id), have = armsOwned(w.id), free = armsFree(w.id);
-    const can = state.ember >= p.ember && state.seals >= p.seals;
-    return `<div class="item rar-${w.rarity}">
-      <div class="icon">${weaponSVG(w.kind, w.rarity)}</div>
+  ['arms', 'rites', 'font', 'forge'].forEach(k => {
+    $('pane-' + k).hidden = k !== storeTab;
+    const t = document.querySelector(`[data-shop="${k}"]`);
+    if (t) t.setAttribute('aria-selected', k === storeTab);
+  });
+
+  if (storeTab === 'arms') {
+    /* armoury */
+    $('shop-arms').innerHTML = WEAPONS.map(w => {
+      const p = armPrice(w.id), have = armsOwned(w.id), free = armsFree(w.id);
+      const can = state.ember >= p.ember && state.seals >= p.seals;
+      return `<div class="item rar-${w.rarity}">
+        <div class="icon">${weaponSVG(w.kind, w.rarity)}</div>
+        <div>
+          <span class="pip">${RARITY[w.rarity].stars}</span>
+          <h3>${esc(w.name)}</h3>
+          <span class="eff">${modLines(w.mods)}</span>
+          <p>${esc(w.text)}</p>
+          ${have ? `<p class="held">You own ${have} · ${free} unassigned</p>` : ''}
+        </div>
+        <button class="btn buy ${can ? 'gold' : ''}" data-arm="${w.id}" ${can ? '' : 'disabled'}>
+          ${have ? 'Forge another' : 'Forge'}<span class="sub">${priceTag(p)}</span></button>
+      </div>`;
+    }).join('');
+  }
+
+  if (storeTab === 'rites') {
+    /* rites */
+    $('shop-rites').innerHTML = RITES.map(r => {
+      const left = riteLeft(r.id), can = state.starlight >= r.cost;
+      return `<div class="item rar-3" style="grid-template-columns:1fr">
+        <div>
+          <h3>${esc(r.name)}</h3>
+          <span class="eff">${r.mins} minutes${left ? ' · ' + fmtTime(left) + ' still running' : ''}</span>
+          <p>${esc(r.text)}</p>
+        </div>
+        <button class="btn buy ${can ? 'gold' : ''}" data-rite="${r.id}" ${can ? '' : 'disabled'}>
+          ${left ? 'Extend' : 'Observe'}<span class="sub"><span class="price">${fmt(r.cost)} ⟡</span></span></button>
+      </div>`;
+    }).join('');
+  }
+
+  if (storeTab === 'font') {
+    /* the font: gems into gold */
+    const fo = fontOffer(), canPour = state.starlight >= fo.cost;
+    $('shop-font').innerHTML = `<div class="item rar-3" style="grid-template-columns:1fr">
       <div>
-        <span class="pip">${RARITY[w.rarity].stars}</span>
-        <h3>${esc(w.name)}</h3>
-        <span class="eff">${modLines(w.mods)}</span>
-        <p>${esc(w.text)}</p>
-        ${have ? `<p class="held">You own ${have} · ${free} unassigned</p>` : ''}
+        <h3>A draught of gold</h3>
+        <span class="eff">${fmt(fo.give)} gold</span>
+        <p>About ${fo.mins} minutes of the forge, poured in one go and paid for out of the well.</p>
       </div>
-      <button class="btn buy ${can ? 'gold' : ''}" data-arm="${w.id}" ${can ? '' : 'disabled'}>
-        ${have ? 'Forge another' : 'Forge'}<span class="sub">${priceTag(p)}</span></button>
+      <button class="btn buy ${canPour ? 'gold' : ''}" data-font="1" ${canPour ? '' : 'disabled'}>
+        Pour<span class="sub"><span class="price">${fmt(fo.cost)} ⟡</span></span></button>
     </div>`;
-  }).join('');
+  }
 
-  /* rites */
-  $('shop-rites').innerHTML = RITES.map(r => {
-    const left = riteLeft(r.id), can = state.starlight >= r.cost;
-    return `<div class="item rar-3" style="grid-template-columns:1fr">
-      <div>
-        <h3>${esc(r.name)}</h3>
-        <span class="eff">${r.mins} minutes${left ? ' · ' + fmtTime(left) + ' still running' : ''}</span>
-        <p>${esc(r.text)}</p>
-      </div>
-      <button class="btn buy ${can ? 'gold' : ''}" data-rite="${r.id}" ${can ? '' : 'disabled'}>
-        ${left ? 'Extend' : 'Observe'}<span class="sub"><span class="price">${fmt(r.cost)} ⟡</span></span></button>
-    </div>`;
-  }).join('');
+  if (storeTab === 'forge') {
+    /* starforge: deepen what you have, or recruit what you do not */
+    const mine = Object.keys(state.owned).sort((a, b) =>
+      BY_ID[b].rarity - BY_ID[a].rarity || BY_ID[a].name.localeCompare(BY_ID[b].name));
+    $('forge-dupes').innerHTML = mine.map(id => {
+      const c = BY_ID[id], o = state.owned[id], price = dupePriceFor(id);
+      if (price === null) return `<button class="btn quiet" disabled>${esc(c.name)} · resonance VI</button>`;
+      return `<button class="btn quiet" data-dupe="${id}" ${state.dust < price ? 'disabled' : ''}>
+        ${esc(c.name)} <span style="color:var(--muted)">R${o.res} → R${o.res + 1}</span>
+        <span class="dst">${fmt(price)} ◇</span></button>`;
+    }).join('');
 
-  /* the font: gems into gold */
-  const fo = fontOffer(), canPour = state.starlight >= fo.cost;
-  $('shop-font').innerHTML = `<div class="item rar-3" style="grid-template-columns:1fr">
-    <div>
-      <h3>A draught of gold</h3>
-      <span class="eff">${fmt(fo.give)} gold</span>
-      <p>About ${fo.mins} minutes of the forge, poured in one go and paid for out of the well.</p>
-    </div>
-    <button class="btn buy ${canPour ? 'gold' : ''}" data-font="1" ${canPour ? '' : 'disabled'}>
-      Pour<span class="sub"><span class="price">${fmt(fo.cost)} ⟡</span></span></button>
-  </div>`;
+    const missing = CHARACTERS.filter(c => c.rarity >= 4 && !state.owned[c.id]);
+    $('forge-list').innerHTML = missing.length
+      ? missing.map(c => {
+          const price = EXCHANGE[c.rarity];
+          return `<button class="btn quiet" data-forge="${c.id}" ${state.dust < price ? 'disabled' : ''}>
+            ${esc(c.name)} <span style="color:var(--r${c.rarity})">${RARITY[c.rarity].stars}</span>
+            <span class="dst">${fmt(price)} ◇</span></button>`;
+        }).join('')
+      : '<p class="hint" style="margin:0">Every ★4 and ★5 is already yours. Spend shards on resonance instead.</p>';
 
-  /* starforge: deepen what you have, or recruit what you do not */
-  const mine = Object.keys(state.owned).sort((a, b) =>
-    BY_ID[b].rarity - BY_ID[a].rarity || BY_ID[a].name.localeCompare(BY_ID[b].name));
-  $('forge-dupes').innerHTML = mine.map(id => {
-    const c = BY_ID[id], o = state.owned[id], price = dupePriceFor(id);
-    if (price === null) return `<button class="btn quiet" disabled>${esc(c.name)} · resonance VI</button>`;
-    return `<button class="btn quiet" data-dupe="${id}" ${state.dust < price ? 'disabled' : ''}>
-      ${esc(c.name)} <span style="color:var(--muted)">R${o.res} → R${o.res + 1}</span>
-      <span class="dst">${fmt(price)} ◇</span></button>`;
-  }).join('');
-
-  const missing = CHARACTERS.filter(c => c.rarity >= 4 && !state.owned[c.id]);
-  $('forge-list').innerHTML = missing.length
-    ? missing.map(c => {
-        const price = EXCHANGE[c.rarity];
-        return `<button class="btn quiet" data-forge="${c.id}" ${state.dust < price ? 'disabled' : ''}>
-          ${esc(c.name)} <span style="color:var(--r${c.rarity})">${RARITY[c.rarity].stars}</span>
-          <span class="dst">${fmt(price)} ◇</span></button>`;
-      }).join('')
-    : '<p class="hint" style="margin:0">Every ★4 and ★5 is already yours. Spend shards on resonance instead.</p>';
-
-  $('forge-note').textContent = state.dust
-    ? `You hold ${fmt(state.dust)} shards.`
-    : 'Duplicates raise resonance to VI. Past that they melt into shards, which is spent here.';
+    $('forge-note').textContent = state.dust
+      ? `You hold ${fmt(state.dust)} shards.`
+      : 'Duplicates raise resonance to VI. Past that they melt into shards, which is spent here.';
+  }
 }
 
 /* ------------------------------------------------------------- observatory */
 
 function renderObservatory() {
-  $('ups').innerHTML = UPGRADES.map(u => {
+  const row = u => {
     const lv = state.up[u.id], maxed = lv >= u.max, cost = F.upgradeCost(u, lv);
     const gems = u.pay === 'gems';
     const purse = gems ? state.starlight : state.ember, glyph = gems ? '⟡' : '✦';
@@ -524,7 +597,19 @@ function renderObservatory() {
       <button class="btn ${can ? 'gold' : ''}" data-up="${u.id}" ${can ? '' : 'disabled'}>
         ${maxed ? 'Done' : 'Raise'}<span class="sub">${maxed ? '' : fmt(cost) + ' ' + glyph}</span></button>
     </div>`;
-  }).join('');
+  };
+
+  /* The gold-paid upgrades all finish; the gem-paid one does not. Mixing them
+     in one list made the Long Vigil look like the sixth of six rather than the
+     place gems go once everything else is bought, so it gets its own heading
+     and is told apart by more than its price. */
+  const gold = UPGRADES.filter(u => u.pay !== 'gems');
+  const gems = UPGRADES.filter(u => u.pay === 'gems');
+  $('ups').innerHTML =
+    `<div class="upsec"><h3>Paid in gold &mdash; each one finishes</h3>${gold.map(row).join('')}</div>` +
+    (gems.length
+      ? `<div class="upsec gems"><h3>Paid in gems &mdash; no ceiling</h3>${gems.map(row).join('')}</div>`
+      : '');
 
   const st = state.stats;
   $('stats-list').innerHTML = [
@@ -547,7 +632,7 @@ function wire() {
   paintGateToggle();
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font]');
+    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font],[data-shop]');
 
     if (e.target.closest('#crystal')) {
       const r = channel();
@@ -565,6 +650,7 @@ function wire() {
     if (!t) return;
 
     if (t.dataset.tab) { show(t.dataset.tab); return; }
+    if (t.dataset.shop) { setStoreTab(t.dataset.shop); return; }
     if (t.dataset.vow) { state.focus = t.dataset.vow; renderSummon(); save(); return; }
     if (t.dataset.filter) { rosterFilter = t.dataset.filter; renderKeep(); return; }
     if (t.dataset.char) { openSheet(t.dataset.char); return; }
@@ -668,6 +754,7 @@ function wire() {
     if (e.key === 'Escape') {
       $('sheet').hidden = true; $('reveal').hidden = true;
       $('welcome').hidden = true; $('authbox').hidden = true;
+      $('menu').hidden = true;
       /* the save picker stays: it must be answered */
     }
   });
@@ -678,11 +765,41 @@ function wire() {
   $('advance').addEventListener('click', () => {
     state.advance = !state.advance; renderVigilChrome(); save();
   });
+  /* closest(), not e.target.id: anything placed inside these buttons — an
+     icon, a span — would otherwise swallow the click. */
   $('stagehead').addEventListener('click', e => {
-    if (e.target.id === 'stage-down' && state.stage > 1) { state.stage--; startBattle(state.stage); buildArena(); renderVigilChrome(); }
-    if (e.target.id === 'stage-up' && state.stage <= state.depth) { state.stage++; startBattle(state.stage); buildArena(); renderVigilChrome(); }
+    const b = e.target.closest('#stage-down, #stage-up');
+    if (!b) return;
+    if (b.id === 'stage-down' && state.stage > 1) state.stage--;
+    else if (b.id === 'stage-up' && state.stage <= state.depth) state.stage++;
+    else return;
+    startBattle(state.stage); buildArena(); renderVigilChrome();
   });
   $('restart').addEventListener('click', () => { startBattle(state.stage); buildArena(); });
+  /* The collapsed stage is a way back to the battle. Buttons inside it keep
+     working, so only a tap on the strip itself counts. */
+  $('stage').addEventListener('click', e => {
+    if (view === 'vigil') return;
+    if (e.target.closest('button')) return;
+    show('vigil');
+  });
+
+  $('purse').addEventListener('click', () => {
+    const open = $('purse').classList.toggle('open');
+    $('purse').setAttribute('aria-expanded', open);
+  });
+
+  const closeMenu = () => { $('menu').hidden = true; $('menu-btn').focus(); };
+  $('menu-btn').addEventListener('click', () => {
+    renderObservatory();                 /* the record lives in here now */
+    $('menu').hidden = false;
+    $('menu-close').focus();
+  });
+  $('menu-close').addEventListener('click', closeMenu);
+  $('menu').addEventListener('click', e => { if (e.target.id === 'menu') closeMenu(); });
+
+  addEventListener('resize', placeFeed);
+
   $('welcome-ok').addEventListener('click', () => { $('welcome').hidden = true; });
   $('wipe').addEventListener('click', () => {
     if ($('wipe').dataset.armed) { wipe(); location.reload(); return; }
