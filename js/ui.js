@@ -162,7 +162,7 @@ function unitMarkup(u) {
       <div class="frame${ring}">${art}</div>
       <div class="pops"></div>
       <div class="nm">${esc(u.name)}</div>
-      <div class="el" style="color:${el.hue}">${el.glyph} ${u.side === 'ally' ? ROLES[u.role].name : (u.boss ? 'Warden' : 'Foe')}</div>
+      <div class="el" style="color:${el.hue}">${el.name} ${u.side === 'ally' ? ROLES[u.role].name : (u.boss ? 'Warden' : 'Foe')}</div>
       <div class="meter hpm"><i style="width:100%"></i></div>
       <div class="hpn num"></div>
       <div class="meter atbm"><i style="width:0%"></i></div>
@@ -411,6 +411,7 @@ function doSummon(n) {
       const c = r.ch;
       return `<div class="card r${r.rarity}${glow(r.rarity)}" style="animation-delay:${i * 90}ms">
         ${art(c)}
+        ${r.rarity === 5 ? '<i class="r5ring" aria-hidden="true"></i><i class="r5sheen" aria-hidden="true"></i>' : ''}
         <div class="tag">
           <span class="pip">${RARITY[r.rarity].stars}</span>
           <span class="nm">${esc(c.name)}</span>
@@ -457,12 +458,14 @@ function cardMarkup(id, owned) {
     <span class="stars">${RARITY[c.rarity].stars}</span>
     ${owned ? resBadge(o.res) : ''}
     ${art(c)}
-    ${inTeam ? '<span class="inteam">VIGIL</span>' : ''}
     <span class="meta">
-      <span class="nm">${esc(c.name)}</span>
+      <span class="top">
+        <span class="nm">${esc(c.name)}</span>
+        ${inTeam ? '<span class="inteam">VIGIL</span>' : ''}
+      </span>
       <span class="ep">${esc(c.epithet)}</span>
       <span class="row">
-        <span style="color:${ELEMENTS[c.element].hue}">${ELEMENTS[c.element].glyph} ${ROLES[c.role].name}</span>
+        <span class="role" style="color:${ELEMENTS[c.element].hue}">${ELEMENTS[c.element].name} ${ROLES[c.role].name}</span>
         <span class="lv num">${owned ? 'Lv ' + o.level : '—'}</span>
       </span>
     </span></button>`;
@@ -529,12 +532,14 @@ function armCardMarkup(wid) {
     <span class="stars">${RARITY[w.rarity].stars}</span>
     ${owned ? refBadge(armRefine(wid)) : ''}
     ${armArt(w)}
-    ${on ? `<span class="inteam">${on > 1 ? on + ' carried' : 'carried'}</span>` : ''}
     <span class="meta">
-      <span class="nm">${esc(w.name)}</span>
+      <span class="top">
+        <span class="nm">${esc(w.name)}</span>
+        ${on ? `<span class="inteam">${on > 1 ? on + '&times;' : 'carried'}</span>` : ''}
+      </span>
       <span class="ep">${owner ? esc(owner.name) + '&rsquo;s signature' : esc(w.kind)}</span>
       <span class="row">
-        <span>${owned ? '&times;' + n + ' held' : w.gate ? 'at the gate' : 'in the forge'}</span>
+        <span class="role">${owned ? '&times;' + n + ' held' : w.gate ? 'at the gate' : 'in the forge'}</span>
         <span class="lv num">${owned ? 'Lv ' + armLevel(wid) : '\u2014'}</span>
       </span>
     </span></button>`;
@@ -657,7 +662,7 @@ function openSheet(id) {
       <div class="top"><div class="art">${art(c)}</div>
         <div><h3>${esc(c.name)}</h3><div class="ep">${esc(c.epithet)} · ${RARITY[c.rarity].stars}</div>
         <div class="tags">
-          <span class="tag-el" style="color:${el.hue};border-color:${el.hue}66">${el.glyph} ${el.name}</span>
+          <span class="tag-el" style="color:${el.hue};border-color:${el.hue}66">${el.name}</span>
           <span class="tag-el" style="color:var(--muted);border-color:var(--line)">${ROLES[c.role].mark} ${ROLES[c.role].name}</span>
         </div>
         <div class="line">Not yet found. ${c.rarity >= 4 ? EXCHANGE[c.rarity] + ' shards buys them outright at the Starforge.' : 'They turn up often at the gate.'}</div></div>
@@ -680,7 +685,7 @@ function openSheet(id) {
         <h3>${esc(c.name)}</h3>
         <div class="ep">${esc(c.epithet)} · ${RARITY[c.rarity].stars}</div>
         <div class="tags">
-          <span class="tag-el" style="color:${el.hue};border-color:${el.hue}66">${el.glyph} ${el.name}</span>
+          <span class="tag-el" style="color:${el.hue};border-color:${el.hue}66">${el.name}</span>
           <span class="tag-el" style="color:var(--muted);border-color:var(--line)">${ROLES[c.role].mark} ${ROLES[c.role].name}</span>
         </div>
         <div class="resbar" title="Resonance ${o.res} of 6">
@@ -891,16 +896,36 @@ function renderObservatory() {
       ? `<div class="upsec gems"><h3>Paid in gems &mdash; no ceiling</h3>${gems.map(row).join('')}</div>`
       : '');
 
+  $('stats-list').innerHTML = statTiles(myCard());
+}
+
+/* The record, as eight plain numbers. Pulled out of renderUpgrades because a
+   friend's profile shows exactly the same eight, read out of the snapshot
+   they published instead of out of state. One shape, one renderer, so the two
+   can never come to disagree about what a stat is called. */
+function myCard() {
   const st = state.stats;
-  $('stats-list').innerHTML = [
-    ['Deepest stage', state.depth || 0],
-    ['Stages cleared', st.clears],
-    ['Summons spent', st.pulls],
-    ['★5 found', st.five],
-    ['Characters found', Object.keys(state.owned).length + ' / ' + CHARACTERS.length],
-    ['Armoury pulls', st.wpulls || 0],
-    ['Signatures found', WPOOL[5].filter(id => armsOwned(id)).length + ' / ' + WPOOL[5].length],
-    ['Well taps', st.taps]
+  return {
+    depth: state.depth || 0, clears: st.clears, pulls: st.pulls, five: st.five,
+    chars: Object.keys(state.owned).length, charsOf: CHARACTERS.length,
+    wpulls: st.wpulls || 0,
+    sigs: WPOOL[5].filter(id => armsOwned(id)).length, sigsOf: WPOOL[5].length,
+    taps: st.taps, power: Math.round(teamPower() || 0)
+  };
+}
+
+function statTiles(c) {
+  if (!c) return '<p class="savewhen">Nothing published yet.</p>';
+  const n = v => (v == null ? '\u2014' : fmt(v));
+  return [
+    ['Deepest stage', n(c.depth)],
+    ['Stages cleared', n(c.clears)],
+    ['Summons spent', n(c.pulls)],
+    ['\u26055 found', n(c.five)],
+    ['Characters found', c.chars == null ? '\u2014' : c.chars + ' / ' + (c.charsOf || CHARACTERS.length)],
+    ['Armoury pulls', n(c.wpulls)],
+    ['Signatures found', c.sigs == null ? '\u2014' : c.sigs + ' / ' + (c.sigsOf || WPOOL[5].length)],
+    ['Well taps', n(c.taps)]
   ].map(([k, v]) => `<div class="stat-tile"><div class="k">${k}</div><div class="v num">${v}</div></div>`).join('');
 }
 

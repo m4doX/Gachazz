@@ -12,9 +12,17 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 
 const CHANGELOG = [
+  { v: '2.8', date: '24 Dec', title: 'Friends, and somewhere to complain',
+    notes: [
+      'You have a tag now \u2014 five letters, in Menu then Friends. Give it to somebody and they can add you.',
+      'A friend\u2019s profile shows the same eight figures the menu shows you about yourself: how deep they are, what they have found, how many times they have tapped that well.',
+      'There is a Leave feedback link at the foot of the menu. It goes to the person who makes this, and nobody else.',
+      'The roles no longer carry a Chinese character nobody could read. They say Ember Striker and Verdant Guard, and the card has room round its text at last.',
+      'Admin: unlock everything now unlocks everything. It was leaving characters at level 1, skipping the Long Vigil, and had never heard of the cosmetics shop.'
+    ] },
   { v: '2.7', date: '24 Dec', title: 'The forge takes its time',
     notes: [
       'A five-star weapon no longer lands on the first swing. The smith works the metal first \u2014 three ringing taps, each brighter than the last \u2014 and only then swings properly, and the blow throws turning light across the whole screen.',

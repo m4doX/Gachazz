@@ -440,11 +440,28 @@ nav#tabs button .lab { min-width: 0; max-width: 100%; overflow: hidden; text-ove
 .rc:hover { border-color: var(--line-2); }
 .rc.locked { opacity: .4; filter: grayscale(.85); }
 .rc svg { width: 100%; display: block; }
-.rc .meta { padding: 6px 7px 8px; }
-.rc .nm { font-size: 12.5px; font-family: var(--display); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc .ep { font-size: 10.5px; color: var(--faint); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc .row { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; margin-top: 3px; color: var(--muted); }
-.rc .lv { color: var(--paper); }
+/* The meta block had 7px of side padding and three lines hard against each
+   other, so every line of text sat on the border. It is a caption under a
+   picture, not a form: it can afford the room. */
+.rc .meta { padding: 8px 10px 9px; display: block; }
+.rc .meta .top { display: flex; align-items: baseline; gap: 6px; }
+.rc .nm {
+  font-size: 12.5px; font-family: var(--display); display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 1 1 auto; min-width: 0;
+}
+.rc .ep {
+  font-size: 10.5px; color: var(--faint); display: block; margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rc .row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 8px; font-size: 10.5px; margin-top: 5px; color: var(--muted);
+}
+/* The element and role can run long ("Verdant Arcanist"); the level never
+   does, so the level holds its width and the role gives way. */
+.rc .role { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc .lv { color: var(--paper); flex: 0 0 auto; }
 /* These three sit over the portrait, and the portrait's painting is itself an
    absolutely-positioned layer that comes LATER in the markup — so without a
    z-index the stars and the resonance badge were painted underneath it. They
@@ -473,8 +490,11 @@ nav#tabs button .lab { min-width: 0; max-width: 100%; overflow: hidden; text-ove
 }
 html[data-skin="sakura"] .rc .res { background: rgba(255,250,253,.92); color: #6a4a78; border-color: #d9c2d6; }
 html[data-skin="sakura"] .rc .res.max { color: #1b1405; background: linear-gradient(180deg, var(--gold-hi), #b8832f); }
+/* This used to be pinned 44px off the bottom, which put it on top of the
+   name on a short card and over the artwork on a tall one. It belongs on
+   the name line: it is a fact about the character, like the name is. */
 .rc .inteam {
-  position: absolute; bottom: 44px; right: 6px; font-size: 9px; letter-spacing: .1em;
+  flex: 0 0 auto; font-size: 8.5px; letter-spacing: .1em; line-height: 1.7;
   background: rgba(118,214,173,.18); border: 1px solid rgba(118,214,173,.55);
   color: var(--jade); border-radius: 4px; padding: 0 5px;
 }
@@ -1599,19 +1619,20 @@ html[data-skin="neon"] body::before { opacity: .62; filter: saturate(1.5) hue-ro
 /* The overlays are the only large flat surfaces left in this layout: the
    dock is a stack of cards with gaps between them, and a tile that small
    shows a 256px texture as noise rather than grain. */
-#profile .box, #whatsnew .box, #menu .box, #adminbox .box {
+#profile .box, #whatsnew .box, #menu .box, #adminbox .box,
+#friends .box, #friendcard .box, #feedback .box {
   position: relative;
 }
-#profile .box::after, #whatsnew .box::after,
-#menu .box::after, #adminbox .box::after {
+#profile .box::after, #whatsnew .box::after, #menu .box::after, #adminbox .box::after,
+#friends .box::after, #friendcard .box::after, #feedback .box::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
   border-radius: inherit;
   background: url(../img/ui/paper.webp) repeat;
   background-size: 256px 256px;
   opacity: .5; mix-blend-mode: soft-light;
 }
-#profile .box > *, #whatsnew .box > *,
-#menu .box > *, #adminbox .box > * { position: relative; z-index: 1; }
+#profile .box > *, #whatsnew .box > *, #menu .box > *, #adminbox .box > *,
+#friends .box > *, #friendcard .box > *, #feedback .box > * { position: relative; z-index: 1; }
 
 /* ------------------------------------------------------------ the gates */
 #gate {
@@ -1776,3 +1797,66 @@ html[data-skin="sakura"] #profile .pfhead.plated::before {
 .item .icon { background: #0b0c18; }
 .item .icon .art-wrap { width: 100%; }
 .item .icon .art-paint.arm { inset: 5%; }
+
+/* ------------------------------------------------------------- friends
+   The three overlays borrow #profile's box wholesale; only the rows and the
+   tag field are new. */
+/* These three are #profile's overlay in every respect but their contents, so
+   they take its rules rather than a second copy of them that would drift. */
+#friends, #friendcard, #feedback {
+  position: fixed; inset: 0; z-index: 82;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(4,5,12,.74); backdrop-filter: blur(4px);
+}
+#friends[hidden], #friendcard[hidden], #feedback[hidden] { display: none; }
+#friends .box, #friendcard .box, #feedback .box {
+  background: var(--ink-2); border: 1px solid var(--line-2); border-radius: 14px;
+  padding: 20px; width: min(520px, 100%); max-height: 86dvh; overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+#friends .menuhead, #friendcard .menuhead, #feedback .menuhead {
+  position: sticky; top: -20px; z-index: 2; background: var(--ink-2);
+  margin: -20px -20px 12px; padding: 20px 20px 12px;
+}
+/* A friend's card sits over the list it was opened from, so it needs to be
+   the one on top. */
+#friendcard { z-index: 84; }
+
+.fradd { display: flex; gap: 8px; margin: 10px 0 4px; }
+.fradd input {
+  flex: 1 1 auto; min-width: 0; font-family: var(--mono, ui-monospace, monospace);
+  letter-spacing: .22em; text-transform: uppercase; text-align: center; font-size: 15px;
+  background: var(--ink-3); border: 1px solid var(--line); border-radius: 8px;
+  color: var(--paper); padding: 9px 10px;
+}
+.fradd input:focus { outline: none; border-color: var(--gold); }
+.fradd .btn { flex: 0 0 auto; }
+
+.frsec { margin-top: 16px; }
+.frsec > h3 {
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--faint); margin-bottom: 8px;
+}
+.frrow {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 7px;
+  background: var(--ink-3); border: 1px solid var(--line); border-radius: 10px;
+}
+.frrow.pending { border-style: dashed; }
+.frrow .frwho { flex: 1 1 auto; min-width: 0; line-height: 1.35; }
+.frrow .frwho b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frrow .frwho span { display: block; font-size: 10.5px; color: var(--faint); }
+.frrow .btn { flex: 0 0 auto; padding: 5px 9px; font-size: 11.5px; min-height: 0; }
+.frrow .btn.danger { color: var(--rose); border-color: rgba(230,120,140,.4); }
+.frrow .av.blank { background: var(--ink-2); border-radius: 50%; width: 34px; height: 34px; }
+
+/* ------------------------------------------------------------ feedback */
+.fbform { display: grid; gap: 6px; margin-top: 10px; }
+.fblab { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin-top: 6px; }
+.fbform select, .fbform textarea {
+  width: 100%; background: var(--ink-3); border: 1px solid var(--line); border-radius: 8px;
+  color: var(--paper); padding: 9px 10px; font: inherit; font-size: 13px;
+}
+.fbform textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+.fbform select:focus, .fbform textarea:focus { outline: none; border-color: var(--gold); }
+.fbform .btn { margin-top: 6px; }
+.savewhen.bad { color: var(--rose); }

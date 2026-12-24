@@ -268,6 +268,30 @@ and the middle is left alone. Sakura is a light skin and gets its own
 scrim built from the opposite colour, or white text lands on a white
 cathedral floor.
 
+## Friends and feedback need a migration run
+
+`supabase/migrations/0003_social.sql` adds the tag, the friend ties and the
+feedback table. Until somebody runs it in the Supabase SQL editor the two
+screens open and say they need an account; they do not break.
+
+Two things in that file are deliberate and should stay that way.
+
+Players get **no UPDATE policy on `profiles`**. That table holds `is_admin`
+and `banned`, and any policy loose enough to let somebody set their own
+display name is loose enough to let them make themselves an admin unless
+every column is guarded by hand. They call `publish_card()` instead, a
+security-definer function that writes three columns and no others.
+
+**Nobody can list the player table.** Finding a person takes their exact
+five-letter tag, which they have to give you. Without that restriction an
+afternoon of guessing would walk the whole account roster, and emails are
+in there.
+
+The card a friend sees is a snapshot, pushed every ten minutes, not a live
+read of their save. Figures ten minutes stale are fine; letting one account
+read another's save is a much bigger door for a much smaller prize.
+
+
 ## The weapon art
 
 Eighteen cut-outs in `img/arm/<id>.webp`, keyed to the weapon's own id, all
@@ -424,7 +448,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=32/?v=33/g' index.html     # the current value is 32
+    sed -i 's/?v=33/?v=34/g' index.html     # the current value is 33
 
 
 ## Where the money goes

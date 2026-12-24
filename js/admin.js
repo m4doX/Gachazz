@@ -124,20 +124,39 @@ function adminSetPurse() {
   toast('Purse set.', 'gold');
 }
 
+/* "Everything" has to mean everything, and this function has been wrong
+   twice by omission: once when it left characters at level 1 while maxing
+   their weapons, and again when the cosmetics shop arrived and nothing
+   taught this about it. Anything ownable that is added to the game belongs
+   in here on the same day. */
 function adminUnlockAll() {
   CHARACTERS.forEach(c => {
+    const cap = RARITY[c.rarity].cap;
     const o = state.owned[c.id];
-    if (!o) state.owned[c.id] = { level: 1, res: 6, copies: 7, arm: null };
-    else { o.res = 6; o.copies = Math.max(o.copies, 7); }
+    if (!o) state.owned[c.id] = { level: cap, res: 6, copies: 7, arm: null };
+    else { o.res = 6; o.copies = Math.max(o.copies, 7); o.level = Math.max(o.level, cap); }
   });
   WEAPONS.forEach(w => {
     state.arms[w.id] = Math.max(armsOwned(w.id), 6);   /* enough to refine AND carry */
     state.armLv[w.id] = RARITY[w.rarity].cap;
     state.armRef[w.id] = ARM_REF_MAX;
   });
-  /* the gold-paid upgrades finish; the Long Vigil has no ceiling, so it is
-     left where it is rather than given an arbitrary number */
-  UPGRADES.forEach(u => { if (u.pay !== 'gems') state.up[u.id] = u.max; });
+  /* Every upgrade, gems included. The Long Vigil was skipped here on the
+     grounds that it has no ceiling; it has had a max of 120 for a while. */
+  UPGRADES.forEach(u => { state.up[u.id] = u.max; });
+
+  /* Frames, banners and titles. The faces need nothing: a face is a
+     character you own, and the loop above owns all of them. */
+  if (typeof fineryList === 'function' && typeof lookOf === 'function') {
+    const L = lookOf();
+    [['frame', 'frames'], ['title', 'titles'], ['plate', 'plates']].forEach(([kind, bag]) => {
+      if (!Array.isArray(L[bag])) L[bag] = ['none'];
+      fineryList(kind).forEach(it => {
+        if (L[bag].indexOf(it.id) < 0) L[bag].push(it.id);
+      });
+    });
+  }
+
   save(); if (typeof cloudPush === 'function') cloudPush(true);
   rebootViews(); renderAdmin();
   toast('Everything unlocked.', 'gold');

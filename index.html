@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=32">
+<link rel="stylesheet" href="css/game.css?v=33">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -208,6 +208,8 @@
       <h3>Your profile</h3>
       <button class="btn quiet" id="menu-profile">
         <span>Face, frame and title</span><span class="sub">make it yours</span></button>
+      <button class="btn quiet" id="menu-friends">
+        <span>Friends</span><span class="sub">add someone, see how they are doing</span></button>
     </div>
 
     <div class="menusec">
@@ -243,8 +245,75 @@
       Everything here is drawn in code, bar the character and enemy art.<br>
       <button id="menu-version"><span id="menu-vnum">v&mdash;</span>, see what has changed</button>
       &middot;
+      <button id="menu-feedback">Leave feedback</button>
+      &middot;
       <button id="wipe">Erase this save</button>
     </footer>
+  </div>
+</div>
+
+<!-- ...................................................... friends -->
+<div id="friends" hidden role="dialog" aria-modal="true" aria-labelledby="fr-h">
+  <div class="box">
+    <div class="menuhead">
+      <div><h2 id="fr-h">Friends</h2><span class="sub">a tag is how anyone finds you</span></div>
+      <button class="btn quiet" id="fr-close" aria-label="Close">Close</button>
+    </div>
+
+    <p class="savewhen" id="fr-mytag"></p>
+
+    <div class="fradd">
+      <input id="fr-tag" maxlength="5" placeholder="THEIR TAG" aria-label="A watcher&rsquo;s tag"
+             autocomplete="off" spellcheck="false">
+      <button class="btn gold" id="fr-add">Ask</button>
+    </div>
+
+    <div id="fr-body"></div>
+  </div>
+</div>
+
+<!-- ............................................... a friend's profile -->
+<div id="friendcard" hidden role="dialog" aria-modal="true" aria-labelledby="fc-who">
+  <div class="box">
+    <div class="menuhead">
+      <div><h2 id="fc-who">&mdash;</h2><span class="sub" id="fc-sub"></span></div>
+      <button class="btn quiet" id="fc-close" aria-label="Close">Close</button>
+    </div>
+    <div class="pfhead" id="fc-head">
+      <div id="fc-av"></div>
+      <div class="pfwho"><div class="pftitle" id="fc-title"></div></div>
+    </div>
+    <div class="pfsec">
+      <h3>The record</h3>
+      <div class="stats-list" id="fc-stats"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ..................................................... feedback -->
+<div id="feedback" hidden role="dialog" aria-modal="true" aria-labelledby="fb-h">
+  <div class="box">
+    <div class="menuhead">
+      <div><h2 id="fb-h">Leave feedback</h2><span class="sub">what is good, what is not</span></div>
+      <button class="btn quiet" id="fb-close" aria-label="Close">Close</button>
+    </div>
+
+    <div class="fbform">
+      <label class="fblab" for="fb-kind">What kind</label>
+      <select id="fb-kind">
+        <option value="bug">Something is broken</option>
+        <option value="balance">Something is too slow or too easy</option>
+        <option value="idea">An idea</option>
+        <option value="other">Anything else</option>
+      </select>
+
+      <label class="fblab" for="fb-body">What happened</label>
+      <textarea id="fb-body" rows="6" maxlength="2000"
+        placeholder="Say as much as you like. Where you were and what you were doing helps most."></textarea>
+
+      <p class="savewhen" id="fb-note"></p>
+      <button class="btn gold" id="fb-send">Send it</button>
+    </div>
   </div>
 </div>
 
@@ -408,17 +477,18 @@
 <div id="toasts"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=32"></script>
-<script src="js/data.js?v=32"></script>
-<script src="js/changelog.js?v=32"></script>
-<script src="js/portrait.js?v=32"></script>
-<script src="js/armory.js?v=32"></script>
-<script src="js/finery.js?v=32"></script>
-<script src="js/engine.js?v=32"></script>
-<script src="js/gate.js?v=32"></script>
-<script src="js/ui.js?v=32"></script>
-<script src="js/cloud.js?v=32"></script>
-<script src="js/admin.js?v=32"></script>
-<script src="js/main.js?v=32"></script>
+<script src="js/config.js?v=33"></script>
+<script src="js/data.js?v=33"></script>
+<script src="js/changelog.js?v=33"></script>
+<script src="js/portrait.js?v=33"></script>
+<script src="js/armory.js?v=33"></script>
+<script src="js/finery.js?v=33"></script>
+<script src="js/engine.js?v=33"></script>
+<script src="js/gate.js?v=33"></script>
+<script src="js/ui.js?v=33"></script>
+<script src="js/cloud.js?v=33"></script>
+<script src="js/social.js?v=33"></script>
+<script src="js/admin.js?v=33"></script>
+<script src="js/main.js?v=33"></script>
 </body>
 </html>

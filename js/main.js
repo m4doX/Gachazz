@@ -153,6 +153,15 @@ function start(hot) {
 
   if (typeof wireFinery === 'function') { wireFinery(); checkTitles(); syncAvatar(); }
 
+  /* Friends and feedback. The card goes up every ten minutes rather than on
+     every save: a friend reading figures ten minutes old is fine, and the
+     alternative is a write to the server every time anybody taps the well. */
+  if (typeof wireSocial === 'function') {
+    wireSocial();
+    setInterval(() => { if (typeof socialPublish === 'function') socialPublish(); }, 600000);
+    setTimeout(() => { if (typeof socialPublish === 'function') socialPublish(); }, 8000);
+  }
+
   if (typeof wireWhatsNew === 'function') {
     $('menu-vnum').textContent = 'v' + APP_VERSION;
     wireWhatsNew();
