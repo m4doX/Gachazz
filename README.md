@@ -448,7 +448,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=33/?v=34/g' index.html     # the current value is 33
+    sed -i 's/?v=34/?v=35/g' index.html     # the current value is 34
 
 
 ## Where the money goes

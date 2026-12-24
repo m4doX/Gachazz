@@ -1860,3 +1860,43 @@ html[data-skin="sakura"] #profile .pfhead.plated::before {
 .fbform select:focus, .fbform textarea:focus { outline: none; border-color: var(--gold); }
 .fbform .btn { margin-top: 6px; }
 .savewhen.bad { color: var(--rose); }
+
+/* --------------------------------------------- friends, on the bar and in
+   Two buttons up here now. The purse already scrolls sideways, so it is the
+   one that gives way; neither button may shrink or the tap target goes. */
+#bar .menu-btn { flex: 0 0 auto; }
+#friends-btn[hidden] { display: none; }
+@media (max-width: 400px) {
+  #bar { gap: 6px; padding-inline: 8px; }
+  #bar .menu-btn { padding: 0 9px; gap: 4px; }
+  #friends-btn .lbl { display: none; }   /* the icon and the dot still read */
+}
+
+#friends .subtabs { margin-bottom: 14px; }
+#friends .subtabs[hidden] { display: none; }
+.frpip {
+  display: inline-block; min-width: 16px; margin-left: 4px; padding: 0 4px;
+  border-radius: 8px; background: var(--jade); color: #06240f;
+  font-size: 10.5px; font-weight: 700; line-height: 16px; vertical-align: 1px;
+}
+
+/* Every empty state in here is a sentence and a way out of it, never a
+   blank panel. */
+.frempty {
+  margin: 10px 0; padding: 26px 18px; text-align: center; line-height: 1.6;
+  font-size: 12.5px; color: var(--muted);
+  background: var(--ink-3); border: 1px dashed var(--line); border-radius: 12px;
+}
+.frempty b { color: var(--gold-hi); }
+
+.frtag {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--ink-3); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px;
+}
+.frtag b {
+  flex: 1 1 auto; font-size: 22px; letter-spacing: .3em; color: var(--gold-hi);
+  text-align: center; text-indent: .3em;   /* the tracking pads the right only */
+}
+.frtag .btn { flex: 0 0 auto; }
+.frhint { font-size: 11.5px; color: var(--faint); line-height: 1.55; margin-top: 7px; }

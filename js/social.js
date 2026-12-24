@@ -9,7 +9,7 @@
    against auth.uid(). This file can ask to see a stranger's profile all it
    likes; it will get a row back only if the two of you are friends. */
 
-const SOCIAL = { tag: '', name: '', friends: [], loaded: false, busy: false, err: '' };
+const SOCIAL = { tag: '', name: '', friends: [], loaded: false, busy: false, err: '', tab: 'list' };
 
 function socialOn() {
   return !!(typeof CLOUD === 'object' && CLOUD.client && CLOUD.user);
@@ -77,6 +77,7 @@ async function socialAsk(tag) {
     if (error) { toast('Could not send that request.'); renderFriends(); return; }
     toast('Request sent to ' + (who.name || who.tag) + '.', 'good');
     const box = $('fr-tag'); if (box) box.value = '';
+    SOCIAL.tab = 'wait';
     socialLoad(true);
   } catch (e) { SOCIAL.busy = false; toast('Could not send that request.'); renderFriends(); }
 }
@@ -89,6 +90,7 @@ async function socialAccept(id) {
   SOCIAL.busy = false;
   if (error) { toast('Could not accept that.'); renderFriends(); return; }
   toast('Friend added.', 'good');
+  SOCIAL.tab = 'list';
   socialLoad(true);
 }
 
@@ -107,6 +109,10 @@ async function socialDrop(id) {
 
 function openFriends() {
   $('menu').hidden = true;
+  /* Land on whatever most wants answering: a request somebody has sent you
+     beats the list, and an empty list beats both. */
+  if (SOCIAL.friends.some(f => f.status !== 'accepted' && f.direction === 'got')) SOCIAL.tab = 'wait';
+  else if (SOCIAL.loaded && !SOCIAL.friends.some(f => f.status === 'accepted')) SOCIAL.tab = 'find';
   $('friends').hidden = false;
   renderFriends();
   if (!SOCIAL.loaded) socialLoad();
@@ -145,31 +151,111 @@ function friendRow(f) {
   </div>`;
 }
 
+function setFriendTab(t) {
+  SOCIAL.tab = t;
+  renderFriends();
+}
+
+/* The badge on the bar button, and on the Pending tab. Only requests sent TO
+   you count: your own outgoing ones are not news. */
+function frWaiting() {
+  return SOCIAL.friends.filter(f => f.status !== 'accepted' && f.direction === 'got').length;
+}
+
+function paintFriendDot() {
+  const d = $('fr-dot'); if (!d) return;
+  d.hidden = !(socialOn() && frWaiting() > 0);
+}
+
 function renderFriends() {
   const box = $('fr-body'); if (!box) return;
+  const tabs = $('fr-tabs');
+  paintFriendDot();
+
   if (!socialOn()) {
-    box.innerHTML = `<p class="savewhen">Friends need an account, so there is something
-      for a friend to find. Sign in from the menu and this fills in.</p>`;
-    $('fr-mytag').textContent = '';
+    if (tabs) tabs.hidden = true;
+    $('fr-sub').textContent = 'an account is needed';
+    box.innerHTML = `<p class="frempty">Friends need an account, so there is
+      something for a friend to find.<br><br>Sign in from the menu and this fills in.</p>`;
     return;
   }
-  $('fr-mytag').innerHTML = SOCIAL.tag
-    ? `Your tag is <b class="num">${esc(SOCIAL.tag)}</b> \u2014 give it to someone to be found.`
-    : 'Fetching your tag\u2026';
+  if (tabs) tabs.hidden = false;
 
   const yours = SOCIAL.friends.filter(f => f.status === 'accepted');
   const asked = SOCIAL.friends.filter(f => f.status !== 'accepted' && f.direction === 'got');
   const sent  = SOCIAL.friends.filter(f => f.status !== 'accepted' && f.direction === 'sent');
 
+  $('fr-sub').textContent = yours.length
+    ? yours.length + (yours.length === 1 ? ' friend' : ' friends')
+    : 'who you watch with';
+
+  /* The waiting count rides on the tab itself, so it is visible from the
+     other two. */
+  [...tabs.querySelectorAll('[data-frtab]')].forEach(b => {
+    const on = b.dataset.frtab === SOCIAL.tab;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (b.dataset.frtab === 'wait') {
+      const n = asked.length;
+      b.innerHTML = 'Pending' + (n ? ' <span class="frpip">' + n + '</span>' : '');
+    }
+  });
+
   let html = '';
   if (SOCIAL.err) html += `<p class="savewhen bad">${esc(SOCIAL.err)}</p>`;
-  if (asked.length) html += `<div class="frsec"><h3>Asking for you</h3>${asked.map(friendRow).join('')}</div>`;
-  html += `<div class="frsec"><h3>Your friends${yours.length ? ' \u00b7 ' + yours.length : ''}</h3>`
-        + (yours.length ? yours.map(friendRow).join('')
-           : `<p class="savewhen">Nobody yet. Ask for someone by their tag above.</p>`)
-        + `</div>`;
-  if (sent.length) html += `<div class="frsec"><h3>Waiting on them</h3>${sent.map(friendRow).join('')}</div>`;
+
+  if (SOCIAL.tab === 'list') {
+    html += yours.length
+      ? `<div class="frsec">${yours.map(friendRow).join('')}</div>`
+      : `<p class="frempty">No friends here yet.<br><br>
+           Open <b>Find</b>, give somebody your tag, and they will show up here.</p>`;
+
+  } else if (SOCIAL.tab === 'wait') {
+    if (!asked.length && !sent.length) {
+      html += `<p class="frempty">Nothing waiting.<br><br>
+        Requests sent to you, and requests you are still waiting on, both land here.</p>`;
+    } else {
+      if (asked.length) html += `<div class="frsec"><h3>Asking for you</h3>${asked.map(friendRow).join('')}</div>`;
+      if (sent.length) html += `<div class="frsec"><h3>Waiting on them</h3>${sent.map(friendRow).join('')}</div>`;
+    }
+
+  } else {
+    html += `<div class="frsec">
+      <h3>Your tag</h3>
+      <div class="frtag">
+        <b class="num" id="fr-mytag">${esc(SOCIAL.tag || '\u2014')}</b>
+        <button class="btn quiet" id="fr-copy">Copy</button>
+      </div>
+      <p class="frhint">Give this to somebody and they can add you. Five letters,
+        no vowels, so it never spells anything by accident.</p>
+    </div>
+    <div class="frsec">
+      <h3>Add somebody</h3>
+      <div class="fradd">
+        <input id="fr-tag" maxlength="5" placeholder="THEIR TAG" aria-label="A watcher&rsquo;s tag"
+               autocomplete="off" spellcheck="false" ${SOCIAL.busy ? 'disabled' : ''}>
+        <button class="btn gold" id="fr-add" ${SOCIAL.busy ? 'disabled' : ''}>Ask</button>
+      </div>
+      <p class="frhint">They have to accept before either of you can see the other\u2019s record.</p>
+    </div>`;
+  }
   box.innerHTML = html;
+
+  /* These two only exist on the Find tab, so they are wired each time it is
+     drawn rather than once at startup. */
+  const add = $('fr-add');
+  if (add) add.addEventListener('click', () => socialAsk($('fr-tag').value));
+  const tagbox = $('fr-tag');
+  if (tagbox) tagbox.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); socialAsk(tagbox.value); }
+  });
+  const copy = $('fr-copy');
+  if (copy) copy.addEventListener('click', () => {
+    if (!SOCIAL.tag) return;
+    try {
+      navigator.clipboard.writeText(SOCIAL.tag);
+      toast('Tag copied.', 'good');
+    } catch (e) { toast('Your tag is ' + SOCIAL.tag + '.'); }
+  });
 }
 
 /* A friend's profile, drawn from the snapshot they published. */
@@ -229,18 +315,23 @@ async function sendFeedback() {
 
 function wireSocial() {
   const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
-  on('menu-friends', openFriends);
+
+  /* The artifact build cannot reach any other host, so an account is
+     impossible there and a Friends button would be a door onto a wall. */
+  const btn = $('friends-btn');
+  if (btn && typeof cloudPossible === 'function' && !cloudPossible()) btn.hidden = true;
+  on('friends-btn', openFriends);
   on('fr-close', closeFriends);
-  on('fr-add', () => socialAsk($('fr-tag').value));
   on('fc-close', closeFriendCard);
+
+  const tabs = $('fr-tabs');
+  if (tabs) tabs.addEventListener('click', e => {
+    const t = e.target.closest('[data-frtab]');
+    if (t) setFriendTab(t.dataset.frtab);
+  });
   on('menu-feedback', openFeedback);
   on('fb-close', closeFeedback);
   on('fb-send', sendFeedback);
-
-  const tagbox = $('fr-tag');
-  if (tagbox) tagbox.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); socialAsk(tagbox.value); }
-  });
 
   const body = $('fr-body');
   if (body) body.addEventListener('click', e => {

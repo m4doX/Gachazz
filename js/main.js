@@ -159,7 +159,14 @@ function start(hot) {
   if (typeof wireSocial === 'function') {
     wireSocial();
     setInterval(() => { if (typeof socialPublish === 'function') socialPublish(); }, 600000);
-    setTimeout(() => { if (typeof socialPublish === 'function') socialPublish(); }, 8000);
+    /* The roll is fetched once at startup even though nobody has asked to see
+       it, so the dot on the Friends button can be right before it is opened.
+       A request you have not noticed is the only thing in here that is
+       time-sensitive. */
+    setTimeout(() => {
+      if (typeof socialPublish === 'function') socialPublish();
+      if (typeof socialLoad === 'function') socialLoad(true);
+    }, 8000);
   }
 
   if (typeof wireWhatsNew === 'function') {

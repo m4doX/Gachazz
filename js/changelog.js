@@ -12,9 +12,16 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.9';
 
 const CHANGELOG = [
+  { v: '2.9', date: '24 Dec', title: 'Friends has its own door',
+    notes: [
+      'Friends moved out of the profile and onto the top bar, next to Menu, where you can reach it without going through two screens first.',
+      'It opens in three parts now: your friends, anything pending, and Find, which holds your own tag with a Copy button and the box for somebody else\u2019s.',
+      'A green dot on the button when somebody has asked to be your friend, and the screen opens on whichever part most wants answering.',
+      'Every empty list says what it is for and where to go next, instead of being empty.'
+    ] },
   { v: '2.8', date: '24 Dec', title: 'Friends, and somewhere to complain',
     notes: [
       'You have a tag now \u2014 five letters, in Menu then Friends. Give it to somebody and they can add you.',
