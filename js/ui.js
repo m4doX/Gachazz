@@ -562,7 +562,12 @@ function renderKeep() {
     + (maxed ? ' \u00b7 ' + maxed + ' maxed' : '');
 
   renderArmoury();
-  ['chars', 'arms'].forEach(k => { $('pane-keep-' + k).hidden = k !== keepTab; });
+  if (typeof renderExped === 'function') {
+    renderExped();
+    const dot = $('exped-dot');
+    if (dot) dot.hidden = expedDone() === 0;
+  }
+  ['chars', 'arms', 'away'].forEach(k => { $('pane-keep-' + k).hidden = k !== keepTab; });
   document.querySelectorAll('#keep-tabs [data-keep]').forEach(b =>
     b.setAttribute('aria-selected', b.dataset.keep === keepTab));
 
@@ -783,7 +788,9 @@ function openSheet(id) {
         Level up<span class="sub">${maxed ? 'at cap' : fmt(cost) + ' ✦'}</span></button>
       <button class="btn" data-lv="max" ${afford < 1 ? 'disabled' : ''}>
         Level ×${afford}<span class="sub">spend what you have</span></button>
-      <button class="btn ${inTeam ? 'on' : ''}" data-team="${id}">${inTeam ? 'Stand down' : 'Add to vigil'}</button>
+      <button class="btn ${inTeam ? 'on' : ''}" data-team="${id}"${
+        !inTeam && typeof expedAway === 'function' && expedAway(id) ? ' disabled title="Out on an expedition"' : ''
+      }>${inTeam ? 'Stand down' : (typeof expedAway === 'function' && expedAway(id) ? 'Away' : 'Add to vigil')}</button>
       <button class="btn quiet" data-close="1">Close</button>
     </div>`;
   $('sheet').hidden = false;
@@ -1205,6 +1212,12 @@ function wire() {
       const id = t.dataset.team, at = state.team.indexOf(id);
       if (at >= 0) state.team[at] = null;
       else {
+        /* Away is away. Without this they could be sent on an expedition and
+           then stood in the line, drawing a wage in two places at once. */
+        if (typeof expedAway === 'function' && expedAway(id)) {
+          toast(BY_ID[id].name + ' is away. Wait for them, or send someone else.', 'bad');
+          return;
+        }
         const slot = state.team.indexOf(null);
         if (slot < 0) { toast('The vigil is full. Stand someone down first.', 'bad'); return; }
         state.team[slot] = id;

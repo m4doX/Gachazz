@@ -48,6 +48,7 @@ function startSky() {
 /* ------------------------------------------------------------------ clock */
 
 let holdUntil = 0, barTick = 0, saveTick = 0, shopTick = 0, grantTick = 0;
+let expedTick = 0;
 
 function loop() {
   const dt = TICK / 1000;
@@ -81,6 +82,9 @@ function loop() {
     renderBar(); renderTabs();
     if (view === 'vigil') renderWell();
   }
+  /* Only the clocks move every second; the board itself is left alone so a
+     rebuild never lands under a finger that is mid-choice. */
+  if (typeof tickExped === 'function' && ++expedTick >= 10) { expedTick = 0; tickExped(); }
   /* the shop's prices and rite timers go stale otherwise; slow enough not to fight clicks */
   if (view === 'store' && ++shopTick >= 30) { shopTick = 0; renderStore(); }
   if (++saveTick >= 100) {
@@ -156,6 +160,7 @@ function start(hot) {
   /* Friends and feedback. The card goes up every ten minutes rather than on
      every save: a friend reading figures ten minutes old is fine, and the
      alternative is a write to the server every time anybody taps the well. */
+  if (typeof wireExped === 'function') wireExped();
   if (typeof wireSocial === 'function') {
     wireSocial();
     setInterval(() => { if (typeof socialPublish === 'function') socialPublish(); }, 600000);

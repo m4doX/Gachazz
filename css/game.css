@@ -1624,11 +1624,11 @@ html[data-skin="neon"] body::before { opacity: .62; filter: saturate(1.5) hue-ro
    dock is a stack of cards with gaps between them, and a tile that small
    shows a 256px texture as noise rather than grain. */
 #profile .box, #whatsnew .box, #menu .box, #adminbox .box,
-#friends .box, #friendcard .box, #feedback .box {
+#friends .box, #friendcard .box, #feedback .box, #expedpick .box {
   position: relative;
 }
 #profile .box::after, #whatsnew .box::after, #menu .box::after, #adminbox .box::after,
-#friends .box::after, #friendcard .box::after, #feedback .box::after {
+#friends .box::after, #friendcard .box::after, #feedback .box::after, #expedpick .box::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
   border-radius: inherit;
   background: url(../img/ui/paper.webp) repeat;
@@ -1636,7 +1636,7 @@ html[data-skin="neon"] body::before { opacity: .62; filter: saturate(1.5) hue-ro
   opacity: .5; mix-blend-mode: soft-light;
 }
 #profile .box > *, #whatsnew .box > *, #menu .box > *, #adminbox .box > *,
-#friends .box > *, #friendcard .box > *, #feedback .box > * { position: relative; z-index: 1; }
+#friends .box > *, #friendcard .box > *, #feedback .box > *, #expedpick .box > * { position: relative; z-index: 1; }
 
 /* ------------------------------------------------------------ the gates */
 #gate {
@@ -1807,18 +1807,21 @@ html[data-skin="sakura"] #profile .pfhead.plated::before {
    tag field are new. */
 /* These three are #profile's overlay in every respect but their contents, so
    they take its rules rather than a second copy of them that would drift. */
-#friends, #friendcard, #feedback {
+/* Every dialog must be named here by id. An overlay left off this list
+   renders at the foot of the document instead of over it: #friendcard did
+   it once, #expedpick did it again. */
+#friends, #friendcard, #feedback, #expedpick {
   position: fixed; inset: 0; z-index: 82;
   display: flex; align-items: center; justify-content: center; padding: 16px;
   background: rgba(4,5,12,.74); backdrop-filter: blur(4px);
 }
-#friends[hidden], #friendcard[hidden], #feedback[hidden] { display: none; }
-#friends .box, #friendcard .box, #feedback .box {
+#friends[hidden], #friendcard[hidden], #feedback[hidden], #expedpick[hidden] { display: none; }
+#friends .box, #friendcard .box, #feedback .box, #expedpick .box {
   background: var(--ink-2); border: 1px solid var(--line-2); border-radius: 14px;
   padding: 20px; width: min(520px, 100%); max-height: 86dvh; overflow-y: auto;
   overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }
-#friends .menuhead, #friendcard .menuhead, #feedback .menuhead {
+#friends .menuhead, #friendcard .menuhead, #feedback .menuhead, #expedpick .menuhead {
   position: sticky; top: -20px; z-index: 2; background: var(--ink-2);
   margin: -20px -20px 12px; padding: 20px 20px 12px;
 }
@@ -2025,3 +2028,48 @@ html[data-skin="sakura"] #profile .pfhead.plated::before {
    and ate the marker on every card whose role name was long enough. */
 .edge-hi { color: #6fd389; }
 .edge-lo { color: #ff8257; }
+
+/* ------------------------------------------------------------ expeditions */
+#exped { display: grid; gap: 10px; }
+.exprow {
+  padding: 12px; border: 1px solid var(--line); border-radius: var(--rad);
+  background: linear-gradient(180deg, rgba(255,255,255,.022), transparent);
+}
+.exprow.ready { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(227,177,99,.18); }
+.exphead { display: flex; align-items: baseline; gap: 10px; }
+.expname { font-family: var(--serif); font-size: 15px; }
+.exphrs { margin-left: auto; font-size: 11.5px; color: var(--muted); letter-spacing: .06em; }
+.expflav { margin-top: 3px; font-size: 12px; color: var(--muted); line-height: 1.5; font-style: italic; }
+.expask { margin-top: 6px; font-size: 11.5px; color: var(--gold); letter-spacing: .02em; }
+.expparty { display: flex; gap: 6px; margin-top: 8px; }
+.exppay { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.exppay .dust { color: #9fd0ff; }
+.expfoot { margin-top: 10px; }
+.expfoot .btn { width: 100%; min-height: 42px; }
+.expclock {
+  display: block; text-align: center; padding: 10px 0;
+  font-size: 15px; color: var(--gold); letter-spacing: .08em;
+}
+
+/* the picker */
+#expedpick .box { max-width: 520px; }
+#ep-list { display: grid; gap: 7px; max-height: 48vh; overflow-y: auto; margin-top: 10px; }
+.eppick {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--rad);
+  background: transparent; color: inherit; text-align: left; cursor: pointer;
+}
+.eppick:hover { border-color: var(--line-2); }
+.eppick.on { border-color: var(--gold); background: rgba(227,177,99,.10); }
+.epmeta { display: flex; flex-direction: column; min-width: 0; }
+.epnm { font-size: 13px; }
+.eprole { font-size: 11px; }
+.epmatch {
+  margin-left: auto; padding: 2px 7px; border-radius: 99px;
+  border: 1px solid var(--gold); color: var(--gold); font-size: 10px; letter-spacing: .04em;
+}
+.eplv { margin-left: 8px; font-size: 11.5px; color: var(--muted); flex: 0 0 auto; }
+.epmatch + .eplv { margin-left: 8px; }
+.eppick .epmatch ~ .eplv { margin-left: 8px; }
+.eppay { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+#keep-tabs .dot { margin-left: 6px; }

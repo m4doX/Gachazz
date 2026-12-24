@@ -12,9 +12,16 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.15';
+const APP_VERSION = '2.16';
 
 const CHANGELOG = [
+  { v: '2.16', date: '24 Dec', title: 'Expeditions',
+    notes: [
+      'New tab under Characters. Send the people who are not in your Vigil out on timed postings \u2014 one to eight hours \u2014 and they come back with dust, seals and some ember. Three postings are open at a time.',
+      'Each posting asks for an element or a role. Sending who it asks for pays more, and so does having levelled them, but nothing is ever locked: a thin roster earns less, never nothing.',
+      'The Vigil cannot be sent, and nobody can be in two places. Postings carry on while the game is shut.',
+      'Worth about a fifth of what idling pays in ember, but dust and seals are the point \u2014 idling pays none of either.'
+    ] },
   { v: '2.15', date: '24 Dec', title: 'Gale joins the wheel',
     notes: [
       'Gale was never in the element table. Gale characters could not land a strong hit on anything, and Shrieking Pass was the one zone you could never bring a counter to. The wheel is now ember \u2192 verdant \u2192 gale \u2192 tide \u2192 ember.',
