@@ -19,6 +19,11 @@
     <div class="brand">
       <h1>Nightfold Vigil</h1>
       <span class="sub">an idle summoning game</span>
+      <div id="skins" role="group" aria-label="Visual style">
+        <button data-skin="midnight">Midnight</button>
+        <button data-skin="sakura">Sakura</button>
+        <button data-skin="neon">Neon</button>
+      </div>
       <button class="btn quiet" id="account" hidden>Sign in to save</button>
     </div>
     <div class="purse" id="purse"></div>
@@ -83,7 +88,7 @@
   </section>
 
   <!-- ───────────────────────────────────────────────────────── the keep -->
-  <section class="view deck" id="v-keep" role="tabpanel" aria-label="Keep" hidden>
+  <section class="view deck" id="v-keep" role="tabpanel" aria-label="Characters" hidden>
     <div class="panel">
       <header><h2>Your vigil</h2><span class="hint">Four posts. Tap a post to empty it, tap a character to assign them.</span></header>
       <div class="team" id="team"></div>
@@ -100,7 +105,7 @@
     <div class="panel">
       <header>
         <h2>The Armoury</h2>
-        <span class="hint">One armament to a character. Buy a second copy to arm someone else &mdash; each copy costs more than the last. Assign them from a character&rsquo;s page in the Keep.</span>
+        <span class="hint">One armament to a character. Buy a second copy to arm someone else &mdash; each copy costs more than the last. Assign them from a character&rsquo;s page under Characters.</span>
       </header>
       <div class="shop" id="shop-arms"></div>
     </div>
@@ -108,7 +113,7 @@
     <div class="panel">
       <header>
         <h2>Rites</h2>
-        <span class="hint">Paid for in starlight, so every rite is a summon you chose not to take. Buying one again extends it.</span>
+        <span class="hint">Paid for in gems, so every rite is a summon you chose not to take. Buying one again extends it.</span>
       </header>
       <div class="shop" id="shop-rites"></div>
     </div>
@@ -123,9 +128,9 @@
   </section>
 
   <!-- ────────────────────────────────────────────────── the observatory -->
-  <section class="view deck" id="v-observatory" role="tabpanel" aria-label="Observatory" hidden>
+  <section class="view deck" id="v-observatory" role="tabpanel" aria-label="Characters upgrades" hidden>
     <div class="panel">
-      <header><h2>Observatory</h2><span class="hint">Ember spent here lifts every character and every minute, for good.</span></header>
+      <header><h2>Upgrades</h2><span class="hint">Gold spent here lifts every character and every minute, for good.</span></header>
       <div class="ups" id="ups"></div>
     </div>
     <div class="panel">
@@ -161,8 +166,8 @@
     <h2>The well kept pouring</h2>
     <p>You were away <span id="away-time"></span>.</p>
     <div class="haul">
-      <div><span>Starlight</span><strong id="away-star"></strong></div>
-      <div><span>Ember</span><strong id="away-ember"></strong></div>
+      <div><span>Gems</span><strong id="away-star"></strong></div>
+      <div><span>Gold</span><strong id="away-ember"></strong></div>
     </div>
     <p id="away-cap" hidden style="color:var(--gold)">The well brims at eight hours. It held all it could.</p>
     <button class="btn gold" id="welcome-ok">Take it</button>

@@ -42,6 +42,30 @@ Nothing loads an image. Every face in the game is generated from a handful of
 parameters in `js/data.js` — hair style, two hair tones, eye colour, skin,
 head crest — and drawn by `portraitSVG()`.
 
+## Look and feel
+
+Three visual directions ship in `css/game.css`, switched from the buttons in
+the header and remembered per browser:
+
+| | |
+| --- | --- |
+| **Midnight** | night observatory — ink indigo, candle gold, serif display |
+| **Sakura** | soft daylight — cream and blossom pink, rounded, airy |
+| **Neon** | city after dark — near-black violet, magenta and cyan, hard edges |
+
+Each one only re-points the design tokens at the top of the file. Nothing in
+the skins block touches layout, so settling on one means deleting the other
+two blocks and the switcher.
+
+## Character art
+
+Portraits are drawn in code by `js/portrait.js` — no images are loaded. That
+keeps the game tiny and lets a new character be five numbers, but it cannot
+reach the look of painted illustration. Painted art wins where it exists: see
+`img/README.md` to drop in real artwork per character, which the generated
+portrait then sits behind as a fallback.
+
+
 ## Accounts and saves
 
 Progress is saved to the browser the whole time, account or not. Signing in

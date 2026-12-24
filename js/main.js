@@ -116,6 +116,7 @@ function start(hot) {
   renderKeep();
   renderStore();
   renderObservatory();
+  loadSkin();
   show('vigil');
   startBattle(state.stage);
   buildArena();

@@ -617,3 +617,109 @@ footer.credits button:hover { color: var(--rose); }
 .twoup .haul { display: grid; gap: 4px; }
 .twoup .haul div { display: flex; justify-content: space-between; font-size: 12.5px; border-bottom: 1px dotted var(--line); padding: 3px 0; }
 .twoup .haul span { color: var(--muted); }
+
+/* A bar alone does not say how much is left. */
+.hpn {
+  font-size: 9.5px; letter-spacing: .02em; color: var(--muted);
+  text-align: center; margin-top: 2px; min-height: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.unit.foe .hpn { color: #e8a0a8; }
+@media (max-width: 620px) { .hpn { font-size: 8.5px; } }
+
+/* Painted artwork, when a character has any, sits over the generated SVG. */
+.art-wrap { position: relative; width: 100%; height: 100%; }
+.art-paint {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center top; background-repeat: no-repeat;
+}
+
+/* ===========================================================================
+   SKINS
+
+   Three visual directions over one layout. Everything below re-points the
+   tokens at the top of this file, so nothing here touches structure — pick a
+   winner and the other two blocks can simply be deleted.
+
+   midnight — the original. Night observatory: ink indigo, candle gold, a
+              serif display face. Quiet and ornate.
+   sakura   — soft daylight. Cream and blossom pink, rounded, airy, warm.
+   neon     — after dark in a city. Near-black violet, hot magenta and cyan,
+              hard edges and glow. Closest to the reference artwork.
+   =========================================================================== */
+
+html[data-skin="sakura"] {
+  --ink:   #fdf4f6;  --ink-2: #ffffff;  --ink-3: #fcecf0;  --ink-4: #f7dfe6;
+  --line:  #f0cdd8;  --line-2:#e3b2c2;
+  --gold:  #d98b5f;  --gold-hi:#b9663a;
+  --jade:  #4fae8b;  --rose:  #e2566f;  --lilac: #8f74e0;  --ice: #4aa6d8;
+  --paper: #4a3540;  --muted: #8b6f7c;  --faint: #ab94a0;
+  --r3: #9aa6bd; --r4: #9f86e8; --r5: #e0953c;
+  --display: 'Shippori Mincho', Georgia, serif;
+  --rad: 18px;
+  color-scheme: light;
+}
+html[data-skin="sakura"] body {
+  background:
+    radial-gradient(1100px 620px at 15% -8%, #ffe6ee 0%, transparent 60%),
+    radial-gradient(900px 520px at 88% 4%, #e8f0ff 0%, transparent 58%),
+    var(--ink);
+}
+html[data-skin="sakura"] #sky { opacity: .20; }
+html[data-skin="sakura"] .panel,
+html[data-skin="sakura"] #bar { box-shadow: 0 2px 14px rgba(180,120,145,.13); }
+html[data-skin="sakura"] .rar-5 {
+  box-shadow: 0 0 0 1px rgba(224,149,60,.6), 0 0 16px rgba(224,149,60,.3);
+}
+
+html[data-skin="neon"] {
+  --ink:   #07050e;  --ink-2: #110b1f;  --ink-3: #1a1030;  --ink-4: #241640;
+  --line:  #35215c;  --line-2:#4d2f85;
+  --gold:  #ffb648;  --gold-hi:#ffd98a;
+  --jade:  #43f5c0;  --rose:  #ff4f8b;  --lilac: #b06bff;  --ice: #4fd9ff;
+  --paper: #f3ecff;  --muted: #9a80c8;  --faint: #6b5593;
+  --r3: #7d8fc0; --r4: #b06bff; --r5: #ffb648;
+  --display: 'Zen Kaku Gothic New', system-ui, sans-serif;
+  --rad: 6px;
+  color-scheme: dark;
+}
+html[data-skin="neon"] body {
+  background:
+    radial-gradient(1000px 600px at 50% -10%, #3a0d52 0%, transparent 62%),
+    radial-gradient(760px 520px at 8% 95%, #0d2a56 0%, transparent 58%),
+    var(--ink);
+}
+html[data-skin="neon"] h1, html[data-skin="neon"] h2 { letter-spacing: .02em; }
+html[data-skin="neon"] #bar { border-bottom-color: var(--lilac); }
+html[data-skin="neon"] .panel { border-color: var(--line-2); }
+html[data-skin="neon"] .btn.gold {
+  box-shadow: 0 0 16px rgba(255,182,72,.45);
+}
+html[data-skin="neon"] nav#tabs button[aria-selected="true"] {
+  text-shadow: 0 0 12px rgba(176,107,255,.9);
+}
+html[data-skin="neon"] .rar-5 {
+  box-shadow: 0 0 0 1px rgba(255,182,72,.75), 0 0 22px rgba(255,182,72,.5),
+              inset 0 0 20px rgba(255,182,72,.14);
+}
+html[data-skin="neon"] .rar-4 {
+  box-shadow: 0 0 0 1px rgba(176,107,255,.6), 0 0 18px rgba(176,107,255,.42);
+}
+
+/* the switcher itself */
+#skins { display: flex; gap: 5px; align-items: center; margin-left: 10px; }
+#skins button {
+  background: var(--ink-3); border: 1px solid var(--line-2); color: var(--muted);
+  border-radius: 999px; padding: 4px 11px; font-size: 11.5px; cursor: pointer;
+  font-family: var(--body);
+}
+#skins button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-hi); }
+#skins button:hover { color: var(--paper); }
+@media (max-width: 620px) { #skins { margin-left: 0; width: 100%; } }
+
+/* In daylight the arena keeps its night sky — a lit window onto the field —
+   so the labels inside it must stay light even though the page text is dark. */
+html[data-skin="sakura"] .arena .nm { color: #f4ecf2; }
+html[data-skin="sakura"] .arena .hpn { color: #c9bcd4; }
+html[data-skin="sakura"] .arena .unit.foe .hpn { color: #f0a8b4; }
+html[data-skin="sakura"] .arena { border: 1px solid var(--line-2); }

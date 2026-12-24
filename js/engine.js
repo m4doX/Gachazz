@@ -68,7 +68,7 @@ function wipe() {
 }
 
 /* ---------------------------------------------------------------- rites */
-/* Bought with starlight, so every rite is a summon you chose not to take. */
+/* Bought with gems, so every rite is a summon you chose not to take. */
 
 function riteLeft(id) {
   const end = state.rites[id];

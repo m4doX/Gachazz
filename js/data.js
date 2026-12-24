@@ -264,7 +264,7 @@ function modLines(mods) {
 }
 
 /* ----------------------------------------------------------------- rites */
-/* Bought with starlight, so every rite is a pull you chose not to take. */
+/* Bought with gems, so every rite is a pull you chose not to take. */
 
 const RITES = [
   { id: 'plenty', name: 'Rite of Plenty', cost: 1600, mins: 30, mods: { income: 1.0 },
@@ -282,7 +282,7 @@ const RITE = Object.fromEntries(RITES.map(r => [r.id, r]));
 
 const UPGRADES = [
   { id: 'starwell', name: 'Starwell', max: 40, base: 220, growth: 1.33, per: 0.16,
-    text: 'Deepens the well. +16% starlight per minute, each level.' },
+    text: 'Deepens the well. +16% gems per minute, each level.' },
   { id: 'emberforge', name: 'Emberforge', max: 40, base: 200, growth: 1.33, per: 0.16,
     text: 'Stokes the forge. +16% ember per minute, each level.' },
   { id: 'prism', name: 'Astral Prism', max: 25, base: 520, growth: 1.38, per: 0.09,

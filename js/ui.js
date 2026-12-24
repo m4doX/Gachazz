@@ -25,21 +25,34 @@ function renderBar() {
   const r = rates();
   $('purse').innerHTML = `
     <div class="chip star"><span class="glyph">⟡</span><span>
-      <span class="k">Starlight</span>
+      <span class="k">Gems</span>
       <span class="v num">${fmt(state.starlight)}<span class="rate">+${fmtRate(r.star)}/s</span></span></span></div>
     <div class="chip ember"><span class="glyph">✦</span><span>
-      <span class="k">Ember</span>
+      <span class="k">Gold</span>
       <span class="v num">${fmt(state.ember)}<span class="rate">+${fmtRate(r.ember)}/s</span></span></span></div>
     <div class="chip dust"><span class="glyph">◇</span><span>
-      <span class="k">Echo dust</span><span class="v num">${fmt(state.dust)}</span></span></div>
+      <span class="k">Shards</span><span class="v num">${fmt(state.dust)}</span></span></div>
     <div class="chip seal"><span class="glyph">✶</span><span>
-      <span class="k">Warden seals</span><span class="v num">${fmt(state.seals)}</span></span></div>
+      <span class="k">Medals</span><span class="v num">${fmt(state.seals)}</span></span></div>
     <div class="chip power"><span class="glyph">◈</span><span>
-      <span class="k">Vigil power</span><span class="v num">${fmt(teamPower())}</span></span></div>`;
+      <span class="k">Team power</span><span class="v num">${fmt(teamPower())}</span></span></div>`;
 
   const live = activeRites();
   $('boons').innerHTML = live.map(r =>
     `<span class="boon">${esc(r.name)} <b>${fmtTime(riteLeft(r.id))}</b></span>`).join('');
+}
+
+/* Three visual directions over one layout; the choice outlives the tab. */
+function setSkin(name) {
+  document.documentElement.dataset.skin = name;
+  try { localStorage.setItem('nightfold.skin', name); } catch (e) {}
+  [...$('skins').children].forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.skin === name));
+}
+function loadSkin() {
+  let s = 'midnight';
+  try { s = localStorage.getItem('nightfold.skin') || 'midnight'; } catch (e) {}
+  setSkin(s);
 }
 
 /* ★5 breathes, ★4 is lit, ★3 and below stay plain. */
@@ -52,11 +65,11 @@ function renderTabs() {
     return state.ember >= p.ember && state.seals >= p.seals;
   }) || RITES.some(r => state.starlight >= r.cost);
   const tabs = [
-    ['vigil', 'Vigil', 'the field'],
-    ['summon', 'Summon', 'the gate', canPull],
-    ['keep', 'Keep', 'your roster'],
-    ['store', 'Store', 'arms & rites', canShop],
-    ['observatory', 'Observatory', 'upgrades']
+    ['vigil', 'Battle', 'fight stages'],
+    ['summon', 'Summon', 'pull with gems', canPull],
+    ['keep', 'Characters', 'level & equip'],
+    ['store', 'Store', 'weapons & buffs', canShop],
+    ['observatory', 'Upgrades', 'permanent boosts']
   ];
   const sig = view + '|' + tabs.map(t => t[3] ? 1 : 0).join('');
   if (sig === lastTabSig) return;      /* rebuilding steals keyboard focus */
@@ -101,7 +114,7 @@ function renderVigilChrome() {
 }
 
 function unitMarkup(u) {
-  const art = u.side === 'ally' ? portraitSVG(u.ch) : u.art;
+  const art = u.side === 'ally' ? window.art(u.ch) : u.art;
   const el = ELEMENTS[u.element];
   const ring = u.side === 'ally' ? glow(u.ch.rarity) : '';
   return `<div class="unit ${u.side}" data-key="${u.key}">
@@ -110,6 +123,7 @@ function unitMarkup(u) {
       <div class="nm">${esc(u.name)}</div>
       <div class="el" style="color:${el.hue}">${el.glyph} ${u.side === 'ally' ? ROLES[u.role].name : (u.boss ? 'Warden' : 'Foe')}</div>
       <div class="meter hpm"><i style="width:100%"></i></div>
+      <div class="hpn num"></div>
       <div class="meter atbm"><i style="width:0%"></i></div>
       <div class="meter shieldm"><i style="width:0%"></i></div>
     </div>`;
@@ -120,7 +134,7 @@ function buildArena() {
   $('foes').innerHTML = battle.foes.map(unitMarkup).join('');
   $('allies').innerHTML = battle.allies.length
     ? battle.allies.map(unitMarkup).join('')
-    : '<p style="color:var(--muted);font-size:13px;padding:18px">No one is standing watch. Put a character in your team from the Keep.</p>';
+    : '<p style="color:var(--muted);font-size:13px;padding:18px">No one is standing watch. Put a character in your team from the Characters tab.</p>';
   $('arena-banner').hidden = true;
   arenaBuilt = battle;
 }
@@ -132,7 +146,9 @@ function paintArena() {
     if (!node) return;
     node.classList.toggle('gone', !u.alive);
     node.classList.toggle('acting', u.alive && u.gauge > 880);
-    node.querySelector('.hpm > i').style.width = (100 * Math.max(0, u.hp) / u.maxHp) + '%';
+    const hp = Math.max(0, Math.round(u.hp));
+    node.querySelector('.hpm > i').style.width = (100 * hp / u.maxHp) + '%';
+    node.querySelector('.hpn').textContent = u.alive ? fmt(hp) + ' / ' + fmt(Math.round(u.maxHp)) : '';
     node.querySelector('.atbm > i').style.width = Math.min(100, 100 * u.gauge / 1000) + '%';
     const sh = node.querySelector('.shieldm');
     sh.classList.toggle('on', u.shield > 0);
@@ -163,16 +179,16 @@ function showOutcome(out) {
   b.hidden = false;
   b.className = 'banner' + (out.won ? '' : ' lost');
   if (battle && battle.empty) {
-    b.innerHTML = '<div class="big">No vigil</div><div class="small">Assign characters in the Keep.</div>';
+    b.innerHTML = '<div class="big">No vigil</div><div class="small">Assign characters under Characters.</div>';
     return;
   }
   b.innerHTML = out.won
     ? `<div class="big">Stage ${out.stage} cleared</div>
        <div class="small">+${fmt(out.star)} ⟡ &nbsp; +${fmt(out.ember)} ✦${out.seals ? ' &nbsp; +' + out.seals + ' ✶' : ''}${out.firstClear ? ' &nbsp;· first clear bonus' : ''}</div>`
     : `<div class="big">The vigil falls</div>
-       <div class="small">Falling back to stage ${out.next}. Level up, or push the Observatory.</div>`;
+       <div class="small">Falling back to stage ${out.next}. Level up, or buy Upgrades.</div>`;
   if (out.firstClear) toast('Stage ' + out.stage + ' held. Idle income is up.', 'gold');
-  if (out.seals) toast('The warden yields ' + out.seals + ' warden seals.', 'gold');
+  if (out.seals) toast('The warden yields ' + out.seals + ' medals.', 'gold');
   if (!out.won) toast('Wiped on stage ' + out.stage + '. Farming stage ' + out.next + '.', 'bad');
 }
 
@@ -224,7 +240,7 @@ function renderSummon() {
   $('vow').innerHTML = POOL[5].map(id => {
     const c = BY_ID[id];
     return `<button class="rar-5" data-vow="${id}" aria-pressed="${state.focus === id}" title="${esc(c.epithet)}">
-      ${portraitSVG(c)}<div class="nm">${esc(c.name)}</div></button>`;
+      ${art(c)}<div class="nm">${esc(c.name)}</div></button>`;
   }).join('');
 
   $('pityline').innerHTML = `
@@ -242,7 +258,7 @@ function renderSummon() {
 
 function doSummon(n) {
   const res = summon(n);
-  if (!res) { toast('Not enough starlight.', 'bad'); return; }
+  if (!res) { toast('Not enough gems.', 'bad'); return; }
   res.forEach(r => { if (r.fresh) newSince[r.id] = true; });
   const best = Math.max.apply(null, res.map(r => r.rarity));
   if (best === 5) {
@@ -254,7 +270,7 @@ function doSummon(n) {
   $('reveal-sheet').innerHTML = res.map((r, i) => {
     const c = r.ch;
     return `<div class="card r${r.rarity}${glow(r.rarity)}" style="animation-delay:${i * 90}ms">
-      ${portraitSVG(c)}
+      ${art(c)}
       <div class="tag">
         <span class="pip">${RARITY[r.rarity].stars}</span>
         <span class="nm">${esc(c.name)}</span>
@@ -279,7 +295,7 @@ function cardMarkup(id, owned) {
   return `<button class="rc ${owned ? 'own-' + c.rarity : 'locked'}${glow(c.rarity)}" data-char="${id}">
     <span class="stars">${RARITY[c.rarity].stars}</span>
     ${owned && o.res ? `<span class="res">R${roman(o.res)}</span>` : ''}
-    ${portraitSVG(c)}
+    ${art(c)}
     ${inTeam ? '<span class="inteam">VIGIL</span>' : ''}
     <span class="meta">
       <span class="nm">${esc(c.name)}</span>
@@ -297,7 +313,7 @@ function renderKeep() {
     if (!id) return `<button class="slot" data-slot="${i}"><span class="empty">Empty post<br>tap to fill</span></button>`;
     const c = BY_ID[id];
     return `<button class="slot filled${glow(c.rarity)}" data-slot="${i}">
-      ${portraitSVG(c)}<div class="nm">${esc(c.name)} · ${fmt(unitPower(id))}</div></button>`;
+      ${art(c)}<div class="nm">${esc(c.name)} · ${fmt(unitPower(id))}</div></button>`;
   }).join('');
 
   const owned = Object.keys(state.owned);
@@ -323,13 +339,13 @@ function openSheet(id) {
 
   if (!o) {
     box.innerHTML = `
-      <div class="top"><div class="art">${portraitSVG(c)}</div>
+      <div class="top"><div class="art">${art(c)}</div>
         <div><h3>${esc(c.name)}</h3><div class="ep">${esc(c.epithet)} · ${RARITY[c.rarity].stars}</div>
         <div class="tags">
           <span class="tag-el" style="color:${el.hue};border-color:${el.hue}66">${el.glyph} ${el.name}</span>
           <span class="tag-el" style="color:var(--muted);border-color:var(--line)">${ROLES[c.role].mark} ${ROLES[c.role].name}</span>
         </div>
-        <div class="line">Not yet found. ${c.rarity >= 4 ? EXCHANGE[c.rarity] + ' echo dust buys them outright at the Starforge.' : 'They turn up often at the gate.'}</div></div>
+        <div class="line">Not yet found. ${c.rarity >= 4 ? EXCHANGE[c.rarity] + ' shards buys them outright at the Starforge.' : 'They turn up often at the gate.'}</div></div>
       </div>
       <div class="skillbox"><div class="sn">${esc(c.skill.name)}</div><div class="sd">${esc(c.skill.text)}</div></div>
       <div class="acts"><button class="btn quiet" data-close="1">Close</button></div>`;
@@ -344,7 +360,7 @@ function openSheet(id) {
 
   box.innerHTML = `
     <div class="top">
-      <div class="art">${portraitSVG(c)}</div>
+      <div class="art">${art(c)}</div>
       <div style="min-width:0">
         <h3>${esc(c.name)}</h3>
         <div class="ep">${esc(c.epithet)} · ${RARITY[c.rarity].stars}</div>
@@ -465,8 +481,8 @@ function renderStore() {
     : '<p class="hint" style="margin:0">Every ★4 and ★5 is already yours. Spend dust on resonance instead.</p>';
 
   $('forge-note').textContent = state.dust
-    ? `You hold ${fmt(state.dust)} echo dust.`
-    : 'Duplicates raise resonance to VI. Past that they melt into echo dust, which is spent here.';
+    ? `You hold ${fmt(state.dust)} shards.`
+    : 'Duplicates raise resonance to VI. Past that they melt into shards, which is spent here.';
 }
 
 /* ------------------------------------------------------------- observatory */
@@ -553,7 +569,7 @@ function wire() {
     }
     if (t.dataset.forge) {
       const g = exchange(t.dataset.forge);
-      if (!g) { toast('Not enough echo dust.', 'bad'); return; }
+      if (!g) { toast('Not enough shards.', 'bad'); return; }
       newSince[g.id] = true;
       toast(g.fresh ? g.ch.name + ' joins the vigil.' : g.ch.name + ' — resonance ' + roman(g.res) + '.', 'gold');
       renderStore(); renderBar(); renderTabs(); save();
@@ -561,7 +577,7 @@ function wire() {
     }
     if (t.dataset.dupe) {
       const g = buyDupe(t.dataset.dupe);
-      if (!g) { toast('Not enough echo dust.', 'bad'); return; }
+      if (!g) { toast('Not enough shards.', 'bad'); return; }
       toast(g.ch.name + ' resonates to ' + roman(g.res) + '.', 'gold');
       renderStore(); renderBar(); renderKeep(); save();
       return;
@@ -575,7 +591,7 @@ function wire() {
     }
     if (t.dataset.rite) {
       const r = RITE[t.dataset.rite];
-      if (!buyRite(t.dataset.rite)) { toast('Not enough starlight.', 'bad'); return; }
+      if (!buyRite(t.dataset.rite)) { toast('Not enough gems.', 'bad'); return; }
       toast(r.name + ' is in effect for ' + r.mins + ' minutes.', 'good');
       renderStore(); renderBar(); renderTabs(); save();
       return;
@@ -588,6 +604,11 @@ function wire() {
       openSheet(cid); renderBar(); renderKeep(); renderVigilChrome(); save();
       return;
     }
+  });
+
+  $('skins').addEventListener('click', e => {
+    const b = e.target.closest('button[data-skin]');
+    if (b) setSkin(b.dataset.skin);
   });
 
   $('account').addEventListener('click', () => {
