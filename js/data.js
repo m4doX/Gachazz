@@ -296,14 +296,23 @@ const RITE = Object.fromEntries(RITES.map(r => [r.id, r]));
 const UPGRADES = [
   { id: 'starwell', name: 'Starwell', max: 40, base: 220, growth: 1.33, per: 0.16,
     text: 'Deepens the well. +16% gems per minute, each level.' },
-  { id: 'emberforge', name: 'Emberforge', max: 40, base: 200, growth: 1.33, per: 0.16,
-    text: 'Stokes the forge. +16% ember per minute, each level.' },
+  { id: 'emberforge', name: 'Goldforge', max: 40, base: 200, growth: 1.33, per: 0.16,
+    text: 'Stokes the forge. +16% gold per minute, each level.' },
   { id: 'prism', name: 'Astral Prism', max: 25, base: 520, growth: 1.38, per: 0.09,
     text: 'Focuses the vigil. +9% attack for every character, each level.' },
   { id: 'sigil', name: 'Ward Sigil', max: 25, base: 480, growth: 1.38, per: 0.10,
     text: 'Reinforces the ward. +10% health for every character, each level.' },
   { id: 'chrono', name: 'Chronoglass', max: 15, base: 900, growth: 1.45, per: 0.05,
-    text: 'Thins the hour. +5% turn speed for every character, each level.' }
+    text: 'Thins the hour. +5% turn speed for every character, each level.' },
+
+  /* The one upgrade paid for in gems, and the one with no real ceiling. Every
+     other sink in the game runs dry: the roster fills, resonance caps at VI,
+     the other upgrades complete. Gems kept arriving after that and had nothing
+     left to buy. This takes them for as long as a player cares to feed it —
+     120 levels at 1.15x each is past any reachable total — and always gives
+     something back for it. */
+  { id: 'vigil', name: 'The Long Vigil', max: 120, base: 1800, growth: 1.15, per: 0.035, pay: 'gems',
+    text: 'Stand the watch longer. +3.5% attack and health for every character, each level.' }
 ];
 
 /* -------------------------------------------------------------- formulas */

@@ -8,6 +8,17 @@ const IDLE_CAP_H = 8;
 
 const STARTER = ['hana', 'akane', 'umi', 'kasumi'];
 
+/* Upgrade levels are built from the upgrade list, never written out by hand.
+   A list that gains an entry would otherwise leave old saves — and, as it
+   turned out, new games — without a level for it, and `UP.x.per * undefined`
+   is NaN, which multiplies silently through every stat it touches instead of
+   failing where you could see it. */
+function upZero() {
+  const o = {};
+  UPGRADES.forEach(u => { o[u.id] = 0; });
+  return o;
+}
+
 function freshState() {
   const s = {
     v: 1,
@@ -15,7 +26,7 @@ function freshState() {
     arms: {}, rites: {},
     owned: {}, team: STARTER.slice(), depth: 0, stage: 1, advance: true,
     pity5: 0, pity4: 0, guaranteed: false, focus: 'kagari',
-    up: { starwell: 0, emberforge: 0, prism: 0, sigil: 0, chrono: 0 },
+    up: upZero(),
     stats: { pulls: 0, five: 0, clears: 0, best: 0, taps: 0 },
     lastTick: Date.now(), firstRun: true
   };
@@ -36,7 +47,10 @@ function adopt(raw) {
   if (!raw || typeof raw !== 'object' || !raw.owned) return false;
   const base = freshState();
   state = Object.assign(base, raw);
-  state.up = Object.assign(base.up, raw.up || {});
+  state.up = Object.assign(upZero(), raw.up || {});
+  for (const k in state.up) {                  /* a stray null would poison every stat */
+    if (typeof state.up[k] !== 'number' || !isFinite(state.up[k])) state.up[k] = 0;
+  }
   state.stats = Object.assign(base.stats, raw.stats || {});
   state.arms = raw.arms || {};
   state.rites = raw.rites || {};
@@ -132,8 +146,30 @@ function buyUpgrade(id) {
   const u = UP[id];
   if (state.up[id] >= u.max) return false;
   const c = upgradeCost(id);
-  if (state.ember < c) return false;
-  state.ember -= c; state.up[id]++; return true;
+  const gems = u.pay === 'gems';                /* only the Long Vigil, so far */
+  if ((gems ? state.starlight : state.ember) < c) return false;
+  if (gems) state.starlight -= c; else state.ember -= c;
+  state.up[id]++; return true;
+}
+
+/* Gems outrun their only sink once the roster fills out, while gold stays
+   tight for the whole game — levels and five-star arms eat it. The font turns
+   the surplus into the shortage at a deliberate loss, so it is a release valve
+   and never a better way to earn than simply playing. Both sides are priced
+   off current income, so the offer keeps its meaning at any depth. */
+function fontOffer() {
+  const r = rates(), mins = 30;
+  return {
+    mins,
+    give: Math.max(900, Math.round(r.ember * 60 * mins / 100) * 100),
+    cost: Math.max(750, Math.round(r.star * 60 * mins * 1.3 / 50) * 50)
+  };
+}
+function buyFont() {
+  const o = fontOffer();
+  if (state.starlight < o.cost) return false;
+  state.starlight -= o.cost; state.ember += o.give;
+  return o;
 }
 
 /* -------------------------------------------------------------- roster */
@@ -145,9 +181,11 @@ function unitStats(id) {
   const w = (o.arm && WEAP[o.arm]) ? WEAP[o.arm].mods : {};
   return {
     atk: F.statAt(R.atk * ro.atk, o.level) * rm
-         * (1 + UP.prism.per * state.up.prism + (w.atk || 0) + riteMod('atk')),
+         * (1 + UP.prism.per * state.up.prism + UP.vigil.per * state.up.vigil
+            + (w.atk || 0) + riteMod('atk')),
     hp:  F.statAt(R.hp  * ro.hp,  o.level) * rm
-         * (1 + UP.sigil.per * state.up.sigil + (w.hp || 0) + riteMod('hp')),
+         * (1 + UP.sigil.per * state.up.sigil + UP.vigil.per * state.up.vigil
+            + (w.hp || 0) + riteMod('hp')),
     def: F.statAt(R.def * ro.def, o.level) * rm * (1 + (w.def || 0)),
     spd: ro.spd * (1 + UP.chrono.per * state.up.chrono + (w.spd || 0) + riteMod('spd')),
     crit: w.crit || 0,

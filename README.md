@@ -76,6 +76,30 @@ not work. **Bump every `?v=` in `index.html` when you push a change to a JS or
 CSS file** — each release then has new URLs and lands on the next load.
 
 
+## Where the money goes
+
+Five currencies, and each wants a sink that outlasts the thing it was made for.
+
+| | Earned by | Spent on |
+| --- | --- | --- |
+| **Gems** ⟡ | the well, stage clears | summons, rites, gold at the font, the Long Vigil |
+| **Gold** ✦ | the well, stage clears | levels, armaments, every other upgrade |
+| **Shards** ◇ | duplicates past resonance VI | resonance, recruiting a ★4 or ★5 outright |
+| **Medals** ✶ | warden bosses | the better armaments |
+
+Gems arrive faster than the gate can take them, and gold stays tight all game
+because levels and five-star arms eat it. Two things catch the overflow. **The
+Gilded Font** in the store turns gems into gold, priced off current income on
+both sides so the offer means the same at any depth, and at a deliberate ~25%
+loss so it is a release valve rather than a better way to earn. **The Long
+Vigil** in the upgrades tab is the one upgrade paid in gems and the one with no
+reachable ceiling — 120 levels at 1.15x each — so a player who has filled the
+roster and capped every resonance still has somewhere to put them.
+
+`upZero()` in `engine.js` builds upgrade levels from the `UPGRADES` list rather
+than listing them by hand, because a level that goes missing becomes `NaN` and
+multiplies silently through every stat instead of failing where you can see it.
+
 ## The pull animation
 
 `js/gate.js` draws it on one canvas — a star falls, lands, and breaks into

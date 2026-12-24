@@ -461,6 +461,18 @@ function renderStore() {
     </div>`;
   }).join('');
 
+  /* the font: gems into gold */
+  const fo = fontOffer(), canPour = state.starlight >= fo.cost;
+  $('shop-font').innerHTML = `<div class="item rar-3" style="grid-template-columns:1fr">
+    <div>
+      <h3>A draught of gold</h3>
+      <span class="eff">${fmt(fo.give)} gold</span>
+      <p>About ${fo.mins} minutes of the forge, poured in one go and paid for out of the well.</p>
+    </div>
+    <button class="btn buy ${canPour ? 'gold' : ''}" data-font="1" ${canPour ? '' : 'disabled'}>
+      Pour<span class="sub"><span class="price">${fmt(fo.cost)} ⟡</span></span></button>
+  </div>`;
+
   /* starforge: deepen what you have, or recruit what you do not */
   const mine = Object.keys(state.owned).sort((a, b) =>
     BY_ID[b].rarity - BY_ID[a].rarity || BY_ID[a].name.localeCompare(BY_ID[b].name));
@@ -480,7 +492,7 @@ function renderStore() {
           ${esc(c.name)} <span style="color:var(--r${c.rarity})">${RARITY[c.rarity].stars}</span>
           <span class="dst">${fmt(price)} ◇</span></button>`;
       }).join('')
-    : '<p class="hint" style="margin:0">Every ★4 and ★5 is already yours. Spend dust on resonance instead.</p>';
+    : '<p class="hint" style="margin:0">Every ★4 and ★5 is already yours. Spend shards on resonance instead.</p>';
 
   $('forge-note').textContent = state.dust
     ? `You hold ${fmt(state.dust)} shards.`
@@ -492,6 +504,9 @@ function renderStore() {
 function renderObservatory() {
   $('ups').innerHTML = UPGRADES.map(u => {
     const lv = state.up[u.id], maxed = lv >= u.max, cost = F.upgradeCost(u, lv);
+    const gems = u.pay === 'gems';
+    const purse = gems ? state.starlight : state.ember, glyph = gems ? '⟡' : '✦';
+    const can = purse >= cost && !maxed;
     return `<div class="up">
       <div>
         <h3>${u.name} <span class="lv">${maxed ? 'COMPLETE' : 'LEVEL ' + lv}</span></h3>
@@ -499,9 +514,8 @@ function renderObservatory() {
         <p style="color:var(--jade)">Now: +${Math.round(u.per * lv * 100)}%</p>
         <div class="bar"><i style="width:${100 * lv / u.max}%"></i></div>
       </div>
-      <button class="btn ${state.ember >= cost && !maxed ? 'gold' : ''}" data-up="${u.id}"
-        ${maxed || state.ember < cost ? 'disabled' : ''}>
-        ${maxed ? 'Done' : 'Raise'}<span class="sub">${maxed ? '' : fmt(cost) + ' ✦'}</span></button>
+      <button class="btn ${can ? 'gold' : ''}" data-up="${u.id}" ${can ? '' : 'disabled'}>
+        ${maxed ? 'Done' : 'Raise'}<span class="sub">${maxed ? '' : fmt(cost) + ' ' + glyph}</span></button>
     </div>`;
   }).join('');
 
@@ -526,7 +540,7 @@ function wire() {
   paintGateToggle();
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip]');
+    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font]');
 
     if (e.target.closest('#crystal')) {
       const r = channel();
@@ -595,6 +609,12 @@ function wire() {
       if (!buyWeapon(t.dataset.arm)) { toast('Not enough to pay for it.', 'bad'); return; }
       toast(w.name + ' forged. Assign it from the Keep.', 'gold');
       renderStore(); renderBar(); renderTabs(); save();
+      return;
+    }
+    if (t.dataset.font) {
+      const got = buyFont();
+      if (got) { toast('The font pours ' + fmt(got.give) + ' gold.', 'gold');
+                 renderStore(); renderBar(); save(); }
       return;
     }
     if (t.dataset.rite) {

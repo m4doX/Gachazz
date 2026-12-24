@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nightfold Vigil</title>
-<meta name="claude:search" content="Nightfold Vigil is a browser idle game. A starlight well earns currency even while the tab is shut; you spend it summoning cute anime characters at a gacha gate, and duplicates raise their resonance. A four-slot team auto-battles numbered stages against wisps, slimes and warden bosses, and every stage you hold raises your passive income. A store sells weapons, timed rites and bought duplicates. It has a pity counter, an echo-dust exchange and observatory upgrades, in a dark gold-and-indigo night theme. Like an AFK idle RPG or gacha collection game.">
+<meta name="claude:search" content="Nightfold Vigil is a browser idle game. A well earns gems and gold even while the tab is shut; you spend gems summoning cute anime characters at a gacha gate, and duplicates raise their resonance. A four-slot team auto-battles numbered stages against wisps, slimes and warden bosses, and every stage you hold raises your passive income. A store sells weapons, timed rites, bought duplicates and gold for gems. It has a pity counter, a shard exchange and permanent upgrades, in a dark gold-and-indigo night theme. Like an AFK idle RPG or gacha collection game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=10">
+<link rel="stylesheet" href="css/game.css?v=11">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -54,7 +54,7 @@
       <header><h2>The Starwell</h2></header>
       <div class="well">
         <div style="position:relative">
-          <button id="crystal" aria-label="Draw starlight from the well"></button>
+          <button id="crystal" aria-label="Draw gems from the well"></button>
           <div class="pops" id="well-pops"></div>
         </div>
         <div class="combo" id="combo"></div>
@@ -83,7 +83,7 @@
       </div>
       <p class="odds">
         ★5 — 1.2% a pull, rising sharply after 65 and certain at 80. ★4 — 8.5%, certain within 10.
-        ★3 — everything else. A duplicate raises resonance to VI, then becomes echo dust.
+        ★3 — everything else. A duplicate raises resonance to VI, then becomes shards.
       </p>
     </div>
   </section>
@@ -120,6 +120,14 @@
     </div>
 
     <div class="panel">
+      <header>
+        <h2>The Gilded Font</h2>
+        <span class="hint">Gems buy gold here, at a worse rate than earning it &mdash; somewhere for a surplus to go once the gate has had its fill, not a shortcut.</span>
+      </header>
+      <div class="shop" id="shop-font"></div>
+    </div>
+
+    <div class="panel">
       <header><h2>The Starforge</h2><span class="hint" id="forge-note"></span></header>
       <h3 class="subhead">Deepen a resonance</h3>
       <div class="exrow" id="forge-dupes"></div>
@@ -131,7 +139,7 @@
   <!-- ────────────────────────────────────────────────── the observatory -->
   <section class="view deck" id="v-observatory" role="tabpanel" aria-label="Characters upgrades" hidden>
     <div class="panel">
-      <header><h2>Upgrades</h2><span class="hint">Gold spent here lifts every character and every minute, for good.</span></header>
+      <header><h2>Upgrades</h2><span class="hint">Bought once and kept for good. Everything here is paid in gold, except the Long Vigil, which takes gems and never finishes.</span></header>
       <div class="ups" id="ups"></div>
     </div>
     <div class="panel">
@@ -220,13 +228,13 @@
 <div id="toasts"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=10"></script>
-<script src="js/data.js?v=10"></script>
-<script src="js/portrait.js?v=10"></script>
-<script src="js/engine.js?v=10"></script>
-  <script src="js/gate.js?v=10"></script>
-<script src="js/ui.js?v=10"></script>
-<script src="js/cloud.js?v=10"></script>
-<script src="js/main.js?v=10"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/data.js?v=11"></script>
+<script src="js/portrait.js?v=11"></script>
+<script src="js/engine.js?v=11"></script>
+  <script src="js/gate.js?v=11"></script>
+<script src="js/ui.js?v=11"></script>
+<script src="js/cloud.js?v=11"></script>
+<script src="js/main.js?v=11"></script>
 </body>
 </html>
