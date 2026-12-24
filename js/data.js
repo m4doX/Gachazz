@@ -375,11 +375,24 @@ const UPGRADES = [
      other sink in the game runs dry: the roster fills, resonance caps at VI,
      the other upgrades complete. Gems kept arriving after that and had nothing
      left to buy. This takes them for as long as a player cares to feed it —
-     120 levels at 1.112x each is still past any reachable total — 111 days of
-     idling at depth 48 to finish it — and always gives something back. The
-     growth came down from 1.15, where the 80th level alone was 91 days and
-     the cap was not a goal but a joke. */
-  { id: 'vigil', name: 'The Long Vigil', max: 120, base: 1800, growth: 1.112, per: 0.035, pay: 'gems',
+     and always gives something back. Growth came down from 1.15 to 1.112 and
+     now to 1.09: measured at stage 48, the 100th level alone cost eleven days
+     of idling at 1.112, so the bar simply stopped moving. At 1.09 the whole
+     120 levels is about 97 days of idling at stage 48 and 20 at stage 80 —
+     still the longest road in the game, but a road. */
+  /* Gold's twin of the Long Vigil, and for the same reason. Everything gold
+     buys is finite: the five upgrades above, the roster, the weapons, the
+     forge. Measured, that is 55 million in total — a day and a half of idling
+     at stage 48, five hours at stage 80, and then gold arrives forever with
+     nothing left to want. This takes it for as long as anyone cares to feed
+     it. Growth of 1.07 sits well above the 2.5% it hands back, so it can
+     never pay for itself; it only ever converts a surplus into depth. The
+     first draft used 1.085 over 200 levels, which measured out at 8,194 days
+     for the last one even at stage 120: not a ceiling, a joke. */
+  { id: 'deepwatch', name: 'The Deepwatch', max: 120, base: 2000000, growth: 1.07, per: 0.025,
+    text: 'Keep the watch deeper. +2.5% attack and health for every character, each level.' },
+
+  { id: 'vigil', name: 'The Long Vigil', max: 120, base: 1800, growth: 1.09, per: 0.035, pay: 'gems',
     text: 'Stand the watch longer. +3.5% attack and health for every character, each level.' }
 ];
 

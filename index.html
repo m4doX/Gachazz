@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=26">
+<link rel="stylesheet" href="css/game.css?v=27">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -19,7 +19,7 @@
   <header id="bar">
     <button class="purse" id="purse" aria-expanded="false" aria-label="Show every resource"></button>
     <button class="menu-btn" id="menu-btn" aria-haspopup="dialog">
-      <span class="ico" aria-hidden="true">☰</span><span class="lbl">Menu</span>
+      <span class="ico" id="menu-face" aria-hidden="true">☰</span><span class="lbl">Menu</span>
       <span class="dot" id="menu-dot" hidden></span>
     </button>
   </header>
@@ -143,6 +143,7 @@
           <button role="tab" data-shop="rites">Rites</button>
           <button role="tab" data-shop="font">Font</button>
           <button role="tab" data-shop="forge">Starforge</button>
+          <button role="tab" data-shop="finery">Finery</button>
         </div>
       </div>
 
@@ -162,6 +163,13 @@
         <p class="hint">Gems buy gold here, at a worse rate than earning it — somewhere for a
            surplus to go, not a shortcut.</p>
         <div class="shop" id="shop-font"></div>
+      </div>
+
+      <div class="shoppane" id="pane-finery" hidden>
+        <p class="hint">A face, a frame and a title. None of it changes a fight &mdash; it is
+           simply yours, and it is where a finished purse finally has somewhere to go.
+           Every currency buys something on this shelf.</p>
+        <div class="shop" id="shop-finery"></div>
       </div>
 
       <div class="shoppane" id="pane-forge" hidden>
@@ -190,6 +198,12 @@
     <div class="menuhead">
       <div><h2>Nightfold Vigil</h2><span class="sub">an idle summoning game</span></div>
       <button class="btn quiet" id="menu-close" aria-label="Close the menu">Close</button>
+    </div>
+
+    <div class="menusec">
+      <h3>Your profile</h3>
+      <button class="btn quiet" id="menu-profile">
+        <span>Face, frame and title</span><span class="sub">make it yours</span></button>
     </div>
 
     <div class="menusec">
@@ -348,6 +362,30 @@
   </div>
 </div>
 
+<div id="profile" hidden role="dialog" aria-modal="true" aria-labelledby="pf-who">
+  <div class="box">
+    <div class="menuhead">
+      <div><h2 id="pf-who">Your profile</h2><span class="sub">nothing here changes a fight</span></div>
+      <button class="btn quiet" id="pf-close" aria-label="Close">Close</button>
+    </div>
+
+    <div class="pfhead">
+      <div id="pf-av"></div>
+      <div class="pfwho">
+        <input id="pf-name" maxlength="18" placeholder="Watcher" aria-label="Your name">
+        <div class="pftitle" id="pf-title"></div>
+      </div>
+    </div>
+
+    <div class="stats-list" id="pf-stats"></div>
+
+    <div class="pfsec"><h3>Face</h3><div class="pfrow" id="pf-faces"></div></div>
+    <div class="pfsec"><h3>Frame</h3><div class="pfrow" id="pf-frames"></div></div>
+    <div class="pfsec"><h3>Title</h3><div class="pfrow wrap" id="pf-titles"></div></div>
+    <p class="hint" id="pf-more"></p>
+  </div>
+</div>
+
 <div id="whatsnew" hidden role="dialog" aria-modal="true" aria-labelledby="wn-head">
   <div class="box">
     <div class="menuhead">
@@ -365,16 +403,17 @@
 <div id="toasts"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=26"></script>
-<script src="js/data.js?v=26"></script>
-<script src="js/changelog.js?v=26"></script>
-<script src="js/portrait.js?v=26"></script>
-<script src="js/armory.js?v=26"></script>
-<script src="js/engine.js?v=26"></script>
-<script src="js/gate.js?v=26"></script>
-<script src="js/ui.js?v=26"></script>
-<script src="js/cloud.js?v=26"></script>
-<script src="js/admin.js?v=26"></script>
-<script src="js/main.js?v=26"></script>
+<script src="js/config.js?v=27"></script>
+<script src="js/data.js?v=27"></script>
+<script src="js/changelog.js?v=27"></script>
+<script src="js/portrait.js?v=27"></script>
+<script src="js/armory.js?v=27"></script>
+<script src="js/finery.js?v=27"></script>
+<script src="js/engine.js?v=27"></script>
+<script src="js/gate.js?v=27"></script>
+<script src="js/ui.js?v=27"></script>
+<script src="js/cloud.js?v=27"></script>
+<script src="js/admin.js?v=27"></script>
+<script src="js/main.js?v=27"></script>
 </body>
 </html>

@@ -94,6 +94,9 @@ function loop() {
     grantTick = 0;
     if (typeof claimGrants === 'function') claimGrants();
   }
+  /* Ten seconds is often enough to notice a title you just earned, and
+     cheap: syncAvatar does nothing unless the face or frame actually moved. */
+  if (grantTick % 100 === 0 && typeof checkTitles === 'function') { checkTitles(); syncAvatar(); }
 }
 
 /* Redraw every view against whatever is now in `state` — used after a cloud
@@ -147,6 +150,8 @@ function start(hot) {
     if (document.hidden) { save(); if (typeof cloudPush === 'function') cloudPush(); }
   });
   if (typeof cloudInit === 'function') cloudInit();
+
+  if (typeof wireFinery === 'function') { wireFinery(); checkTitles(); syncAvatar(); }
 
   if (typeof wireWhatsNew === 'function') {
     $('menu-vnum').textContent = 'v' + APP_VERSION;

@@ -1364,3 +1364,129 @@ html[data-skin="sakura"] .arena { border: 1px solid #2b2440; }
 .wnquiet input { accent-color: var(--gold); width: 15px; height: 15px; }
 #menu-version .sub { display: block; }
 #menu-vnum { color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ finery
+   A frame is a ring drawn round the portrait, not a border on it: borders
+   cannot be animated independently of what they surround, and every moving
+   frame here turns, breathes or sweeps while the face stays still. */
+.av { position: relative; display: inline-block; border-radius: 50%; flex: none; }
+.av-in {
+  position: absolute; inset: 4px; border-radius: 50%; overflow: hidden;
+  background: #0b0c18; display: block;
+}
+.av-in .art-wrap, .av-in > svg { width: 100%; height: 100%; display: block; }
+.av-in .art-paint { background-size: cover; background-position: center 18%; }
+.av-in > svg { object-fit: cover; }
+.av-empty { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 50%; }
+.av-ring { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.av.tiny { width: 26px; height: 26px; }
+.av.tiny .av-in { inset: 3px; }
+.av.mini { width: 44px; height: 44px; }
+.av.big  { width: 108px; height: 108px; }
+.av.big .av-in { inset: 6px; }
+
+.fr-none .av-ring   { border: 2px solid var(--line-2); }
+.fr-iron .av-ring   { border: 3px solid #8c93a6; box-shadow: inset 0 0 0 1px #0007; }
+.fr-rose .av-ring   { border: 3px solid #e59ec4; box-shadow: 0 0 9px #e59ec455; }
+.fr-bronze .av-ring { border: 3px solid #b07b3f; box-shadow: inset 0 0 0 1px #4a2f12, 0 0 7px #b07b3f44; }
+.fr-jade .av-ring   { border: 3px solid #76d6ad; box-shadow: 0 0 10px #76d6ad55; }
+
+/* The moving four. Each uses a different motion so they are told apart at a
+   glance in a list, not only by colour. */
+.fr-gilt .av-ring, .fr-ember .av-ring, .fr-warden .av-ring, .fr-crown .av-ring {
+  border: 0; padding: 3px; background-clip: border-box;
+}
+.fr-gilt .av-ring {
+  background: conic-gradient(#4a3410, #e3b163, #fff0cf, #e3b163, #4a3410);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+          mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  animation: frspin 7s linear infinite;
+}
+.fr-ember .av-ring {
+  background: conic-gradient(#3a1004, #ff7a3c, #ffd9a8, #ff7a3c, #3a1004);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+          mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  animation: frspin 2.6s linear infinite;
+}
+.fr-tide .av-ring {
+  border: 3px solid #5bc8e8; box-shadow: 0 0 10px #5bc8e855;
+  animation: frbreathe 3.4s ease-in-out infinite;
+}
+.fr-warden .av-ring {
+  background: conic-gradient(from 0deg, transparent 0 62%, #c9b6ff 72%, #fff 78%, #c9b6ff 84%, transparent 92%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+          mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  animation: frspin 3.6s linear infinite;
+}
+.fr-crown .av-ring {
+  background: conic-gradient(#e3b163, #fff6e0, #9f7bff, #5bc8e8, #fff6e0, #e3b163);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 4px));
+          mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 4px));
+  padding: 4px; animation: frspin 4.5s linear infinite;
+  filter: drop-shadow(0 0 7px #e3b16377);
+}
+@keyframes frspin { to { transform: rotate(360deg); } }
+@keyframes frbreathe { 50% { box-shadow: 0 0 20px #5bc8e8aa; border-color: #a8e6f7; } }
+@media (prefers-reduced-motion: reduce) {
+  .av-ring { animation: none !important; }
+}
+
+#menu-btn .av { vertical-align: middle; }
+#menu-face { display: inline-flex; align-items: center; }
+
+.item.finery { grid-template-columns: auto 1fr auto; align-items: center; gap: 11px; }
+.item.finery .grow { min-width: 0; }
+.item.finery .nm { font-size: 13.5px; color: var(--text); }
+.item.finery .ep { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.item.finery .live {
+  font-style: normal; font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--gold-hi); border: 1px solid rgba(227,177,99,.4); border-radius: 4px; padding: 0 4px;
+}
+.tt-chip {
+  display: inline-block; font-size: 12px; color: var(--text); padding: 4px 10px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255,255,255,.03);
+}
+.tt-chip.pick { cursor: pointer; }
+.tt-chip.on { border-color: var(--gold); color: var(--gold-hi); background: rgba(227,177,99,.1); }
+
+/* ----------------------------------------------------------- the profile */
+#profile {
+  position: fixed; inset: 0; z-index: 84; display: flex;
+  align-items: center; justify-content: center; padding: 16px;
+  background: rgba(4,5,12,.78); backdrop-filter: blur(4px);
+}
+#profile[hidden] { display: none; }
+#profile .box {
+  background: var(--ink-2); border: 1px solid var(--line-2); border-radius: 14px;
+  padding: 20px; width: min(520px, 100%); max-height: 86dvh; overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+#profile .menuhead {
+  position: sticky; top: -20px; z-index: 2; background: var(--ink-2);
+  margin: -20px -20px 12px; padding: 20px 20px 12px;
+}
+.pfhead { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.pfwho { min-width: 0; flex: 1; }
+#pf-name {
+  width: 100%; background: rgba(255,255,255,.04); border: 1px solid var(--line-2);
+  border-radius: 9px; padding: 9px 11px; color: var(--text); font-size: 16px; font-family: inherit;
+}
+#pf-name:focus { outline: none; border-color: var(--gold); }
+.pftitle { color: var(--gold-hi); font-size: 12.5px; margin-top: 6px; min-height: 16px; }
+.pfsec { margin-top: 14px; }
+.pfsec h3 {
+  font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 8px;
+}
+.pfrow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.pfrow.wrap { flex-wrap: wrap; overflow: visible; }
+.facepick {
+  flex: none; width: 52px; height: 52px; padding: 0; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line-2); background: #0b0c18; overflow: hidden;
+}
+.facepick.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.facepick .art-wrap, .facepick > svg { width: 100%; height: 100%; display: block; }
+.facepick .art-paint { background-size: cover; background-position: center 16%; }
+.facepick.ring { display: grid; place-items: center; overflow: visible; background: none; border-color: transparent; }
+.facepick.ring.on { background: rgba(227,177,99,.1); border-radius: 10px; }
+#pf-more { margin: 14px 0 0; }

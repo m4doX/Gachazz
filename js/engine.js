@@ -23,7 +23,7 @@ function freshState() {
   const s = {
     v: 1,
     starlight: 2400, ember: 700, dust: 0, seals: 0,
-    arms: {}, rites: {},
+    arms: {}, rites: {}, look: freshLook(),
     /* Kept beside the counts rather than inside them. state.arms has always
        been a plain tally of copies and a dozen places read it that way; two
        more maps migrate from any old save without touching one of them. */
@@ -85,6 +85,13 @@ function adopt(raw) {
   /* A save from before the forge counted its own output: assume everything
      held was forged, which leaves every price exactly where it stands today. */
   state.armBought = raw.armBought || Object.assign({}, state.arms);
+  state.look = Object.assign(freshLook(), raw.look || {});
+  ['frames', 'titles', 'told'].forEach(k => {
+    if (!Array.isArray(state.look[k])) state.look[k] = [];
+  });
+  /* a frame or title that left the game must not leave a dead id behind */
+  state.look.frames = state.look.frames.filter(id => FRAME[id]);
+  state.look.titles = state.look.titles.filter(id => TITLE[id]);
   /* A weapon sold or renamed out of the game must not leave numbers behind,
      and a level past a cap that moved must come back down. */
   for (const k in state.armLv) {
@@ -209,6 +216,20 @@ function buyUpgrade(id) {
    the surplus into the shortage at a deliberate loss, so it is a release valve
    and never a better way to earn than simply playing. Both sides are priced
    off current income, so the offer keeps its meaning at any depth. */
+/* Echo Dust is earned forever — every duplicate past resonance VI, every
+   weapon melted down — but everything it buys is a duplicate, so a finished
+   roster earns it with nowhere to put it. This is that nowhere. */
+function dustOffer() {
+  return { give: 2500, cost: 40 };
+}
+function grindDust() {
+  const d = dustOffer();
+  if (state.dust < d.cost) return 0;
+  state.dust -= d.cost;
+  state.starlight += d.give;
+  return d.give;
+}
+
 function fontOffer() {
   const r = rates(), mins = 30;
   return {
@@ -234,9 +255,11 @@ function unitStats(id) {
   return {
     atk: F.statAt(R.atk * ro.atk, o.level) * rm
          * (1 + UP.prism.per * state.up.prism + UP.vigil.per * state.up.vigil
+            + UP.deepwatch.per * state.up.deepwatch
             + (w.atk || 0) + riteMod('atk')),
     hp:  F.statAt(R.hp  * ro.hp,  o.level) * rm
          * (1 + UP.sigil.per * state.up.sigil + UP.vigil.per * state.up.vigil
+            + UP.deepwatch.per * state.up.deepwatch
             + (w.hp || 0) + riteMod('hp')),
     def: F.statAt(R.def * ro.def, o.level) * rm * (1 + (w.def || 0)),
     spd: ro.spd * (1 + UP.chrono.per * state.up.chrono + (w.spd || 0) + riteMod('spd')),

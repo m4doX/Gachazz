@@ -12,9 +12,18 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 
 const CHANGELOG = [
+  { v: '2.3', date: '24 Dec', title: 'A face of your own, and somewhere for the money to go',
+    notes: [
+      'New: your profile. Pick any character you own as your face, give yourself a name, wear a frame and a title. The frame shows on the menu button, so it is always on screen.',
+      'New in the Store: Finery. Ten frames, four of which move, and ten titles. Prices are spread across all four currencies on purpose, so none of them dies.',
+      'Six titles are earned rather than bought \u2014 reach stage 50, find every character, refine a weapon to V, and so on. You are told the moment one is yours.',
+      'New upgrade: The Deepwatch. Gold had 55 million of things to buy and then nothing forever \u2014 five hours of idling at stage 80. This takes gold for as long as you care to feed it.',
+      'The Long Vigil got cheaper per level. At stage 48 the 100th level used to cost eleven days of idling, so the bar stopped moving; the whole 120 levels now runs about 97 days instead of 822.',
+      'Echo Dust can be ground into gems at the Font. It used to be earned forever and spent only on duplicates, which run out.'
+    ] },
   { v: '2.2', date: '24 Dec', title: 'The melting pot',
     notes: [
       'Spare weapon copies past refinement V can be melted down into Echo Dust \u2014 15, 55 or 200 by rarity \u2014 which buys character duplicates in the Store.',

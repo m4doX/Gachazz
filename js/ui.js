@@ -734,11 +734,13 @@ function setStoreTab(id) {
 }
 
 function renderStore() {
-  ['arms', 'rites', 'font', 'forge'].forEach(k => {
+  ['arms', 'rites', 'font', 'forge', 'finery'].forEach(k => {
     $('pane-' + k).hidden = k !== storeTab;
     const t = document.querySelector(`[data-shop="${k}"]`);
     if (t) t.setAttribute('aria-selected', k === storeTab);
   });
+
+  if (storeTab === 'finery') { renderFinery(); return; }
 
   if (storeTab === 'arms') {
     /* armoury */
@@ -781,6 +783,7 @@ function renderStore() {
   if (storeTab === 'font') {
     /* the font: gems into gold */
     const fo = fontOffer(), canPour = state.starlight >= fo.cost;
+    const du = dustOffer(), canGrind = state.dust >= du.cost;
     $('shop-font').innerHTML = `<div class="item rar-3" style="grid-template-columns:1fr">
       <div>
         <h3>A draught of gold</h3>
@@ -789,6 +792,16 @@ function renderStore() {
       </div>
       <button class="btn buy ${canPour ? 'gold' : ''}" data-font="1" ${canPour ? '' : 'disabled'}>
         Pour<span class="sub"><span class="price">${fmt(fo.cost)} ⟡</span></span></button>
+    </div>
+    <div class="item rar-3" style="grid-template-columns:1fr">
+      <div>
+        <h3>Grind the dust</h3>
+        <span class="eff">${fmt(du.give)} gems</span>
+        <p>Echo Dust keeps arriving long after every resonance is full. This is where
+           the leftovers go.</p>
+      </div>
+      <button class="btn buy ${canGrind ? 'gold' : ''}" data-grind="1" ${canGrind ? '' : 'disabled'}>
+        Grind<span class="sub"><span class="price">${fmt(du.cost)} ◇</span></span></button>
     </div>`;
   }
 
@@ -893,7 +906,7 @@ function reformVigil() {
    repeat only starts after a held pause, the native click handles the single
    tap, and when the repeat did run its click is swallowed in the capture
    phase so the release does not buy one extra. */
-const HOLD_SELECTORS = '[data-up],[data-lv],[data-arm],[data-font],[data-armlv]';
+const HOLD_SELECTORS = '[data-up],[data-lv],[data-arm],[data-font],[data-armlv],[data-grind]';
 
 function wireHold() {
   let timer = null, sel = '', gap = 0, fired = false, ox = 0, oy = 0;
@@ -912,7 +925,7 @@ function wireHold() {
   document.addEventListener('pointerdown', e => {
     const t = e.target.closest(HOLD_SELECTORS);
     if (!t || t.disabled) return;
-    const key = ['up', 'lv', 'armlv', 'arm', 'font'].find(k => t.dataset[k] !== undefined);
+    const key = ['up', 'lv', 'armlv', 'arm', 'font', 'grind'].find(k => t.dataset[k] !== undefined);
     sel = '[data-' + (key === 'armlv' ? 'armlv' : key) + '="' + CSS.escape(t.dataset[key]) + '"]';
     gap = 190; ox = e.clientX; oy = e.clientY;
     timer = setTimeout(step, 420);                   /* a tap is under this */
@@ -969,7 +982,7 @@ function wire() {
   paintGateToggle();
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font],[data-shop],[data-gate],[data-wvow],[data-keep],[data-armch],[data-armfilter],[data-armlv],[data-armref],[data-armmelt]');
+    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font],[data-shop],[data-gate],[data-wvow],[data-keep],[data-armch],[data-armfilter],[data-armlv],[data-armref],[data-armmelt],[data-finery],[data-wear],[data-face],[data-grind]');
 
     if (e.target.closest('#crystal')) {
       const r = channel();
@@ -998,6 +1011,33 @@ function wire() {
       const got = armLevelUp(sheetArm, n);
       if (got) toast(WEAP[sheetArm].name + ' reaches level ' + armLevel(sheetArm) + '.', 'good');
       openArmSheet(sheetArm); renderBar(); if (view === 'keep') renderKeep();
+      save(); return;
+    }
+    if (t.dataset.grind) {
+      const got = grindDust();
+      if (got) toast(fmt(got) + ' gems ground out of the dust.', 'good');
+      renderStore(); renderBar(); save(); return;
+    }
+    if (t.dataset.face) {
+      lookOf().face = t.dataset.face;
+      renderProfile(); syncAvatar(); save(); return;
+    }
+    if (t.dataset.wear) {
+      const [kind, id] = t.dataset.wear.split(':');
+      fineryEquip(kind, id);
+      if (!$('profile').hidden) renderProfile();
+      if (view === 'store') renderFinery();
+      syncAvatar(); save(); return;
+    }
+    if (t.dataset.finery) {
+      const [kind, id] = t.dataset.finery.split(':');
+      const it = fineryItem(kind, id);
+      if (fineryBuy(kind, id)) {
+        fineryEquip(kind, id);
+        toast((kind === 'frame' ? it.name : it.text) + ' is yours, and you are wearing it.', 'gold');
+      }
+      renderFinery(); renderBar(); syncAvatar();
+      if (!$('profile').hidden) renderProfile();
       save(); return;
     }
     if (t.dataset.armmelt) {
@@ -1123,6 +1163,7 @@ function wire() {
       $('welcome').hidden = true; $('authbox').hidden = true;
       $('menu').hidden = true; $('adminbox').hidden = true;
       if (!$('whatsnew').hidden && typeof closeWhatsNew === 'function') closeWhatsNew();
+      if (!$('profile').hidden && typeof closeProfile === 'function') closeProfile();
       /* the save picker stays: it must be answered, and so does the ban
          notice, which is the one thing the player may not dismiss */
     }

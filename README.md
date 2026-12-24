@@ -232,6 +232,36 @@ Capping a five-star weapon costs about 1.42x what capping a five-star
 character costs, so it reads as a second investment in someone rather than a
 formality.
 
+## Finery, and why it had to exist
+
+Measured, every sink in this game but one ran dry. Gold buys 55 million
+pounds of things — five upgrades, the roster, the weapons, the forge — and
+that is a day and a half of idling at stage 48, five hours at stage 80.
+Echo Dust is earned forever but everything it bought was a duplicate, and
+duplicates cap. Seals the same. Only gems had an endless home, and the Long
+Vigil's 100th level cost eleven days of idling at stage 48, so the bar
+stopped moving.
+
+Three answers, all in `js/finery.js`, `js/data.js` and the Font:
+
+- **Finery** — ten frames and ten titles, deliberately priced across all four
+  currencies so none of them dies. Cosmetics are the honest endgame sink:
+  they cost real earned money and they cannot unbalance a fight because they
+  do nothing in one. Six titles are earned rather than sold.
+- **The Deepwatch** — gold's twin of the Long Vigil. Growth of 1.07 sits well
+  above the 2.5% it returns, so it can never pay for itself; it only converts
+  a surplus into depth.
+- **Grinding dust** at the Font, so Echo Dust always has somewhere to be.
+
+Both endless upgrades were retuned after measuring them. A sink whose next
+step costs more than any reachable income is not a sink, it is a wall with a
+number on it.
+
+A frame is a ring drawn **round** the portrait (`.av-ring`), not a border on
+it: a border cannot animate independently of what it surrounds, and each
+moving frame turns, breathes or sweeps while the face stays still. All of
+them stop under `prefers-reduced-motion`.
+
 ## Where spare weapons go
 
 Past refinement V a spare copy does nothing on the shelf, so the sheet offers
@@ -305,7 +335,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=26/?v=27/g' index.html     # the current value is 26
+    sed -i 's/?v=27/?v=28/g' index.html     # the current value is 27
 
 
 ## Where the money goes
