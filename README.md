@@ -66,6 +66,15 @@ reach the look of painted illustration. Painted art wins where it exists: see
 portrait then sits behind as a fallback.
 
 
+## Shipping a change
+
+`index.html` loads its own scripts and stylesheet with a `?v=` on the end.
+GitHub Pages serves them with `cache-control: max-age=600`, so without that a
+browser can keep running a ten-minute-old build and a fix looks like it did
+not work. **Bump every `?v=` in `index.html` when you push a change to a JS or
+CSS file** — each release then has new URLs and lands on the next load.
+
+
 ## Accounts and saves
 
 Progress is saved to the browser the whole time, account or not. Signing in
