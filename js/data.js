@@ -279,8 +279,56 @@ const WEAPONS = [
   { id: 'aegis', name: 'Vigil Aegis', rarity: 5, kind: 'shield', ember: 130000, seals: 6,
     mods: { hp: 0.46, def: 0.30 }, text: 'Nothing has come through it yet. Nothing.' },
   { id: 'resonator', name: 'Nightfold Resonator', rarity: 5, kind: 'staff', ember: 190000, seals: 10,
-    mods: { atk: 0.28, cd: 1 }, text: 'Skills come round a full turn sooner.' }
+    mods: { atk: 0.28, cd: 1 }, text: 'Skills come round a full turn sooner.' },
+
+  /* Two more of each lower rarity, so a ten-pull at the armoury gate is not
+     the same three things over and over. These are ordinary stock: the forge
+     sells them like the rest. */
+  { id: 'quillstaff', name: 'Quillstaff', rarity: 3, kind: 'staff', ember: 2600, seals: 0,
+    mods: { atk: 0.10, def: 0.08 }, text: 'Light enough to write with, heavy enough not to.' },
+  { id: 'glasspin', name: 'Glass Pin', rarity: 3, kind: 'needle', ember: 2800, seals: 0,
+    mods: { spd: 0.09 }, text: 'It will break. Not today.' },
+  { id: 'aurora', name: 'Aurora Fang', rarity: 4, kind: 'greatsword', ember: 21000, seals: 1,
+    mods: { atk: 0.24, hp: 0.10 }, text: 'Cold light along the spine of it, always.' },
+  { id: 'bulwark', name: 'Tidewall Bulwark', rarity: 4, kind: 'shield', ember: 20000, seals: 1,
+    mods: { hp: 0.30, def: 0.16 }, text: 'A door that decided to come along.' },
+
+  /* ------------------------------------------------------------ signatures
+
+     One per five-star, carrying what that character already does rather than
+     a bigger number: Sprout's holds a line, Sable's hurries everyone, Bliss's
+     keeps people standing. `sig` names the owner, which is what the banner
+     art and the sheet read to pair them up. `gate: true` keeps them out of
+     the forge's shelves — the armoury gate is the only way to them, which is
+     the entire point of a weapon banner. */
+  { id: 'foxfire', name: 'Foxfire Crescent', rarity: 5, kind: 'sword', gate: true,
+    sig: 'kagari', el: 'ember', mods: { atk: 0.34, crit: 0.12 },
+    text: 'Three days of burning and not a mark on the hilt.' },
+  { id: 'eclipse', name: 'Eclipse Edge', rarity: 5, kind: 'greatsword', gate: true,
+    sig: 'kuroha', el: 'umbra', mods: { atk: 0.42, crit: 0.18 },
+    text: 'Drawn once, in the dark, and nobody agrees on what happened.' },
+  { id: 'hoarfrost', name: 'Hoarfrost Verse', rarity: 5, kind: 'staff', gate: true,
+    sig: 'shirayuki', el: 'tide', mods: { atk: 0.32, cd: 1 },
+    text: 'The quiet that arrives a moment before snow does.' },
+  { id: 'chorus', name: 'Chorus Needle', rarity: 5, kind: 'needle', gate: true,
+    sig: 'hinagiku', el: 'gale', mods: { spd: 0.20, atk: 0.20 },
+    text: 'Everyone moves sooner. Nobody can say why.' },
+  { id: 'lantern', name: 'Lanternheart', rarity: 5, kind: 'censer', gate: true,
+    sig: 'yurine', el: 'lumen', mods: { hp: 0.40, def: 0.22 },
+    text: 'Kept alight through every watch it has ever stood.' },
+  { id: 'bramble', name: 'Bramblewall', rarity: 5, kind: 'shield', gate: true,
+    sig: 'sylvine', el: 'verdant', mods: { hp: 0.50, def: 0.32 },
+    text: 'Grew into the shape of a door and stayed there.' }
 ];
+
+/* The armoury gate draws from here. Its five-star pool is the signatures and
+   nothing else: a vow to one of them means the other five are what a missed
+   vow gives you, which are all worth having. */
+const WPOOL = {
+  3: WEAPONS.filter(w => w.rarity === 3).map(w => w.id),
+  4: WEAPONS.filter(w => w.rarity === 4).map(w => w.id),
+  5: WEAPONS.filter(w => w.rarity === 5 && w.sig).map(w => w.id)
+};
 const WEAP = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
 
 /* A weapon's mods, written the way the shop should read them. */

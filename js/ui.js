@@ -281,64 +281,133 @@ function renderSummon() {
      a 5-star arrives, the other is WHICH 5-star it is. Reading "your vow,
      certain" as "a 5-star is due" is the obvious mistake, so each line now
      names which of the two it answers. The bar carries the first. */
-  const pct = Math.min(100, state.pity5 / PITY.hard * 100);
+  $('pityline').innerHTML = pityMarkup(state.pity5, state.guaranteed, hero.name, state.stats.pulls);
+
+  renderWeaponGate();
+  ['char', 'arm'].forEach(k => { $('pane-gate-' + k).hidden = k !== gateTab; });
+  document.querySelectorAll('#gate-tabs [data-gate]').forEach(b =>
+    b.setAttribute('aria-selected', b.dataset.gate === gateTab));
+
+  const armGate = gateTab === 'arm';
+  $('pull-1').disabled = !one;
+  $('pull-10').disabled = !ten;
+  $('pull-1').innerHTML = `Summon once<span class="sub">${COST.one} \u27e1</span>`;
+  $('pull-10').innerHTML = `Summon ten<span class="sub">${COST.ten} \u27e1 &middot; a \u26054 at least</span>`;
+  $('pull-1').classList.toggle('arm', armGate);
+  $('pull-10').classList.toggle('arm', armGate);
+}
+
+/* Both gates print the same two promises in the same order, because they run
+   the same odds. One function, so they cannot drift apart. */
+function pityMarkup(pity, guar, vowName, pulls) {
+  const toPity = Math.max(0, PITY.hard - pity);
+  const warm = pity >= PITY.soft;
+  const pct = Math.min(100, pity / PITY.hard * 100);
   const softAt = PITY.soft / PITY.hard * 100;
-  const vowName = esc(hero.name);
-  $('pityline').innerHTML = `
+  const nm = esc(vowName);
+  return `
     <div class="pitywrap">
       <div class="lbl">
-        <span>Pulls since a &#9733;5: <b class="num">${state.pity5}</b></span>
+        <span>Pulls since a &#9733;5: <b class="num">${pity}</b></span>
         <span class="${warm ? 'warm' : ''}">${warm ? 'the gate is warm &middot; ' : ''}certain within <b class="num">${toPity}</b></span>
       </div>
       <div class="pitybar${warm ? ' warm' : ''}" role="progressbar"
-           aria-valuemin="0" aria-valuemax="${PITY.hard}" aria-valuenow="${state.pity5}"
+           aria-valuemin="0" aria-valuemax="${PITY.hard}" aria-valuenow="${pity}"
            aria-label="Pulls towards a certain 5-star">
         <i style="width:${pct}%"></i>
         <div class="mark" style="left:${softAt}%" title="the odds start climbing here"></div>
       </div>
       <div class="lbl">
-        <span>When a &#9733;5 lands: <b>${state.guaranteed
-          ? vowName + ', certain'
-          : '2 in 3 it is ' + vowName}</b></span>
-        <span>${fmt(state.stats.pulls)} summoned</span>
+        <span>When a &#9733;5 lands: <b>${guar ? nm + ', certain' : '2 in 3 it is ' + nm}</b></span>
+        <span>${fmt(pulls)} summoned</span>
       </div>
     </div>`;
-
-  $('pull-1').disabled = !one;
-  $('pull-10').disabled = !ten;
-  $('pull-1').innerHTML = `Summon once<span class="sub">${COST.one} \u27e1</span>`;
-  $('pull-10').innerHTML = `Summon ten<span class="sub">${COST.ten} \u27e1 &middot; a \u26054 at least</span>`;
 }
 
+/* The armoury banner. The same furniture as the character one — a hero, five
+   thumbnails, the same bar — because it runs the same odds and should not
+   pretend to be a different kind of promise. The caption names the owner,
+   since a signature without its character is just a sword. */
+function renderWeaponGate() {
+  const w = WEAP[state.wfocus] || WEAP[WPOOL[5][0]];
+  const owner = w.sig && BY_ID[w.sig] ? BY_ID[w.sig] : null;
+  $('wvow').innerHTML = `
+    <div class="vowhero arm">
+      ${armArt(w)}
+      <div class="cap">
+        <h3>${esc(w.name)}</h3>
+        <div class="ep">${owner ? esc(owner.name) + '&rsquo;s signature' : 'a signature'} &middot; your vow</div>
+      </div>
+    </div>
+    <div class="vowthumbs">
+      ${WPOOL[5].filter(id => id !== state.wfocus).map(id => {
+        const o = WEAP[id];
+        return `<button data-wvow="${id}" aria-pressed="false"
+                  aria-label="Vow to ${esc(o.name)} instead"
+                  title="Vow to ${esc(o.name)} instead">${armArt(o)}</button>`;
+      }).join('')}
+    </div>`;
+  $('wpityline').innerHTML = pityMarkup(state.wpity5, state.wguar, w.name, state.stats.wpulls || 0);
+}
+
+/* Which gate is open. Outside the markup for the same reason the store's
+   section is: the panel is re-rendered on every pull and must not throw you
+   back to the other banner in the middle of a session. */
+let gateTab = 'char';
+function setGateTab(id) { gateTab = id; renderSummon(); $('dock').scrollTop = 0; }
+
+/* One pull path for both gates. Which one is open decides where the roll
+   comes from, what the cards show and which animation plays; everything
+   else — banking before the curtain, the header, the skip — is shared,
+   because a player should not have to learn the screen twice. */
 function doSummon(n) {
-  const res = summon(n);
+  const arm = gateTab === 'arm';
+  const res = arm ? summonWeapon(n) : summon(n);
   if (!res) { toast('Not enough gems.', 'bad'); return; }
-  res.forEach(r => { if (r.fresh) newSince[r.id] = true; });
+
   const best = Math.max.apply(null, res.map(r => r.rarity));
-  const sheet = res.map((r, i) => {
-    const c = r.ch;
-    return `<div class="card r${r.rarity}${glow(r.rarity)}" style="animation-delay:${i * 90}ms">
-      ${art(c)}
-      <div class="tag">
-        <span class="pip">${RARITY[r.rarity].stars}</span>
-        <span class="nm">${esc(c.name)}</span>
-        <span class="flag">${r.fresh ? 'new' : r.res ? 'resonance ' + roman(r.res) : '+' + r.dust + ' ◇'}</span>
-      </div></div>`;
-  }).join('');
+  let sheet;
+
+  if (arm) {
+    sheet = res.map((r, i) => {
+      const w = WEAP[r.id];
+      return `<div class="card r${r.rarity}${glow(r.rarity)}" style="animation-delay:${i * 90}ms">
+        ${armArt(w)}
+        <div class="tag">
+          <span class="pip">${RARITY[r.rarity].stars}</span>
+          <span class="nm">${esc(w.name)}</span>
+          <span class="flag">${r.fresh ? 'new' : 'copy ' + r.copies}</span>
+        </div></div>`;
+    }).join('');
+  } else {
+    res.forEach(r => { if (r.fresh) newSince[r.id] = true; });
+    sheet = res.map((r, i) => {
+      const c = r.ch;
+      return `<div class="card r${r.rarity}${glow(r.rarity)}" style="animation-delay:${i * 90}ms">
+        ${art(c)}
+        <div class="tag">
+          <span class="pip">${RARITY[r.rarity].stars}</span>
+          <span class="nm">${esc(c.name)}</span>
+          <span class="flag">${r.fresh ? 'new' : r.res ? 'resonance ' + roman(r.res) : '+' + r.dust + ' ◇'}</span>
+        </div></div>`;
+    }).join('');
+  }
 
   /* Bank the pull before the animation, not after. The curtain is only a
      curtain: a reload or a crash halfway through it must not cost the player
      the summon they already paid for. */
   renderBar(); renderSummon(); renderTabs();
+  if (arm) renderKeep();
   save();
 
-  playGate(best, () => {
+  const show = () => {
     $('reveal-sheet').innerHTML = sheet;
-    $('reveal-hdr').textContent = best === 5
-      ? 'The gate opens wide'
-      : best === 4 ? 'Someone answers' : 'The gate murmurs';
+    $('reveal-hdr').textContent = arm
+      ? (best === 5 ? 'The forge gives up its best' : best === 4 ? 'Good steel' : 'The forge cools')
+      : (best === 5 ? 'The gate opens wide' : best === 4 ? 'Someone answers' : 'The gate murmurs');
     $('reveal').hidden = false;
-  });
+  };
+  (arm ? playForge : playGate)(best, show);
 }
 
 function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n] || n; }
@@ -516,7 +585,9 @@ function renderStore() {
 
   if (storeTab === 'arms') {
     /* armoury */
-    $('shop-arms').innerHTML = WEAPONS.map(w => {
+    /* The signatures are gate-only. Shelving them here would make the
+       armoury banner pointless, which is the whole reason it exists. */
+    $('shop-arms').innerHTML = WEAPONS.filter(w => !w.gate).map(w => {
       const p = armPrice(w.id), have = armsOwned(w.id), free = armsFree(w.id);
       const can = state.ember >= p.ember && state.seals >= p.seals;
       return `<div class="item rar-${w.rarity}">
@@ -631,6 +702,8 @@ function renderObservatory() {
     ['Summons spent', st.pulls],
     ['★5 found', st.five],
     ['Characters found', Object.keys(state.owned).length + ' / ' + CHARACTERS.length],
+    ['Armoury pulls', st.wpulls || 0],
+    ['Signatures found', WPOOL[5].filter(id => armsOwned(id)).length + ' / ' + WPOOL[5].length],
     ['Well taps', st.taps]
   ].map(([k, v]) => `<div class="stat-tile"><div class="k">${k}</div><div class="v num">${v}</div></div>`).join('');
 }
@@ -739,7 +812,7 @@ function wire() {
   paintGateToggle();
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font],[data-shop]');
+    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font],[data-shop],[data-gate],[data-wvow]');
 
     if (e.target.closest('#crystal')) {
       const r = channel();
@@ -759,6 +832,8 @@ function wire() {
     if (t.dataset.tab) { show(t.dataset.tab); return; }
     if (t.dataset.shop) { setStoreTab(t.dataset.shop); return; }
     if (t.dataset.vow) { state.focus = t.dataset.vow; renderSummon(); save(); return; }
+    if (t.dataset.gate) { setGateTab(t.dataset.gate); return; }
+    if (t.dataset.wvow) { state.wfocus = t.dataset.wvow; renderSummon(); save(); return; }
     if (t.dataset.filter) { rosterFilter = t.dataset.filter; renderKeep(); return; }
     if (t.dataset.char) { openSheet(t.dataset.char); return; }
     if (t.dataset.slot !== undefined) {

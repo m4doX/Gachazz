@@ -208,3 +208,176 @@ function playGate(tier, done) {
 
   GATE.raf = requestAnimationFrame(frame);
 }
+
+/* ---------------------------------------------------------------------------
+   The armoury gate.
+
+   A weapon should not arrive the way a person does. The character gate is a
+   star falling out of the sky and breaking; this is a forge: two bars of
+   light close on the centre, strike, and throw embers that ARC — they have
+   weight, they fall back — while a column of heat climbs out of the anvil
+   line. Different direction, different physics, same promise, and the same
+   rarity colour arriving a beat before the cards do.
+
+   Everything below shares playGate's machinery deliberately: one canvas, one
+   skip, one guarantee that `done` runs exactly once however this ends.
+--------------------------------------------------------------------------- */
+
+const STRIKE = 380;                  /* ms the two bars take to meet */
+
+function playForge(tier, done) {
+  const wrap = $('gate'), cv = $('gate-fx');
+  if (!gateOn() || calmMotion() || !wrap || !cv || !cv.getContext) { done(); return; }
+
+  const T = TIER[tier] || TIER[3];
+  const ctx = cv.getContext('2d');
+  let over = false;
+
+  function finish() {
+    if (over) return;
+    over = true;
+    cancelAnimationFrame(GATE.raf);
+    GATE.stop = null;
+    wrap.hidden = true;
+    delete wrap.dataset.mode;
+    window.removeEventListener('keydown', onKey);
+    done();
+  }
+  function onKey(e) {
+    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(); }
+  }
+  GATE.stop = finish;
+  window.addEventListener('keydown', onKey);
+  wrap.hidden = false;
+  wrap.dataset.tier = tier;
+  wrap.dataset.mode = 'forge';
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+
+  const cx = W / 2, cy = H * 0.52;              /* the anvil line */
+  const G = 980;                                /* px/s^2, so embers fall back */
+
+  /* Struck metal throws sparks upward and out, not evenly in a circle. */
+  const sparks = [];
+  for (let i = 0; i < T.sparks * 1.2; i++) {
+    const a = -Math.PI + Math.random() * Math.PI;        /* the upper half only */
+    const s = 120 + Math.random() * 780;
+    sparks.push({ x: 0, y: 0, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                  r: 0.7 + Math.random() * 2.1, life: 0.7 + Math.random() * 0.9 });
+  }
+  /* Heat leaving the metal: slow, rising, wandering. */
+  const heat = [];
+  for (let i = 0; i < 30 + T.motes; i++) {
+    heat.push({ x: cx + (Math.random() - 0.5) * W * 0.5, y: cy + Math.random() * 40,
+                vy: 26 + Math.random() * 70, r: 0.8 + Math.random() * 2.2,
+                ph: Math.random() * 6.2832, sw: 8 + Math.random() * 26 });
+  }
+
+  const total = STRIKE + T.hold;
+  const t0 = performance.now();
+
+  function frame(now) {
+    const t = now - t0;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+
+    if (t < STRIKE) {                            /* ------------- the closing */
+      const k = t / STRIKE, e = k * k * k;       /* slow, then sudden */
+      const gap = (W * 0.55) * (1 - e);
+      const h = 3 + 26 * e;
+      [-1, 1].forEach(side => {
+        const x = cx + side * gap;
+        const g = ctx.createLinearGradient(x - side * 170, 0, x, 0);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(1, T.hue[1]);
+        ctx.globalAlpha = 0.25 + 0.65 * e;
+        ctx.fillStyle = g;
+        ctx.fillRect(Math.min(x, x - side * 170), cy - h / 2, 170, h);
+      });
+      /* the metal itself, waiting to be hit */
+      ctx.globalAlpha = 0.20 + 0.5 * e;
+      ctx.fillStyle = T.hue[0];
+      ctx.fillRect(cx - 26, cy - 1.5, 52, 3);
+
+    } else {                                     /* -------------- the strike */
+      const u = (t - STRIKE) / T.hold;           /* 0 -> 1 across the hold */
+      const s = (t - STRIKE) / 1000;             /* seconds, for the physics */
+
+      /* the flash, gone almost at once */
+      if (u < 0.18) {
+        const f = 1 - u / 0.18;
+        ctx.globalAlpha = f * f * 0.9;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.5 * (0.3 + u * 3));
+        g.addColorStop(0, T.hue[0]);
+        g.addColorStop(0.4, T.hue[1]);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      /* shockwaves along the anvil, flat and wide rather than round */
+      for (let i = 0; i < T.rings; i++) {
+        const d = u - i * 0.13;
+        if (d <= 0 || d > 1) continue;
+        ctx.globalAlpha = (1 - d) * 0.55;
+        ctx.strokeStyle = T.hue[1];
+        ctx.lineWidth = 2.6 * (1 - d) + 0.4;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, W * 0.70 * d, H * 0.085 * d, 0, 0, 6.2832);
+        ctx.stroke();
+      }
+
+      /* the column of heat climbing out of the strike */
+      const cw = 26 * (1 - u) + 4;
+      const ch = H * (0.25 + 0.72 * Math.min(1, u * 1.6));
+      const cg = ctx.createLinearGradient(0, cy, 0, cy - ch);
+      cg.addColorStop(0, T.hue[0]);
+      cg.addColorStop(0.35, T.hue[1]);
+      cg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = (1 - u) * 0.75;
+      ctx.fillStyle = cg;
+      ctx.fillRect(cx - cw / 2, cy - ch, cw, ch);
+
+      /* the embers, with weight */
+      for (const p of sparks) {
+        const age = s / p.life;
+        if (age > 1) continue;
+        const x = cx + p.vx * s, y = cy + p.vy * s + 0.5 * G * s * s;
+        if (y > H + 10) continue;
+        ctx.globalAlpha = (1 - age) * (1 - age);
+        ctx.fillStyle = age > 0.55 ? T.hue[2] : T.hue[1];
+        ctx.beginPath();
+        ctx.arc(x, y, p.r * (1 - age * 0.45), 0, 6.2832);
+        ctx.fill();
+      }
+
+      /* and the slow heat above it */
+      if (T.motes || tier >= 4) {
+        for (const m of heat) {
+          const y = m.y - m.vy * s;
+          if (y < -10) continue;
+          ctx.globalAlpha = Math.max(0, (1 - u)) * 0.5;
+          ctx.fillStyle = T.hue[1];
+          ctx.beginPath();
+          ctx.arc(m.x + Math.sin(s * 2.2 + m.ph) * m.sw, y, m.r, 0, 6.2832);
+          ctx.fill();
+        }
+      }
+
+      /* the anvil line cooling down */
+      ctx.globalAlpha = (1 - u) * 0.8;
+      ctx.fillStyle = T.hue[0];
+      ctx.fillRect(cx - 40 - 90 * u, cy - 1.5, 80 + 180 * u, 3);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    if (t >= total) { finish(); return; }
+    GATE.raf = requestAnimationFrame(frame);
+  }
+  GATE.raf = requestAnimationFrame(frame);
+}

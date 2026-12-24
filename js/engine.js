@@ -26,8 +26,12 @@ function freshState() {
     arms: {}, rites: {},
     owned: {}, team: STARTER.slice(), depth: 0, stage: 1, advance: true,
     pity5: 0, pity4: 0, guaranteed: false, focus: 'kagari',
+    /* The armoury gate keeps its own count of everything. Sharing pity between
+       two banners would mean a run of weapon pulls quietly paying for a
+       character, which is not a gate either of them agreed to. */
+    wpity5: 0, wpity4: 0, wguar: false, wfocus: 'foxfire',
     up: upZero(),
-    stats: { pulls: 0, five: 0, clears: 0, best: 0, taps: 0 },
+    stats: { pulls: 0, five: 0, clears: 0, best: 0, taps: 0, wpulls: 0, wfive: 0 },
     lastTick: Date.now(), firstRun: true
   };
   STARTER.forEach(id => { s.owned[id] = { level: 1, res: 0, copies: 1, arm: null }; });
@@ -56,12 +60,21 @@ function save() {
 function adopt(raw) {
   if (!raw || typeof raw !== 'object' || !raw.owned) return false;
   const base = freshState();
+  /* Hold on to the fresh tallies before the merge. `Object.assign(base, raw)`
+     replaces base.stats with raw's OBJECT, so the later line that looked like
+     it was filling in missing counters was in fact assigning raw.stats onto
+     itself: a no-op that quietly dropped every default. Harmless while the
+     keys never changed, and NaN the moment one was added. */
+  const freshStats = base.stats;
   state = Object.assign(base, raw);
   state.up = Object.assign(upZero(), raw.up || {});
   for (const k in state.up) {                  /* a stray null would poison every stat */
     if (typeof state.up[k] !== 'number' || !isFinite(state.up[k])) state.up[k] = 0;
   }
-  state.stats = Object.assign(base.stats, raw.stats || {});
+  state.stats = Object.assign({}, freshStats, raw.stats || {});
+  for (const k in state.stats) {               /* the same guard the upgrades get */
+    if (typeof state.stats[k] !== 'number' || !isFinite(state.stats[k])) state.stats[k] = 0;
+  }
   state.arms = raw.arms || {};
   state.rites = raw.rites || {};
   state.seals = raw.seals || 0;
@@ -71,6 +84,9 @@ function adopt(raw) {
     if (!('arm' in o)) o.arm = null;
     if (o.arm && !WEAP[o.arm]) o.arm = null;
   }
+  /* A save written before the armoury gate has no vow, and one written
+     against a signature that later changed name would point at nothing. */
+  if (!WEAP[state.wfocus] || !WEAP[state.wfocus].sig) state.wfocus = WPOOL[5][0];
   state.team = (raw.team || []).slice(0, 4);
   while (state.team.length < 4) state.team.push(null);
   state.team = state.team.map(id => (id && state.owned[id]) ? id : null);
@@ -329,6 +345,44 @@ function rollOnce() {
   const g = grant(id);
   g.rarity = rarity;
   return g;
+}
+
+/* The armoury gate. Deliberately the same shape as rollOnce above, down to
+   the vow and the certainty that follows a missed one: the player learned one
+   set of odds and should not have to learn a second. Only the prize differs,
+   and a duplicate weapon is a second copy to hang on a second character
+   rather than a resonance, because a weapon is a thing and not a person. */
+function rollWeaponOnce() {
+  state.wpity5++; state.wpity4++;
+  let p5 = PITY.base;
+  if (state.wpity5 >= PITY.hard) p5 = 1;
+  else if (state.wpity5 > PITY.soft) p5 += (state.wpity5 - PITY.soft) * PITY.softStep;
+
+  const r = Math.random();
+  let id, rarity;
+  if (r < p5) {
+    rarity = 5;
+    if (state.wguar) { id = state.wfocus; state.wguar = false; }
+    else if (Math.random() < PITY.vow) { id = state.wfocus; }
+    else { id = pick(WPOOL[5].filter(x => x !== state.wfocus)); state.wguar = true; }
+    state.wpity5 = 0; state.wpity4 = 0; state.stats.wfive++;
+  } else if (state.wpity4 >= PITY.four || r < p5 + 0.085) {
+    rarity = 4; id = pick(WPOOL[4]); state.wpity4 = 0;
+  } else {
+    rarity = 3; id = pick(WPOOL[3]);
+  }
+  state.stats.wpulls++;
+  state.arms[id] = (state.arms[id] || 0) + 1;
+  return { id, rarity, arm: true, copies: state.arms[id], fresh: state.arms[id] === 1 };
+}
+
+function summonWeapon(n) {
+  const cost = n === 10 ? COST.ten : COST.one * n;
+  if (state.starlight < cost) return null;
+  state.starlight -= cost;
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(rollWeaponOnce());
+  return out;
 }
 
 function summon(n) {

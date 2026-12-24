@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=22">
+<link rel="stylesheet" href="css/game.css?v=23">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -70,16 +70,41 @@
 
     <!-- ...................................................... the gate -->
     <section class="view" id="v-summon" role="tabpanel" aria-label="Summon" hidden>
-      <div class="banner-art" id="vow"></div>
-      <div class="pityline" id="pityline"></div>
-      <details class="info" id="rates">
-        <summary>Rates</summary>
-        <p class="odds">
-          ★5 — 2% a pull, climbing steeply from 45 and certain at 65. ★4 — 8.5%, certain within 10.
-          ★3 — everything else. A duplicate raises resonance to VI, then becomes shards.
-          Vow to one ★5 and two in three of the ★5s you pull will be them; a miss makes the very next one certain.
-        </p>
-      </details>
+      <div class="pinned">
+        <div class="subtabs" id="gate-tabs" role="tablist" aria-label="Which gate">
+          <button role="tab" data-gate="char" aria-selected="true">Characters</button>
+          <button role="tab" data-gate="arm" aria-selected="false">Armoury</button>
+        </div>
+      </div>
+
+      <div class="gatepane" id="pane-gate-char">
+        <div class="banner-art" id="vow"></div>
+        <div class="pityline" id="pityline"></div>
+        <details class="info" id="rates">
+          <summary>Rates</summary>
+          <p class="odds">
+            ★5 — 2% a pull, climbing steeply from 45 and certain at 65. ★4 — 8.5%, certain within 10.
+            ★3 — everything else. A duplicate raises resonance to VI, then becomes shards.
+            Vow to one ★5 and two in three of the ★5s you pull will be them; a miss makes the very next one certain.
+          </p>
+        </details>
+      </div>
+
+      <div class="gatepane" id="pane-gate-arm" hidden>
+        <div class="banner-art" id="wvow"></div>
+        <div class="pityline" id="wpityline"></div>
+        <details class="info">
+          <summary>Rates</summary>
+          <p class="odds">
+            The same odds as the other gate, counted separately: ★5 — 2% a pull, climbing from 45
+            and certain at 65. ★4 — 8.5%, certain within 10. Vow to one signature and two in three
+            of the ★5s you pull will be it; a miss makes the very next one certain.
+            A second copy of a weapon is a second copy — hang it on another character.
+            The six signatures are here and nowhere else; the forge does not stock them.
+          </p>
+        </details>
+      </div>
+
       <div class="pulls">
         <button class="btn" id="pull-1"></button>
         <button class="btn gold" id="pull-10"></button>
@@ -307,14 +332,15 @@
 <div id="toasts"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=22"></script>
-<script src="js/data.js?v=22"></script>
-<script src="js/portrait.js?v=22"></script>
-<script src="js/engine.js?v=22"></script>
-<script src="js/gate.js?v=22"></script>
-<script src="js/ui.js?v=22"></script>
-<script src="js/cloud.js?v=22"></script>
-<script src="js/admin.js?v=22"></script>
-<script src="js/main.js?v=22"></script>
+<script src="js/config.js?v=23"></script>
+<script src="js/data.js?v=23"></script>
+<script src="js/portrait.js?v=23"></script>
+<script src="js/armory.js?v=23"></script>
+<script src="js/engine.js?v=23"></script>
+<script src="js/gate.js?v=23"></script>
+<script src="js/ui.js?v=23"></script>
+<script src="js/cloud.js?v=23"></script>
+<script src="js/admin.js?v=23"></script>
+<script src="js/main.js?v=23"></script>
 </body>
 </html>

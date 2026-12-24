@@ -157,6 +157,31 @@ The clear happens **only when the final push is known to have landed**. If it
 failed — offline, or refused because the account is banned — the device keeps
 the progress and says so, because erasing then would erase the only copy.
 
+## The two gates
+
+The Summon screen holds two banners behind sub-tabs. They run **the same
+odds** — one `pityMarkup` builds both bars, and `rollWeaponOnce` is
+deliberately the same shape as `rollOnce` — but each keeps its own counters
+(`wpity5`, `wpity4`, `wguar`, `wfocus`). Sharing pity would mean a run of
+weapon pulls quietly paying off a character, which is not a bargain either
+banner offered.
+
+The six **signatures**, one per five-star, carry `gate: true` and are filtered
+out of the forge's shelves: the armoury gate is the only way to them, which is
+the entire point of a weapon banner. A duplicate weapon is a second copy to
+hang on a second character, not a resonance.
+
+`js/armory.js` draws all eighteen weapons from six shapes, tinted by the
+owner's element. The portraits' hard-won rule applies here too: **gradient ids
+are unique per drawing, not per weapon**, because the same weapon appears in a
+card, a reveal and an equip row at once.
+
+The armoury has its own animation, `playForge`. A weapon should not arrive the
+way a person does: instead of a star falling and breaking, two bars of light
+close on the centre, strike, and throw embers that *arc* — they have weight and
+fall back — while heat climbs out of the anvil line. Same skip, same reduced-
+motion rule, same guarantee that the cards arrive however it ends.
+
 ## The economy
 
 Income is **geometric in depth**, because everything it buys is geometric too.
@@ -210,7 +235,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=22/?v=23/g' index.html     # the current value is 22
+    sed -i 's/?v=23/?v=24/g' index.html     # the current value is 23
 
 
 ## Where the money goes
