@@ -35,7 +35,7 @@ const RARITY = {
 const CHARACTERS = [
   /* ——— five star ——— */
   {
-    id: 'kagari', name: 'Ouka', epithet: 'Crown of the Third Day', rarity: 5,
+    id: 'kagari', name: 'Reina', epithet: 'Crown of the Third Day', rarity: 5,
     element: 'ember', role: 'striker',
     look: { hair: 'twintails', h1: '#ff9a6b', h2: '#c94a2d', eye: '#ffd24a', skin: '#ffe2d0', crest: 'ears' },
     skill: { name: 'Foxfire Waltz', cd: 4, kind: 'multi', hits: 3, mult: 0.82, self: { atk: 0.30, turns: 3 },
@@ -51,7 +51,7 @@ const CHARACTERS = [
     line: 'Snow falls the same on everyone. Be still.'
   },
   {
-    id: 'yurine', name: 'Yurine', epithet: 'Vesper Lantern', rarity: 5,
+    id: 'yurine', name: 'Bliss', epithet: 'Heart in a Bubble', rarity: 5,
     element: 'lumen', role: 'mender',
     look: { hair: 'long', h1: '#fff0c0', h2: '#e0b65c', eye: '#8fe0c4', skin: '#ffe6d6', crest: 'halo' },
     skill: { name: 'Lanternlight', cd: 4, kind: 'heal', mult: 2.3, shield: 0.6,
@@ -59,7 +59,7 @@ const CHARACTERS = [
     line: 'Sit. I will not have you bleeding on the stones.'
   },
   {
-    id: 'kuroha', name: 'Shizuku', epithet: 'The Unamused Blade', rarity: 5,
+    id: 'kuroha', name: 'Indigo', epithet: 'The Unamused Blade', rarity: 5,
     element: 'umbra', role: 'striker',
     look: { hair: 'ponytail', h1: '#6b5a96', h2: '#241a3d', eye: '#c9a4ff', skin: '#f5dccd', crest: 'ribbon' },
     skill: { name: 'Eclipse Step', cd: 4, kind: 'single', mult: 3.5, crit: 0.45,
@@ -67,7 +67,7 @@ const CHARACTERS = [
     line: 'Do not look for me. Look at what is missing.'
   },
   {
-    id: 'sylvine', name: 'Kusuha', epithet: 'Goggles and Grass', rarity: 5,
+    id: 'sylvine', name: 'Sprout', epithet: 'Goggles and Grass', rarity: 5,
     element: 'verdant', role: 'guard',
     look: { hair: 'braid', h1: '#a7e0a0', h2: '#3f7a4e', eye: '#f2b3c4', skin: '#f8e0cd', crest: 'horns' },
     skill: { name: 'Bramble Ward', cd: 5, kind: 'shield', mult: 1.9, taunt: 3, def: 0.25,
@@ -75,7 +75,7 @@ const CHARACTERS = [
     line: 'Behind me. The thorns know whose side they are on.'
   },
   {
-    id: 'hinagiku', name: 'Hinagiku', epithet: 'Stormpetal Dancer', rarity: 5,
+    id: 'hinagiku', name: 'Sable', epithet: 'Glance Over the Shoulder', rarity: 5,
     element: 'gale', role: 'arcanist',
     look: { hair: 'buns', h1: '#c8f6ee', h2: '#5fb3a8', eye: '#ffc46b', skin: '#ffe4d2', crest: 'flower' },
     skill: { name: 'Gale Chorus', cd: 4, kind: 'aoe', mult: 1.26, haste: 0.32,
@@ -101,7 +101,7 @@ const CHARACTERS = [
     line: 'The sea takes the first hit. Always has.'
   },
   {
-    id: 'suzuri', name: 'Sumi', epithet: 'Ink Across the Eyes', rarity: 4,
+    id: 'suzuri', name: 'Suzuri', epithet: 'Inkwell Scribe', rarity: 4,
     element: 'umbra', role: 'arcanist',
     look: { hair: 'hime', h1: '#5b5278', h2: '#201b33', eye: '#9fe0d0', skin: '#f7e1d2', crest: 'flower' },
     skill: { name: 'Ink Sigil', cd: 4, kind: 'single', mult: 2.5, defDown: 0.22,
@@ -109,7 +109,7 @@ const CHARACTERS = [
     line: 'Hold still. I am getting your name down.'
   },
   {
-    id: 'rinne', name: 'Mado', epithet: 'Hooded Sunbeam', rarity: 4,
+    id: 'rinne', name: 'Rinne', epithet: 'Dawnbell Knight', rarity: 4,
     element: 'lumen', role: 'striker',
     look: { hair: 'ponytail', h1: '#ffe9a8', h2: '#d9a347', eye: '#7fb8ff', skin: '#ffe3cf', crest: 'horns' },
     skill: { name: 'Dawnbell Charge', cd: 4, kind: 'single', mult: 2.75, crit: 0.2,
@@ -117,7 +117,7 @@ const CHARACTERS = [
     line: 'Morning! I am afraid this part goes badly for you.'
   },
   {
-    id: 'kotone', name: 'Ichigo', epithet: 'Heart in a Bubble', rarity: 4,
+    id: 'kotone', name: 'Kotone', epithet: 'Herbsong Apothecary', rarity: 4,
     element: 'verdant', role: 'mender',
     look: { hair: 'braid', h1: '#cfe8a0', h2: '#6f9440', eye: '#8fd0a0', skin: '#fbe2cc', crest: 'flower' },
     skill: { name: 'Herbsong', cd: 4, kind: 'heal', mult: 1.85,
@@ -141,7 +141,7 @@ const CHARACTERS = [
     line: 'Made it myself. It will hold.'
   },
   {
-    id: 'tsukimi', name: 'Hoshimi', epithet: 'Glance Over the Shoulder', rarity: 4,
+    id: 'tsukimi', name: 'Tsukimi', epithet: 'Moonviewing Priestess', rarity: 4,
     element: 'umbra', role: 'mender',
     look: { hair: 'long', h1: '#d8cdf5', h2: '#7a6bb0', eye: '#ffd98f', skin: '#fde6d8', crest: 'halo' },
     skill: { name: 'Moonblessing', cd: 4, kind: 'heal', mult: 1.6, shield: 0.5,
@@ -165,7 +165,7 @@ const CHARACTERS = [
     line: 'That was on purpose. Probably.'
   },
   {
-    id: 'umi', name: 'Nyako', epithet: 'Tears and Whiskers', rarity: 3,
+    id: 'umi', name: 'Umi', epithet: 'Tidepool Acolyte', rarity: 3,
     element: 'tide', role: 'mender',
     look: { hair: 'bob', h1: '#9fdcef', h2: '#4d8fa8', eye: '#7fc8e8', skin: '#fbe0cd', crest: 'flower' },
     skill: { name: 'Brinewater', cd: 4, kind: 'heal', mult: 1.25, text: 'Salt water. It stings, then it helps.' },
@@ -186,14 +186,14 @@ const CHARACTERS = [
     line: 'You will not get past. It is the only thing I am good at.'
   },
   {
-    id: 'akane', name: 'Akari', epithet: 'Crayon Firebrand', rarity: 3,
+    id: 'akane', name: 'Akane', epithet: 'Kindling Recruit', rarity: 3,
     element: 'ember', role: 'striker',
     look: { hair: 'short', h1: '#ff9f80', h2: '#b8452c', eye: '#ffcf5e', skin: '#ffe0cb', crest: 'ribbon' },
     skill: { name: 'Kindle', cd: 4, kind: 'single', mult: 1.85, burn: 0.25, text: 'Sets a small, enthusiastic fire.' },
     line: 'I can do the fire part! Just not the stopping part.'
   },
   {
-    id: 'yuzu', name: 'Mochi', epithet: 'Stray of the Nightfold', rarity: 3,
+    id: 'yuzu', name: 'Yuzu', epithet: 'Citrus Hedgewitch', rarity: 3,
     element: 'verdant', role: 'arcanist',
     look: { hair: 'buns', h1: '#f5e39a', h2: '#b09438', eye: '#8fd8a8', skin: '#fce4d0', crest: 'flower' },
     skill: { name: 'Sour Hex', cd: 4, kind: 'aoe', mult: 0.92, defDown: 0.14, text: 'Everything goes a bit bitter.' },
@@ -208,14 +208,17 @@ const CHARACTERS = [
   }
 ];
 
-/* Characters with hand-drawn artwork in img/, and the extension each file uses.
-   Naming them beats probing for a file per character: a background-image that
-   misses still costs a failed request on every page load, and that would be one
-   per undrawn character forever. Add a line when you add a file. */
+/* The hand-drawn portraits in img/, keyed by character id. Artwork is a
+   five-star privilege: a drawing is what marks the rarity apart from the
+   generated faces, so nothing below five stars belongs in here. Every other
+   character keeps the portrait the game draws itself, and art() skips the
+   overlay entirely for them. Note an id never changes when a character is
+   renamed, so Reina's file is still kagari.jpg.
+
+   img/unused/ holds drawings with no five-star slot to sit in yet. */
 const ART = {
-  kagari: 'jpg', shirayuki: 'jpg', kuroha: 'jpg', sylvine: 'jpg',
-  rinne: 'jpg', suzuri: 'jpg', tsukimi: 'jpg', kotone: 'jpg',
-  akane: 'jpg', umi: 'jpg', yuzu: 'jpg'
+  kagari: 'jpg', shirayuki: 'jpg', yurine: 'jpg',
+  kuroha: 'jpg', sylvine: 'jpg', hinagiku: 'jpg'
 };
 
 const BY_ID = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));

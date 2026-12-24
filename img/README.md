@@ -1,15 +1,22 @@
 # Character artwork
 
-Drop a file named after a character's id here and it replaces that character's
-generated portrait everywhere — roster, team, battle, summon reveal, character
-sheet. Then add the id to `ART` in `js/data.js` so the game knows to look for
-it. PNG and JPEG both work.
+Artwork is a five-star privilege. A drawing is what marks the rarity apart
+from the faces the game draws itself, so nothing below five stars has one.
 
-    img/kagari.jpg      ->  Ouka uses painted art
-    img/shirayuki.png   ->  Yukimi uses painted art
+To give a five-star a portrait, drop a file named after the character's **id**
+here and add that id to `ART` in `js/data.js`. It then replaces the generated
+portrait everywhere — roster, team, battle, summon reveal, character sheet.
+PNG and JPEG both work.
 
-A character with no file keeps the SVG portrait the game draws itself, so art
-can be added a few at a time and the game never shows a broken image.
+    img/kagari.jpg   +   ART = { kagari: 'jpg', ... }
+
+Naming the files in `ART` rather than letting the page probe for them is
+deliberate: a `background-image` that misses still costs a failed request on
+every single page load, one per character without art, forever.
+
+The id never changes when a character is renamed, so Reina's file is
+`kagari.jpg` and Sable's is `hinagiku.jpg`. The six five-star ids are
+`kagari` · `shirayuki` · `yurine` · `kuroha` · `sylvine` · `hinagiku`.
 
 **What to supply**
 
@@ -19,11 +26,10 @@ can be added a few at a time and the game never shows a broken image.
 | Framing | head in the upper two thirds — the card crops from the top |
 | Weight | keep each under ~150 KB; JPEG suits sketches and paintings |
 
-The ids are the `id` field of each entry in `js/data.js`. Note the id never
-changes when a character is renamed, so `img/kagari.jpg` is Ouka's art:
+## unused/
 
-kagari · shirayuki · yurine · kuroha · sylvine · hinagiku · momoka · nagi
-suzuri · rinne · kotone · ayame · mikoto · tsukimi · hana · akane · umi
-kasumi · sora · yuzu · hotaru · shion
+Drawings with no five-star slot to sit in yet. They are not loaded by the
+game. Promote one by renaming it to a five-star id and adding that id to
+`ART`, or leave it here until the five-star roster grows.
 
 **Credit** — the artwork in this folder was drawn by the repository owner.

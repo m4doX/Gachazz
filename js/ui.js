@@ -261,13 +261,7 @@ function doSummon(n) {
   if (!res) { toast('Not enough gems.', 'bad'); return; }
   res.forEach(r => { if (r.fresh) newSince[r.id] = true; });
   const best = Math.max.apply(null, res.map(r => r.rarity));
-  if (best === 5) {
-    const f = document.createElement('div');
-    f.className = 'flare';
-    document.body.appendChild(f);
-    setTimeout(() => f.remove(), 950);
-  }
-  $('reveal-sheet').innerHTML = res.map((r, i) => {
+  const sheet = res.map((r, i) => {
     const c = r.ch;
     return `<div class="card r${r.rarity}${glow(r.rarity)}" style="animation-delay:${i * 90}ms">
       ${art(c)}
@@ -277,12 +271,20 @@ function doSummon(n) {
         <span class="flag">${r.fresh ? 'new' : r.res ? 'resonance ' + roman(r.res) : '+' + r.dust + ' ◇'}</span>
       </div></div>`;
   }).join('');
-  $('reveal-hdr').textContent = best === 5
-    ? 'The gate opens wide'
-    : best === 4 ? 'Someone answers' : 'The gate murmurs';
-  $('reveal').hidden = false;
+
+  /* Bank the pull before the animation, not after. The curtain is only a
+     curtain: a reload or a crash halfway through it must not cost the player
+     the summon they already paid for. */
   renderBar(); renderSummon(); renderTabs();
   save();
+
+  playGate(best, () => {
+    $('reveal-sheet').innerHTML = sheet;
+    $('reveal-hdr').textContent = best === 5
+      ? 'The gate opens wide'
+      : best === 4 ? 'Someone answers' : 'The gate murmurs';
+    $('reveal').hidden = false;
+  });
 }
 
 function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n] || n; }
@@ -517,6 +519,12 @@ function renderObservatory() {
 /* ------------------------------------------------------------------ events */
 
 function wire() {
+  /* A click anywhere over the animation cuts to the cards — the genre trains
+     players to mash through it, and nothing good comes of making them wait. */
+  $('gate').addEventListener('click', () => { if (GATE.stop) GATE.stop(); });
+  $('gate-toggle').addEventListener('click', () => setGateOn(!gateOn()));
+  paintGateToggle();
+
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip]');
 

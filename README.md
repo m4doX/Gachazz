@@ -59,8 +59,9 @@ two blocks and the switcher.
 
 ## Character art
 
-Eleven characters use hand-drawn artwork from `img/`, named after the
-character id. The rest are drawn in code by `js/portrait.js` from five values
+The six five-star characters use hand-drawn artwork from `img/`, named after
+the character id — a drawing is what sets the rarity apart. Everyone below
+them is drawn in code by `js/portrait.js` from five values
 on each character — two hair colours, an eye colour, a skin tone, a hairstyle
 and a crest — so a character without art still has a face and the game never
 shows a broken image. See `img/README.md` to add more.
@@ -74,6 +75,22 @@ browser can keep running a ten-minute-old build and a fix looks like it did
 not work. **Bump every `?v=` in `index.html` when you push a change to a JS or
 CSS file** — each release then has new URLs and lands on the next load.
 
+
+## The pull animation
+
+`js/gate.js` draws it on one canvas — a star falls, lands, and breaks into
+colour. Gold is a five-star, violet a four, blue the rest, and the tint behind
+the canvas carries the same signal. Spoiling the rarity a beat early is the
+point: it is the only moment of tension a pull has.
+
+A player can leave at any time — the Skip button, a click anywhere, Escape or
+Enter — and the **Animation on/off** toggle beside the summon buttons is
+remembered. Anyone whose system asks for reduced motion never sees it and is
+never asked. The pull is resolved and saved *before* the animation starts, so
+nothing is riding on it finishing.
+
+Tuning lives in `TIER` at the top of the file: how long each rarity holds, and
+how many rings, rays, sparks and motes it gets.
 
 ## Accounts and saves
 
