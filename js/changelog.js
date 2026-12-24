@@ -12,9 +12,14 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.16';
+const APP_VERSION = '2.17';
 
 const CHANGELOG = [
+  { v: '2.17', date: '24 Dec', title: 'Something to do today',
+    notes: [
+      'Three small goals a day, on the Battle screen: hold a few stages, open the gate, work the forge, strike the well, bring back expeditions, raise an upgrade. Each pays gems and shards, and finishing all three pays again with a medal on top.',
+      'They turn over at your own midnight, not some other country\u2019s, and what they pay grows with how deep you are, so they are still worth collecting at stage fifty.'
+    ] },
   { v: '2.16', date: '24 Dec', title: 'Expeditions',
     notes: [
       'New tab under Characters. Send the people who are not in your Vigil out on timed postings \u2014 one to eight hours \u2014 and they come back with dust, seals and some ember. Three postings are open at a time.',

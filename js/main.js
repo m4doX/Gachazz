@@ -80,7 +80,7 @@ function loop() {
   if (++barTick >= 3) {
     barTick = 0;
     renderBar(); renderTabs();
-    if (view === 'vigil') renderWell();
+    if (view === 'vigil') { renderWell(); if (typeof renderDaily === 'function') renderDaily(); }
   }
   /* Only the clocks move every second; the board itself is left alone so a
      rebuild never lands under a finger that is mid-choice. */
@@ -108,6 +108,7 @@ function loop() {
 function rebootViews() {
   renderBar(); renderTabs(); renderWell(); renderVigilChrome();
   renderSummon(); renderKeep(); renderStore(); renderObservatory();
+  if (typeof renderDaily === 'function') renderDaily();
   startBattle(state.stage); buildArena();
 }
 
@@ -161,6 +162,7 @@ function start(hot) {
      every save: a friend reading figures ten minutes old is fine, and the
      alternative is a write to the server every time anybody taps the well. */
   if (typeof wireExped === 'function') wireExped();
+  if (typeof wireDaily === 'function') wireDaily();
   if (typeof wireSocial === 'function') {
     wireSocial();
     setInterval(() => { if (typeof socialPublish === 'function') socialPublish(); }, 600000);

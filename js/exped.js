@@ -159,6 +159,7 @@ function expedClaim(slot) {
   state.ember += pay.ember;
   state.dust += pay.dust;
   state.seals += pay.seals;
+  state.stats.exped = (state.stats.exped || 0) + 1;
   s.ids = []; s.end = 0;
   s.post = expedRoll(slot);
   save();

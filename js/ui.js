@@ -1225,7 +1225,13 @@ function wire() {
       openSheet(id); renderBar(); renderKeep(); reformVigil(); save(); return;
     }
     if (t.dataset.up) {
-      if (buyUpgrade(t.dataset.up)) { toast(UP[t.dataset.up].name + ' raised.', 'gold'); renderObservatory(); renderBar(); renderWell(); save(); }
+      if (buyUpgrade(t.dataset.up)) {
+        state.stats.ups = (state.stats.ups || 0) + 1;
+        toast(UP[t.dataset.up].name + ' raised.', 'gold');
+        renderObservatory(); renderBar(); renderWell();
+        if (typeof renderDaily === 'function') renderDaily();
+        save();
+      }
       return;
     }
     if (t.dataset.forge) {

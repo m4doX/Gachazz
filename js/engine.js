@@ -35,7 +35,7 @@ function freshState() {
        character, which is not a gate either of them agreed to. */
     wpity5: 0, wpity4: 0, wguar: false, wfocus: 'foxfire',
     up: upZero(),
-    stats: { pulls: 0, five: 0, clears: 0, best: 0, taps: 0, wpulls: 0, wfive: 0 },
+    stats: { pulls: 0, five: 0, clears: 0, best: 0, taps: 0, wpulls: 0, wfive: 0, exped: 0, ups: 0 },
     lastTick: Date.now(), firstRun: true
   };
   STARTER.forEach(id => { s.owned[id] = { level: 1, res: 0, copies: 1, arm: null }; });
