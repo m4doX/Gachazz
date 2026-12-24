@@ -112,8 +112,15 @@ shows a broken image. See `img/README.md` to add more.
 `index.html` loads its own scripts and stylesheet with a `?v=` on the end.
 GitHub Pages serves them with `cache-control: max-age=600`, so without that a
 browser can keep running a ten-minute-old build and a fix looks like it did
-not work. **Bump every `?v=` in `index.html` when you push a change to a JS or
-CSS file** — each release then has new URLs and lands on the next load.
+not work. **Bump every `?v=` in `index.html` on every push that touches a JS
+or CSS file** — each release then has new URLs and lands on the next load.
+
+Once per push, not once per sitting. Two deploys went out 25 minutes apart
+both carrying `?v=15`, and anyone who had loaded the site in between kept the
+first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
+everything else, a layout in pieces. The number is cheap. Reusing it is not.
+
+    sed -i 's/?v=16/?v=17/g' index.html     # the current value is 16
 
 
 ## Where the money goes
