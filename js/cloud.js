@@ -26,8 +26,18 @@ async function cloudInit() {
     CLOUD.client.auth.onAuthStateChange((_evt, session) => {
       CLOUD.user = session ? session.user : null;
       renderAccount();
+      /* Standing and admin rights belong to the account, not the browser, so
+         they are re-read on every change of who is signed in — including the
+         sign-out that clears them. */
+      if (typeof adminLoad === 'function') adminLoad().then(() => {
+        if (CLOUD.user && typeof claimGrants === 'function') claimGrants();
+      });
     });
     if (CLOUD.user) await cloudArrive();
+    if (CLOUD.user && typeof adminLoad === 'function') {
+      await adminLoad();
+      await claimGrants();
+    }
   } catch (e) {
     CLOUD.ready = false;
     CLOUD.error = 'Could not reach the save server.';
@@ -46,6 +56,9 @@ async function cloudPull() {
 
 async function cloudPush(force) {
   if (!CLOUD.user || !CLOUD.client) return false;
+  /* A banned account is refused by the policy anyway. Stopping here keeps the
+     game from firing a request every ten seconds that it knows will fail. */
+  if (typeof ADMIN === 'object' && ADMIN.banned) return false;
   state.lastTick = Date.now();
   const body = JSON.stringify(state);
   if (!force && body === CLOUD.lastPushed) return false;

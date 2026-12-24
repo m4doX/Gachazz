@@ -107,6 +107,38 @@ and a crest — so a character without art still has a face and the game never
 shows a broken image. See `img/README.md` to add more.
 
 
+## Admin
+
+An account with `profiles.is_admin` set sees an **Admin** entry in the menu: a
+screen for setting its own purse, unlocking everything, and managing the other
+players — ban and lift, make and unmake admins, erase a save, and hand out
+currency, armaments or characters.
+
+**None of it is enforced in the browser.** `js/admin.js`, `index.html` and the
+publishable key are all public, so any player can read the admin screen's code
+and fire the same requests at the same endpoints. Every rule that matters is a
+row-level policy in `supabase/migrations/0002_admin.sql`, applied by Postgres
+against `auth.uid()` from a signed token. The screen is a convenient way to
+ask; the database decides. Hiding the button is tidiness, not security.
+
+Two things follow from the game being a static page:
+
+* **A ban stops cloud saving, not playing.** The game runs in the browser off a
+  localStorage save and no static site can take that away. The ban ends the
+  account's hold on its cloud slot and tells the player why, which is the
+  honest maximum. A banned account can still *read* its save, so progress is
+  not destroyed and the client can explain itself.
+* **Gifts are queued, not written.** A player's browser pushes its whole state
+  every ten seconds, so writing into someone else's save row would be undone
+  within ten seconds, silently, whenever they happened to be playing. An admin
+  inserts a row in `grants` instead; the player's client claims it on load and
+  once a minute thereafter, applies it, and stamps it applied.
+
+To create the first admin, run the migration, then — separately, not in this
+repository, which is public —
+
+    update public.profiles set is_admin = true where email = 'your address';
+
 ## Shipping a change
 
 `index.html` loads its own scripts and stylesheet with a `?v=` on the end.
@@ -120,7 +152,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=17/?v=18/g' index.html     # the current value is 17
+    sed -i 's/?v=18/?v=19/g' index.html     # the current value is 18
 
 
 ## Where the money goes

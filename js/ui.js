@@ -768,8 +768,9 @@ function wire() {
     if (e.key === 'Escape') {
       $('sheet').hidden = true; $('reveal').hidden = true;
       $('welcome').hidden = true; $('authbox').hidden = true;
-      $('menu').hidden = true;
-      /* the save picker stays: it must be answered */
+      $('menu').hidden = true; $('adminbox').hidden = true;
+      /* the save picker stays: it must be answered, and so does the ban
+         notice, which is the one thing the player may not dismiss */
     }
   });
 
@@ -813,6 +814,7 @@ function wire() {
   $('menu').addEventListener('click', e => { if (e.target.id === 'menu') closeMenu(); });
 
   addEventListener('resize', placeFeed);
+  if (typeof wireAdmin === 'function') wireAdmin();
 
   $('welcome-ok').addEventListener('click', () => { $('welcome').hidden = true; });
   $('wipe').addEventListener('click', () => {

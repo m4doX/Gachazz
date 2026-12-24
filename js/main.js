@@ -47,7 +47,7 @@ function startSky() {
 
 /* ------------------------------------------------------------------ clock */
 
-let holdUntil = 0, barTick = 0, saveTick = 0, shopTick = 0;
+let holdUntil = 0, barTick = 0, saveTick = 0, shopTick = 0, grantTick = 0;
 
 function loop() {
   const dt = TICK / 1000;
@@ -87,6 +87,12 @@ function loop() {
     saveTick = 0;
     save();
     if (typeof cloudPush === 'function') cloudPush();   /* no-op unless signed in */
+  }
+  /* A gift an admin leaves for you lands within the minute rather than
+     waiting for a reload, so it still arrives mid-session. */
+  if (++grantTick >= 600) {
+    grantTick = 0;
+    if (typeof claimGrants === 'function') claimGrants();
   }
 }
 

@@ -1158,3 +1158,82 @@ html[data-skin="sakura"] .arena .nm { color: #f4ecf2; }
 html[data-skin="sakura"] .arena .hpn { color: #c9bcd4; }
 html[data-skin="sakura"] .arena .unit.foe .hpn { color: #f0a8b4; }
 html[data-skin="sakura"] .arena { border: 1px solid #2b2440; }
+
+/* ------------------------------------------------------------------ admin */
+/* Reachable only when the profiles row says so, and able to do only what the
+   row-level policies allow. The screen is a convenience; see js/admin.js. */
+
+#adminbox, #banbox {
+  position: fixed; inset: 0; z-index: 82; display: flex;
+  align-items: center; justify-content: center; padding: 16px;
+  background: rgba(4,5,12,.78); backdrop-filter: blur(4px); overflow-y: auto;
+}
+#adminbox[hidden], #banbox[hidden] { display: none; }
+#adminbox .box, #banbox .box {
+  background: var(--ink-2); border: 1px solid var(--line-2); border-radius: 14px;
+  padding: 20px; width: min(460px, 100%); max-height: 88dvh; overflow-y: auto;
+}
+#adminbox .box.wide { width: min(680px, 100%); }
+#banbox .box { border-color: var(--rose); text-align: center; }
+#banbox h2 { color: var(--rose); font-size: 19px; margin-bottom: 8px; }
+#banbox p { color: var(--muted); font-size: 13px; line-height: 1.65; margin: 0 0 12px; }
+#banbox .banwhy {
+  color: var(--paper); background: var(--ink); border: 1px solid var(--line-2);
+  border-radius: 9px; padding: 10px 12px; font-size: 13.5px;
+}
+
+.admgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.admgrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admgrid .fld { margin-bottom: 0; }
+.fld select {
+  width: 100%; background: var(--ink); border: 1px solid var(--line-2); border-radius: 9px;
+  padding: 9px 11px; color: var(--paper); font-family: var(--body); font-size: 13.5px;
+  min-height: 44px;
+}
+.fld select:focus { outline: 2px solid var(--gold-hi); outline-offset: 1px; }
+
+.admrowbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.admrowbtns .btn { flex: 1 1 150px; min-height: 44px; }
+#adminbox .btn { min-height: 44px; }
+.btn.danger { color: var(--rose); border-color: rgba(214,112,131,.5); }
+.btn.danger:hover { background: rgba(214,112,131,.1); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+.admtools { display: flex; gap: 8px; margin-bottom: 10px; }
+.admtools input {
+  flex: 1 1 auto; min-width: 0; min-height: 44px;
+  background: var(--ink); border: 1px solid var(--line-2); border-radius: 9px;
+  padding: 9px 11px; color: var(--paper); font-family: var(--body); font-size: 13.5px;
+}
+.admtools input:focus { outline: 2px solid var(--gold-hi); outline-offset: 1px; }
+
+.admlist { display: grid; gap: 5px; max-height: 300px; overflow-y: auto; }
+.admrow {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px;
+  align-items: center; text-align: left; width: 100%;
+  background: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+  padding: 9px 11px; color: var(--paper); font-family: var(--body); cursor: pointer;
+}
+.admrow:hover { border-color: var(--line-2); }
+.admrow.on { border-color: var(--gold); background: rgba(227,177,99,.07); }
+.admrow .who { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admrow .who em { color: var(--faint); font-style: normal; font-size: 11px; }
+.admrow .when { grid-column: 1; font-size: 11px; color: var(--faint); }
+.admrow .flags { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 4px; }
+.flag {
+  font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;
+  padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+}
+.flag.adm { color: var(--gold-hi); border: 1px solid rgba(227,177,99,.45); }
+.flag.ban { color: var(--rose); border: 1px solid rgba(214,112,131,.45); }
+
+.admacts {
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+  display: grid; gap: 10px;
+}
+.admacts[hidden] { display: none; }
+.admacts .hint { margin: 0; }
+
+@media (max-width: 560px) {
+  .admgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
