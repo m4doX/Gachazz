@@ -86,7 +86,12 @@ async function socialAsk(tag) {
   if (want === SOCIAL.tag) { toast('That is your own tag.'); return; }
   SOCIAL.busy = true; renderFriends();
   try {
-    const { data } = await CLOUD.client.rpc('find_player', { p_tag: want });
+    /* Checked separately from the empty case: a lookup that failed and a tag
+       that does not exist are different news, and saying "no watcher with
+       that tag" when the server never answered sends people hunting for a
+       typo that is not there. */
+    const { data, error: lookErr } = await CLOUD.client.rpc('find_player', { p_tag: want });
+    if (lookErr) { SOCIAL.busy = false; toast(socialFail('Could not look that up', lookErr)); renderFriends(); return; }
     const who = data && data[0];
     if (!who) { SOCIAL.busy = false; toast('No watcher with that tag.'); renderFriends(); return; }
     if (SOCIAL.friends.some(f => f.user_id === who.user_id)) {
