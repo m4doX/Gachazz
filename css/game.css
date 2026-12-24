@@ -1757,7 +1757,8 @@ html[data-skin="sakura"] #profile .pfhead.plated::before {
 .r5sheen { z-index: 3; }
 .r5sheen::before {
   content: ''; position: absolute; top: -60%; bottom: -60%; width: 34%; left: -60%;
-  background: linear-gradient(90deg, transparent, rgba(255,243,214,.5), transparent);
+  background: linear-gradient(90deg, transparent,
+    rgba(255,226,166,.30) 38%, rgba(255,243,214,.52) 50%, rgba(255,226,166,.30) 62%, transparent);
   rotate: 16deg; animation: r5sweep 2.6s ease-in-out infinite;
 }
 @keyframes r5sweep {
