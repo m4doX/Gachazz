@@ -1,0 +1,159 @@
+/* ---------------------------------------------------------------------------
+   What's new.
+
+   The version is on screen every time the page loads, because that is what
+   was asked for. It is a panel over the dock rather than a full-screen
+   interruption, it never blocks the battle behind it, and it carries its own
+   switch: tick the box and it only speaks up when there is genuinely
+   something new. Nobody should have to dismiss the same note twice a day.
+
+   Entries are newest first and written for whoever plays, not whoever wrote
+   the commit. "Fixed the thing where your team showed three people" beats
+   "reform the vigil on team change".
+--------------------------------------------------------------------------- */
+
+const APP_VERSION = '2.2';
+
+const CHANGELOG = [
+  { v: '2.2', date: '24 Dec', title: 'The melting pot',
+    notes: [
+      'Spare weapon copies past refinement V can be melted down into Echo Dust \u2014 15, 55 or 200 by rarity \u2014 which buys character duplicates in the Store.',
+      'Melting never touches a copy somebody is carrying, never takes your last one, and asks twice.',
+      'Fixed: the forge used to charge by how many copies you were holding, so anything that used one up reset the price. It now charges by how many it has already made you.'
+    ] },
+  { v: '2.1', date: '24 Dec', title: 'A shelf for the armoury',
+    notes: [
+      'Characters now has two tabs. The Armoury pane is the roster pane with weapons in it \u2014 same cards, filters, rarity glow, sheet and press-and-hold levelling.',
+      'Weapons level on gold, and duplicates refine them up to V. Refining consumes a spare copy, so every duplicate is a real choice: a second weapon, or a deeper one.',
+      'A character sheet now quotes what their weapon actually gives at its level, not the numbers printed on the box.'
+    ] },
+  { v: '2.0', date: '24 Dec', title: 'The armoury gate',
+    notes: [
+      'A second summoning banner, for weapons. Six signatures, one for each five-star, carrying what that character already does.',
+      'Signatures only come from the gate \u2014 the forge does not stock them.',
+      'Same odds as the character banner, but its own pity, so a run of weapon pulls never quietly pays off a character.',
+      'Its own animation: two bars of light close, strike, and throw embers that arc and fall.'
+    ] },
+  { v: '1.9', date: '24 Dec', title: 'Income that keeps up',
+    notes: [
+      'Everything you buy got more expensive the deeper you went, but income barely moved \u2014 the gap widened about half again every single stage. Invisible at stage 10, a wall by stage 48.',
+      'Gems and gold now grow with depth the way their costs do. At stage 48 the Goldforge went from 61 hours of idling to 40 minutes.',
+      'Active play still pays roughly twice what idling does, exactly as before.'
+    ] },
+  { v: '1.8', date: '24 Dec', title: 'Hold, scroll, and a word about saving',
+    notes: [
+      'Press and hold any upgrade to keep buying. It speeds up the longer you hold and stops at the ceiling.',
+      'Fixed: on a phone the ten-pull results could not be scrolled, so the bottom rows were unreachable.',
+      'The menu now says when your game last saved. It saves itself every ten seconds \u2014 there is nothing to press.'
+    ] },
+  { v: '1.7', date: '24 Dec', title: 'Admin tools, and two things that bit',
+    notes: [
+      'Admin accounts: see every player, grant currency or weapons, ban and unban, with a notice the banned player actually sees.',
+      'A gold MAX badge on the card when a character is fully resonated, plus a Maxed filter \u2014 no more opening each one to check.',
+      'Fixed: signing out left your progress on the device, so the next account to sign in on that browser inherited it.',
+      'Fixed: "Sign in to save" needed you to close the menu by hand first.'
+    ] },
+  { v: '1.6', date: '24 Dec', title: 'The battle became the screen',
+    notes: [
+      'The whole layout was rebuilt. The fight never leaves the screen now \u2014 everything else is a dock beside it on a computer, or under it on a phone.',
+      'Summoning got a shorter dry stretch: the base rate doubled and the ramp starts at 45 pulls instead of 65. The pull that gets you there went from about 71 on average to about 43.',
+      'Fixed: a gold ring that only appeared around Summon, a team of four that fought as three, and enemies you could see straight through.'
+    ] },
+  { v: '1.5', date: '24 Dec', title: 'Drawing the enemies',
+    notes: [
+      'Five slimes and a cat, hand-drawn, for every foe and every warden.',
+      'Wardens are named after the cat that is actually fighting you.',
+      'Fixed: only the first foe in a wave got a drawing, so a line-up looked half-finished.'
+    ] },
+  { v: '1.4', date: '24 Dec', title: 'The gate opens properly',
+    notes: [
+      'Summoning has an animation: a star falls and breaks, gold for a five-star, violet for a four. There is a skip toggle, and it respects reduced-motion settings.',
+      'Eleven hand-drawn portraits, used for the five-stars.',
+      'Gems got somewhere to go besides summoning, and the currency rename finished.',
+      'Fixed: five-star cards turned up invisible, and portraits rendered as black silhouettes.'
+    ] },
+  { v: '1.3', date: '24 Dec', title: 'A name you can read',
+    notes: [
+      'Characters redrawn. Vigil, Keep and Observatory became Battle, Characters and Upgrades. Starlight, Ember and Echo Dust became names that say what they buy.',
+      'Enemies show their health.',
+      'Three skins to choose from: Midnight, Sakura and Neon.'
+    ] },
+  { v: '1.2', date: '23 Dec', title: 'Accounts',
+    notes: [
+      'Optional sign-in, so your progress follows you between devices. The game still works perfectly well without one.'
+    ] },
+  { v: '1.1', date: '23 Dec', title: 'The Store',
+    notes: [
+      'Weapons, duplicates and permanent buffs to spend on.',
+      'Five-stars got a glowing border, four-stars a softer one.'
+    ] },
+  { v: '1.0', date: '23 Dec', title: 'Nightfold Vigil',
+    notes: [
+      'Farm, summon, collect duplicates to grow stronger, and push deeper. The first version.'
+    ] }
+];
+
+const VER_KEY = 'nightfold.seen', VER_MODE = 'nightfold.vershow';
+
+function verMode() {
+  try { return localStorage.getItem(VER_MODE) === 'new' ? 'new' : 'always'; } catch (e) { return 'always'; }
+}
+function verSeen() {
+  try { return localStorage.getItem(VER_KEY) || ''; } catch (e) { return ''; }
+}
+function markSeen() {
+  try { localStorage.setItem(VER_KEY, APP_VERSION); } catch (e) {}
+}
+
+function entryHTML(e, open) {
+  return `<details class="rel"${open ? ' open' : ''}>
+    <summary><b>v${e.v}</b> <span>${esc(e.title)}</span><i>${esc(e.date)}</i></summary>
+    <ul>${e.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+  </details>`;
+}
+
+function paintWhatsNew() {
+  const fresh = verSeen() !== APP_VERSION;
+  $('wn-head').textContent = fresh && verSeen() ? 'Updated since you were last here' : 'What\u2019s new';
+  $('wn-ver').textContent = 'v' + APP_VERSION;
+  $('wn-list').innerHTML = CHANGELOG.map((e, i) => entryHTML(e, i === 0)).join('');
+  $('wn-quiet').checked = verMode() === 'new';
+}
+
+function openWhatsNew() {
+  paintWhatsNew();
+  $('whatsnew').hidden = false;
+}
+function closeWhatsNew() {
+  $('whatsnew').hidden = true;
+  markSeen();
+}
+
+/* Shown on every load by default. The one exception is a brand-new player:
+   they are being handed a four-character team and two free summons in the
+   same second, and a list of things that changed before they arrived is not
+   what that moment needs. */
+function bootWhatsNew(firstEver, behindWelcome) {
+  if (firstEver) { markSeen(); return; }
+  if (verMode() === 'new' && verSeen() === APP_VERSION) return;
+  /* The offline-earnings card is already on screen after a long absence.
+     Two panels stacked on arrival is one too many, so this waits its turn. */
+  if (behindWelcome && !$('welcome').hidden) {
+    $('welcome-ok').addEventListener('click', () => setTimeout(openWhatsNew, 180), { once: true });
+    return;
+  }
+  openWhatsNew();
+}
+
+function wireWhatsNew() {
+  $('wn-close').addEventListener('click', closeWhatsNew);
+  $('whatsnew').addEventListener('click', e => { if (e.target.id === 'whatsnew') closeWhatsNew(); });
+  $('wn-quiet').addEventListener('change', e => {
+    try { localStorage.setItem(VER_MODE, e.target.checked ? 'new' : 'always'); } catch (err) {}
+    toast(e.target.checked
+      ? 'This will only open again when there is something new.'
+      : 'This will open every time the page loads.');
+  });
+  const open = $('menu-version');
+  if (open) open.addEventListener('click', () => { $('menu').hidden = true; openWhatsNew(); });
+}

@@ -182,6 +182,25 @@ close on the centre, strike, and throw embers that *arc* — they have weight an
 fall back — while heat climbs out of the anvil line. Same skip, same reduced-
 motion rule, same guarantee that the cards arrive however it ends.
 
+## What's new, and the version
+
+`js/changelog.js` holds `APP_VERSION` and the whole release history, written
+for whoever plays rather than whoever wrote the commit. **Bump `APP_VERSION`
+and add an entry whenever you ship something a player would notice** — it is
+the one file a change here must not forget.
+
+The panel opens on every page load, which is what was asked for. Two things
+keep that from being a nuisance: it carries its own switch ("only open this
+when there is something new", stored in `nightfold.vershow`), and the switch
+and the Close button are both `position: sticky` so neither is buried under
+thirteen releases. A brand-new player never sees it — they are being handed a
+team and two free summons in the same second — and a returning one sees the
+offline-earnings card first, with this waiting behind it.
+
+`nightfold.seen` records the last version read, so even on the quiet setting
+a genuine update still opens the panel, headed "Updated since you were last
+here".
+
 ## Two halves of one collection
 
 The Characters screen has the same two sub-tabs as Summon, for the same
@@ -286,7 +305,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=25/?v=26/g' index.html     # the current value is 25
+    sed -i 's/?v=26/?v=27/g' index.html     # the current value is 26
 
 
 ## Where the money goes

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/game.css?v=25">
+<link rel="stylesheet" href="css/game.css?v=26">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -193,6 +193,12 @@
     </div>
 
     <div class="menusec">
+      <h3>This version</h3>
+      <button class="btn quiet" id="menu-version">
+        <span id="menu-vnum">v&mdash;</span><span class="sub">see what has changed</span></button>
+    </div>
+
+    <div class="menusec">
       <h3>Your save</h3>
       <p class="savewhen" id="save-when"></p>
       <button class="btn quiet" id="account" hidden></button>
@@ -342,18 +348,33 @@
   </div>
 </div>
 
+<div id="whatsnew" hidden role="dialog" aria-modal="true" aria-labelledby="wn-head">
+  <div class="box">
+    <div class="menuhead">
+      <div><h2 id="wn-head">What&rsquo;s new</h2><span class="sub">Nightfold Vigil <b id="wn-ver">v&mdash;</b></span></div>
+      <button class="btn quiet" id="wn-close" aria-label="Close">Close</button>
+    </div>
+    <div id="wn-list"></div>
+    <label class="wnquiet">
+      <input type="checkbox" id="wn-quiet">
+      <span>Only open this when there is something new</span>
+    </label>
+  </div>
+</div>
+
 <div id="toasts"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/config.js?v=25"></script>
-<script src="js/data.js?v=25"></script>
-<script src="js/portrait.js?v=25"></script>
-<script src="js/armory.js?v=25"></script>
-<script src="js/engine.js?v=25"></script>
-<script src="js/gate.js?v=25"></script>
-<script src="js/ui.js?v=25"></script>
-<script src="js/cloud.js?v=25"></script>
-<script src="js/admin.js?v=25"></script>
-<script src="js/main.js?v=25"></script>
+<script src="js/config.js?v=26"></script>
+<script src="js/data.js?v=26"></script>
+<script src="js/changelog.js?v=26"></script>
+<script src="js/portrait.js?v=26"></script>
+<script src="js/armory.js?v=26"></script>
+<script src="js/engine.js?v=26"></script>
+<script src="js/gate.js?v=26"></script>
+<script src="js/ui.js?v=26"></script>
+<script src="js/cloud.js?v=26"></script>
+<script src="js/admin.js?v=26"></script>
+<script src="js/main.js?v=26"></script>
 </body>
 </html>

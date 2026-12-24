@@ -1318,3 +1318,49 @@ html[data-skin="sakura"] .arena { border: 1px solid #2b2440; }
    short. A weapon's epithet is "Someone's signature" and reaches further, so
    on these cards it tucks under the stars instead of across the text. */
 .rc.arm .inteam { top: 19px; left: 6px; right: auto; bottom: auto; }
+
+/* ------------------------------------------------------------- what's new
+   Same shape as the admin panel: a centred box that scrolls inside itself.
+   Centring the SCROLLER instead would put the top of a long list above the
+   scroll origin, where no browser will go — the bug the ten-pull had. */
+#whatsnew {
+  position: fixed; inset: 0; z-index: 83; display: flex;
+  align-items: center; justify-content: center; padding: 16px;
+  background: rgba(4,5,12,.78); backdrop-filter: blur(4px);
+}
+#whatsnew[hidden] { display: none; }
+#whatsnew .box {
+  background: var(--ink-2); border: 1px solid var(--line-2); border-radius: 14px;
+  padding: 20px; width: min(520px, 100%); max-height: 86dvh; overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+#wn-ver { color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+#wn-list { display: grid; gap: 6px; margin-bottom: 4px; }
+.rel { border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.02); }
+.rel > summary {
+  display: flex; align-items: baseline; gap: 8px; cursor: pointer; list-style: none;
+  padding: 9px 12px; font-size: 13px; color: var(--text);
+}
+.rel > summary::-webkit-details-marker { display: none; }
+.rel > summary b { color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.rel > summary span { flex: 1; min-width: 0; }
+.rel > summary i { font-style: normal; font-size: 11px; color: var(--muted); }
+.rel[open] { border-color: var(--line-2); background: rgba(255,255,255,.035); }
+.rel ul { margin: 0; padding: 0 14px 12px 30px; display: grid; gap: 7px; }
+.rel li { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+.rel[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 9px; }
+/* The one control a person reaches for after seeing this twice must not be
+   buried under thirteen releases, and neither must Close. Both ride along. */
+#whatsnew .menuhead {
+  position: sticky; top: -20px; z-index: 2; background: var(--ink-2);
+  margin: -20px -20px 12px; padding: 20px 20px 12px;
+}
+.wnquiet {
+  position: sticky; bottom: -20px; z-index: 2;
+  display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--muted);
+  background: var(--ink-2); border-top: 1px solid var(--line);
+  margin: 0 -20px -20px; padding: 13px 20px; cursor: pointer;
+}
+.wnquiet input { accent-color: var(--gold); width: 15px; height: 15px; }
+#menu-version .sub { display: block; }
+#menu-vnum { color: var(--gold-hi); font-variant-numeric: tabular-nums; }

@@ -1122,6 +1122,7 @@ function wire() {
       $('sheet').hidden = true; $('reveal').hidden = true;
       $('welcome').hidden = true; $('authbox').hidden = true;
       $('menu').hidden = true; $('adminbox').hidden = true;
+      if (!$('whatsnew').hidden && typeof closeWhatsNew === 'function') closeWhatsNew();
       /* the save picker stays: it must be answered, and so does the ban
          notice, which is the one thing the player may not dismiss */
     }

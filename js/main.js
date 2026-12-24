@@ -129,6 +129,7 @@ function start(hot) {
   buildArena();
   startSky();
 
+  const brandNew = !!state.firstRun;
   if (away) {
     document.getElementById('welcome').hidden = false;
     document.getElementById('away-time').textContent = fmtTime(away.seconds);
@@ -146,6 +147,12 @@ function start(hot) {
     if (document.hidden) { save(); if (typeof cloudPush === 'function') cloudPush(); }
   });
   if (typeof cloudInit === 'function') cloudInit();
+
+  if (typeof wireWhatsNew === 'function') {
+    $('menu-vnum').textContent = 'v' + APP_VERSION;
+    wireWhatsNew();
+    bootWhatsNew(brandNew, !!away);
+  }
 
   if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
     window.claude.hot.snapshot(() => JSON.parse(JSON.stringify(state)));
