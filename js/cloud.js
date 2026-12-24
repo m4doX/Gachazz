@@ -135,6 +135,9 @@ function keepLocalSave() {
 /* --------------------------------------------------------------- the form */
 
 function openAuth(mode) {
+  /* Sign-in is reached from the menu, and the menu sits on top of it. Closing
+     it here rather than asking the player to close it themselves. */
+  $('menu').hidden = true;
   $('auth-mode').value = mode || 'in';
   $('auth-err').textContent = '';
   $('auth-email').value = '';
@@ -191,13 +194,30 @@ async function signOutCloud() {
   if (CLOUD.busy) return;                 /* a second click must not race the first */
   CLOUD.busy = true;
   if (el) { el.disabled = true; el.textContent = 'Saving\u2026'; }
-  /* push one last time so nothing played since the last sync is lost */
-  try { await cloudPush(true); } catch (e) { /* keep going: the local save stands */ }
+  /* Push one last time, and remember whether it landed: whether this device
+     may be cleared afterwards depends entirely on the answer. */
+  let pushed = false;
+  try { pushed = await cloudPush(true); } catch (e) { pushed = false; }
   try { await CLOUD.client.auth.signOut(); } catch (e) {}
   CLOUD.user = null; CLOUD.lastPushed = ''; CLOUD.busy = false;
   if (el) el.disabled = false;
-  renderAccount();
-  toast('Signed out. This device keeps playing on its local save.');
+
+  if (pushed) {
+    /* The progress belongs to the account, not to the browser. Leaving it
+       behind meant the next person to sign up on this machine inherited it
+       whole — somebody else's vigil, their characters, their depth. Clearing
+       is safe here and only here, because the push above is known to have
+       landed: signing back in brings every bit of it down again. */
+    wipe();
+    rebootViews();
+    renderAccount();
+    toast('Signed out. Your progress is in your account; this device starts fresh.');
+  } else {
+    /* Offline, or refused. Erasing now would erase the only copy. */
+    renderAccount();
+    toast('Signed out, but the last save did not reach the server — this device '
+        + 'keeps your progress so none of it is lost.', 'bad');
+  }
 }
 
 /* --------------------------------------------------------------- the chip */

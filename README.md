@@ -147,6 +147,16 @@ exist, so this matches nothing until the account is made. Keep the
 `returning`: without it an update that matched nothing reports "Success. No
 rows returned", which reads exactly like one that worked.
 
+## Signing out
+
+Signing out clears this device and starts a fresh vigil. It is not tidiness:
+the save used to stay behind, so the next person to make an account on the
+same browser inherited the previous player's characters and depth whole.
+
+The clear happens **only when the final push is known to have landed**. If it
+failed — offline, or refused because the account is banned — the device keeps
+the progress and says so, because erasing then would erase the only copy.
+
 ## Shipping a change
 
 `index.html` loads its own scripts and stylesheet with a `?v=` on the end.
@@ -160,7 +170,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=19/?v=20/g' index.html     # the current value is 19
+    sed -i 's/?v=20/?v=21/g' index.html     # the current value is 20
 
 
 ## Where the money goes

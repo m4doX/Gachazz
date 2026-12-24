@@ -39,6 +39,8 @@ function paintAdminEntry() {
   if (b) b.hidden = !ADMIN.on;
   const sec = $('menusec-admin');
   if (sec) sec.hidden = !ADMIN.on;
+  /* Signing out revokes it: the screen must not be left standing open. */
+  if (!ADMIN.on && $('adminbox')) $('adminbox').hidden = true;
 }
 
 function paintBan() {
