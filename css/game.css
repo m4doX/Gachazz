@@ -363,13 +363,36 @@ nav#tabs button .lab { min-width: 0; max-width: 100%; overflow: hidden; text-ove
 .odds { font-size: 11.5px; color: var(--faint); margin-top: 10px; line-height: 1.7; }
 
 /* reveal overlay */
+/* A plain scrolling block, not a centred grid. `place-content: center` put
+   the overflow half above the scroll origin and half below, so on a phone a
+   ten-pull simply could not be scrolled to the end — the last cards sat in
+   space the browser will not scroll to. The inner box takes a min-height
+   instead: it centres while the haul is short and grows past the screen when
+   it is not, which is what scrolling needs. */
 #reveal {
-  position: fixed; inset: 0; z-index: 60; display: grid; place-content: center;
+  position: fixed; inset: 0; z-index: 60; display: block;
   background: rgba(6,7,14,.93); padding: 20px; overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }
 #reveal[hidden] { display: none; }
+#reveal > div {
+  min-height: 100%; display: flex; flex-direction: column; justify-content: center;
+}
 #reveal .sheet { display: grid; grid-template-columns: repeat(5, 92px); gap: 10px; justify-content: center; }
-@media (max-width: 560px) { #reveal .sheet { grid-template-columns: repeat(3, 88px); } }
+@media (max-width: 560px) {
+  #reveal { padding: 14px 12px calc(14px + env(safe-area-inset-bottom)); }
+  #reveal .sheet { grid-template-columns: repeat(4, minmax(0, 78px)); gap: 7px; }
+  #reveal .hdr { font-size: 16px; margin-bottom: 10px; }
+  #reveal .after { margin-top: 12px; gap: 8px; }
+  #reveal .after .btn { flex: 1 1 140px; min-height: 46px; }
+  .card .tag { font-size: 9.5px; padding: 3px 3px 5px; }
+  .card .tag .nm { font-size: 10.5px; }
+}
+/* A short, wide window — a phone on its side — has the opposite problem. */
+@media (max-height: 560px) {
+  #reveal > div { justify-content: flex-start; }
+  #reveal .sheet { grid-template-columns: repeat(5, minmax(0, 74px)); }
+}
 .card {
   border-radius: 10px; overflow: hidden; border: 1px solid var(--line);
   background: var(--ink-2); opacity: 0; transform: translateY(14px) scale(.9);
@@ -1257,4 +1280,12 @@ html[data-skin="sakura"] .arena { border: 1px solid #2b2440; }
 
 @media (max-width: 560px) {
   .admgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.savewhen { font-size: 11.5px; color: var(--faint); line-height: 1.55; margin: 0 0 8px; }
+.savewhen.bad { color: var(--rose); }
+/* A held button must not also be selected, dragged or long-press-menued. */
+[data-up], [data-lv], [data-arm], [data-font] {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  touch-action: manipulation;
 }

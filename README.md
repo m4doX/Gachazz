@@ -157,6 +157,21 @@ The clear happens **only when the final push is known to have landed**. If it
 failed — offline, or refused because the account is banned — the device keeps
 the progress and says so, because erasing then would erase the only copy.
 
+## Two traps worth knowing
+
+**A centred overlay cannot be scrolled.** `place-content: center` on a
+scrolling box puts the overflow half above the scroll origin, and no browser
+will scroll there — on a phone the last cards of a ten-pull were simply
+unreachable. `#reveal` is a plain scrolling block now, with an inner box that
+takes `min-height: 100%` so it still centres while the haul is short.
+
+**Press-and-hold repeats by selector, not by element.** Every purchase
+re-renders its panel, so the button being held is destroyed and rebuilt
+between repeats; the hold remembers `[data-up="..."]` and looks it up again
+each time. The release's own click is swallowed in the capture phase, and
+`isTrusted` is what separates it from the repeat's synthetic clicks — without
+that test the guard eats its own clicks and the hold does nothing at all.
+
 ## Shipping a change
 
 `index.html` loads its own scripts and stylesheet with a `?v=` on the end.
@@ -170,7 +185,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=20/?v=21/g' index.html     # the current value is 20
+    sed -i 's/?v=21/?v=22/g' index.html     # the current value is 21
 
 
 ## Where the money goes

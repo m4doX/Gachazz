@@ -38,9 +38,19 @@ let state = freshState();
 
 /* ------------------------------------------------------------ persistence */
 
+/* The save runs every ten seconds by itself and there is no save button, so
+   the only thing a player can go on is being told. These two stamps are what
+   the menu reads to say so. */
+let savedAt = 0, savedFail = false;
+
 function save() {
   state.lastTick = Date.now();
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    savedAt = Date.now(); savedFail = false;
+  } catch (e) {
+    savedFail = true;            /* private mode, or the quota is full */
+  }
 }
 
 function adopt(raw) {

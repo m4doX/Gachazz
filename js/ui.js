@@ -650,6 +650,87 @@ function reformVigil() {
   renderVigilChrome();
 }
 
+/* ------------------------------------------------------- press and hold */
+
+/* Levelling a character to 60 was sixty taps. Hold the button instead and it
+   repeats, faster the longer you hold, and stops the moment it cannot buy
+   again.
+
+   Two things make this harder than a setInterval. Every purchase re-renders
+   its panel, so the button being held is destroyed and rebuilt between
+   repeats — the hold therefore remembers the SELECTOR, not the element, and
+   looks it up again each time. And a tap must still buy exactly once: the
+   repeat only starts after a held pause, the native click handles the single
+   tap, and when the repeat did run its click is swallowed in the capture
+   phase so the release does not buy one extra. */
+const HOLD_SELECTORS = '[data-up],[data-lv],[data-arm],[data-font]';
+
+function wireHold() {
+  let timer = null, sel = '', gap = 0, fired = false, ox = 0, oy = 0;
+
+  const stop = () => { clearTimeout(timer); timer = null; sel = ''; };
+
+  const step = () => {
+    const el = sel && document.querySelector(sel);
+    if (!el || el.disabled) { stop(); return; }      /* maxed out, or out of money */
+    fired = true;
+    el.click();
+    gap = Math.max(60, gap * 0.78);                  /* it accelerates as you hold */
+    timer = setTimeout(step, gap);
+  };
+
+  document.addEventListener('pointerdown', e => {
+    const t = e.target.closest(HOLD_SELECTORS);
+    if (!t || t.disabled) return;
+    const key = ['up', 'lv', 'arm', 'font'].find(k => t.dataset[k] !== undefined);
+    sel = '[data-' + key + '="' + CSS.escape(t.dataset[key]) + '"]';
+    gap = 190; ox = e.clientX; oy = e.clientY;
+    timer = setTimeout(step, 420);                   /* a tap is under this */
+  });
+
+  /* A finger that starts on a button and then travels is scrolling the panel,
+     not holding the button. Twelve pixels of slop, then the hold is off. */
+  document.addEventListener('pointermove', e => {
+    if (timer && Math.hypot(e.clientX - ox, e.clientY - oy) > 12) stop();
+  }, { passive: true });
+
+  ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, stop));
+  addEventListener('blur', stop);
+
+  /* Capture, so this beats the delegated handler that does the buying.
+     isTrusted is the whole trick: the repeat's own synthetic clicks must pass
+     straight through, and only the real click the finger makes on release —
+     the one that would buy a bonus level — is swallowed. */
+  document.addEventListener('click', e => {
+    if (!e.isTrusted || !fired) return;
+    fired = false;
+    if (e.target.closest(HOLD_SELECTORS)) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+}
+
+/* ---------------------------------------------------------- saved, when? */
+
+/* There is no save button and there never was one: the game writes itself to
+   this browser every ten seconds and, when signed in, pushes to the account
+   on the same beat. What it never did was SAY so, which is why it felt like
+   something you could forget to do. */
+function renderSaveWhen() {
+  const el = $('save-when');
+  if (!el) return;
+  if (savedFail) {
+    el.className = 'savewhen bad';
+    el.textContent = 'This browser is refusing to store the save \u2014 private mode, or no room left. Sign in to keep it safe.';
+    return;
+  }
+  const secs = savedAt ? Math.round((Date.now() - savedAt) / 1000) : null;
+  const when = secs === null ? 'not yet' : secs < 5 ? 'just now' : secs < 60 ? secs + 's ago' : Math.round(secs / 60) + 'm ago';
+  const cloud = (typeof CLOUD === 'object' && CLOUD.user)
+    ? ' and copied to your account'
+    : '';
+  el.className = 'savewhen';
+  el.textContent = 'Saved to this device ' + when + cloud + '. It saves itself every 10 seconds \u2014 there is nothing to press.';
+}
+
 function wire() {
   /* A click anywhere over the animation cuts to the cards — the genre trains
      players to mash through it, and nothing good comes of making them wait. */
@@ -820,6 +901,7 @@ function wire() {
   const closeMenu = () => { $('menu').hidden = true; $('menu-btn').focus(); };
   $('menu-btn').addEventListener('click', () => {
     renderObservatory();                 /* the record lives in here now */
+    renderSaveWhen();
     $('menu').hidden = false;
     $('menu-close').focus();
   });
@@ -828,6 +910,7 @@ function wire() {
 
   addEventListener('resize', placeFeed);
   if (typeof wireAdmin === 'function') wireAdmin();
+  wireHold();
 
   $('welcome-ok').addEventListener('click', () => { $('welcome').hidden = true; });
   $('wipe').addEventListener('click', () => {
