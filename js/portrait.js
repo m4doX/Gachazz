@@ -335,11 +335,16 @@ function foeSVG(shape, element, big) {
     ${forms[big ? 'warden' : shape] || forms.wisp}${big ? '' : eyes}</svg>`;
 
   /* Bosses asked for a shape called 'boss' while the only form here was named
-     'warden', so every boss in the game has been quietly drawing itself as a
+     'warden', so every boss in the game had been quietly drawing itself as a
      wisp. `big` decides it now, which is the flag the caller actually sets. */
-  const file = FOE_ART[big ? 'boss' : shape + ':' + element];
-  if (!file) return svg;
-  return `<div class="art-wrap">${svg}` +
+  const set = FOE_ART[element];
+  const file = big ? BOSS_ART : set && set[FOE_SHAPES.indexOf(shape)] + '.png';
+  if (!file || file === 'undefined.png') return svg;
+
+  /* The SVG stays underneath as the fallback, and the element's colour sits
+     behind the drawing as a glow — none of the five is red, so the art itself
+     cannot say which zone you are in. */
+  return `<div class="art-wrap foe-art" style="--foeglow:${el.hue}">${svg}` +
          `<div class="art-paint${big ? '' : ' fit'}" ` +
          `style="background-image:url(img/foes/${file})"></div></div>`;
 }

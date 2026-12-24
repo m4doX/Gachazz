@@ -36,15 +36,23 @@ game. Promote one by renaming it to a five-star id and adding that id to
 
 ## foes/
 
-Enemy artwork, listed in `FOE_ART` in `js/data.js` and keyed by the enemy's
-shape and element — `slime:tide`, `slime:verdant` and so on — plus `boss`,
-which every zone's warden shares. Anything not listed keeps the SVG the game
-generates, so the drawn and the generated stand side by side in one wave.
+Enemy artwork. `FOE_ART` in `js/data.js` names three drawings per element, in
+the order of `FOE_SHAPES`, and `BOSS_ART` names the one every warden shares.
 
-The slimes are cut out against transparency and fitted whole into the frame
-at 86%, which puts them at about the same visual weight as a generated foe.
-The boss keeps its white page: its outline is open enough that a flood fill
-leaks straight into the animal and erases it.
+Every enemy in a wave is a drawing. Giving only the slime slot one left a
+painted blob standing between two flat vector foes, and the mismatch read as
+a bug rather than a style — so all three are painted, and the generated SVG
+is only a fallback now. Files are named after what is drawn rather than any
+element, because each is reused across several zones.
+
+None of the drawings is red or orange, so colour cannot say which element a
+zone is. A wash of the element's colour behind the art does that instead,
+which leaves the drawings themselves untouched.
+
+The slimes are cut out against transparency and fitted whole at 86%, which
+puts them at about the weight of a generated foe. The boss keeps its white
+page: its outline is open enough that a flood fill leaks into the animal and
+erases it.
 
 | | |
 | --- | --- |

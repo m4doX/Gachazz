@@ -231,28 +231,33 @@ const POOL = {
 /* ----------------------------------------------------------------- zones */
 
 const ZONES = [
-  { name: 'Moonlit Glade',   element: 'verdant', foes: ['Glade Wisp', 'Mossback Slime', 'Thorn Hare'],     boss: 'Mossfur the Unbothered' },
-  { name: 'Hollow Tideway',  element: 'tide',    foes: ['Drowned Lamp', 'Brine Slime', 'Reefjaw'],          boss: 'Brinewhisker the Damp' },
-  { name: 'Cinder Reach',    element: 'ember',   foes: ['Ash Wisp', 'Slagling', 'Emberjaw'],                boss: 'Cinderpaw the Unsinged' },
-  { name: 'Shrieking Pass',  element: 'gale',    foes: ['Keening Mote', 'Scourwind', 'Cragtalon'],          boss: 'Galetail the Unruffled' },
-  { name: 'Gilded Sanctum',  element: 'lumen',   foes: ['Votive Mote', 'Gilt Sentinel', 'Choir Shard'],     boss: 'The Gilded Tabby' },
-  { name: 'Nightfold Abyss', element: 'umbra',   foes: ['Fold Wisp', 'Unlit Slime', 'Starved Wraith'],      boss: 'The Nightfold, Asleep' }
+  { name: 'Moonlit Glade',   element: 'verdant', foes: ['Mossbead', 'Dewdrop', 'Thornjelly'],     boss: 'Mossfur the Unbothered' },
+  { name: 'Hollow Tideway',  element: 'tide',    foes: ['Brinedrop', 'Reefbead', 'Tidejelly'],          boss: 'Brinewhisker the Damp' },
+  { name: 'Cinder Reach',    element: 'ember',   foes: ['Cinderdrop', 'Slagbead', 'Emberjelly'],                boss: 'Cinderpaw the Unsinged' },
+  { name: 'Shrieking Pass',  element: 'gale',    foes: ['Gustdrop', 'Keening Bead', 'Scourjelly'],          boss: 'Galetail the Unruffled' },
+  { name: 'Gilded Sanctum',  element: 'lumen',   foes: ['Votive Drop', 'Giltbead', 'Choirjelly'],     boss: 'The Gilded Tabby' },
+  { name: 'Nightfold Abyss', element: 'umbra',   foes: ['Folddrop', 'Unlit Bead', 'Starved Jelly'],      boss: 'The Nightfold, Asleep' }
 ];
 
 const FOE_SHAPES = ['wisp', 'slime', 'beast'];
 
-/* Enemy drawings, keyed by shape and element — and the boss, who is the same
-   cat in every zone. Only what has a drawing is listed: a wisp, a beast, or a
-   slime in a zone with nothing drawn for it keeps the SVG the game generates,
-   exactly as the characters do. */
+/* Every enemy in a wave is a drawing. Giving only the slime slot one left a
+   painted blob standing between two flat vector foes, and the mismatch read
+   as a bug rather than a style. Each zone names three of the five drawings,
+   in the order of FOE_SHAPES, and no zone repeats one.
+
+   There is no red or orange drawing, so colour alone cannot carry which
+   element a zone is. A glow behind the art does that instead, which leaves
+   the drawings themselves untouched. */
 const FOE_ART = {
-  'slime:tide':    'slime-tide.png',
-  'slime:umbra':   'slime-umbra.png',
-  'slime:verdant': 'slime-verdant.png',
-  'slime:gale':    'slime-gale.png',
-  'slime:lumen':   'slime-lumen.png',
-  'boss':          'boss.jpg'
+  verdant: ['glossy', 'spike',   'smoke'],
+  tide:    ['smoke',  'crystal', 'glossy'],
+  ember:   ['glossy', 'spike',   'crystal'],
+  gale:    ['smoke',  'crystal', 'moon'],
+  lumen:   ['glossy', 'crystal', 'spike'],
+  umbra:   ['moon',   'crystal', 'glossy']
 };
+const BOSS_ART = 'boss.jpg';
 
 /* --------------------------------------------------------------- armoury */
 /* Weapons are bought, not summoned. One to a character; buy again to arm

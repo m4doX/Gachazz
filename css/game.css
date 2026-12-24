@@ -661,6 +661,16 @@ footer.credits button:hover { color: var(--rose); }
    instead of cropped to fill the frame the way a portrait is. */
 .art-paint.fit { background-size: 86% auto; background-position: center; }
 
+/* A foe's element shows as a wash behind its drawing. The generated shapes
+   carry their colour in the fill; a painted one cannot, so it gets this. */
+.foe-art::before {
+  content: ''; position: absolute; inset: -6%;
+  background: radial-gradient(circle at 50% 52%,
+    color-mix(in srgb, var(--foeglow) 30%, transparent),
+    color-mix(in srgb, var(--foeglow) 7%, transparent) 42%, transparent 62%);
+  pointer-events: none;
+}
+
 /* ===========================================================================
    SKINS
 
