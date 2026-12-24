@@ -149,7 +149,7 @@ function openFriends() {
 function closeFriends() { $('friends').hidden = true; }
 
 function friendRow(f) {
-  const who = esc(f.name || 'A watcher');
+  const who = esc(f.name || f.tag || 'A watcher');
   const tag = esc(f.tag || '');
   const av = typeof avatarHTML === 'function' && f.card
     ? avatarHTML(f.card.frame || 'none', f.card.face || null, 'tiny')
@@ -254,6 +254,8 @@ function renderFriends() {
       </div>
       <p class="frhint">Give this to somebody and they can add you. Five letters,
         no vowels, so it never spells anything by accident.</p>
+      ${SOCIAL.name ? '' : `<p class="frhint warn">You have no name set, so friends see
+        your tag where a name should be. Menu \u2192 Your profile fixes it.</p>`}
     </div>
     <div class="frsec">
       <h3>Add somebody</h3>
@@ -291,14 +293,19 @@ function openFriendCard(id) {
   if (!f) return;
   const c = f.card || null;
   const title = c && typeof fineryItem === 'function' && fineryItem('title', c.title);
-  $('fc-who').textContent = f.name || 'A watcher';
-  $('fc-sub').textContent = (f.tag || '') + (f.card_at
-    ? ' \u00b7 as of ' + new Date(f.card_at).toLocaleDateString() : '');
+  /* Somebody who never set a name is not "a watcher" — that names nobody.
+     Their tag at least tells the two of you apart. */
+  const when = f.card_at ? 'as of ' + new Date(f.card_at).toLocaleDateString() : '';
+  $('fc-who').textContent = f.name || f.tag || 'A watcher';
+  $('fc-sub').textContent = f.name ? [f.tag, when].filter(Boolean).join(' \u00b7 ') : when;
   const head = $('fc-head');
   head.style.cssText = c && typeof plateStyle === 'function' ? plateStyle(c.plate) : '';
   head.classList.toggle('plated', !!(c && c.plate && c.plate !== 'none'));
+  /* 'big', not ''. .av carries no size of its own — tiny, mini and big are
+     the only three that set one — so an empty class collapsed the whole
+     avatar to a dot beside the title. */
   $('fc-av').innerHTML = typeof avatarHTML === 'function'
-    ? avatarHTML(c ? c.frame || 'none' : 'none', c ? c.face : null, '')
+    ? avatarHTML(c ? c.frame || 'none' : 'none', c ? c.face : null, 'big')
     : '';
   $('fc-title').textContent = title ? title.text : '';
   $('fc-stats').innerHTML = statTiles(c);

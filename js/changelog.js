@@ -12,9 +12,15 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.10';
+const APP_VERSION = '2.11';
 
 const CHANGELOG = [
+  { v: '2.11', date: '24 Dec', title: 'A friend\u2019s card, properly',
+    notes: [
+      'The avatar on a friend\u2019s profile was a dot. It is the full portrait and frame now.',
+      'Somebody who never set a name shows as their tag rather than as \u201cA watcher\u201d, which named nobody.',
+      'And if you have not set a name yourself, Find now tells you, because your friends are the ones who see the gap.'
+    ] },
   { v: '2.10', date: '24 Dec', title: 'Friend requests actually send',
     notes: [
       'Sending a friend request failed every time. The table was missing one line of permission on the server \u2014 nothing to do with your account.',
