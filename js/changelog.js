@@ -12,9 +12,14 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.5';
 
 const CHANGELOG = [
+  { v: '2.5', date: '24 Dec', title: 'The banner reads properly now',
+    notes: [
+      'The summon banner was showing a horizontal band across the character\u2019s eyes \u2014 forehead gone, chin gone. The drawings are 4:5 and the banner is nearly 2:1, so filling one with the other had to crop that hard.',
+      'The portrait now has a frame of its own at the drawing\u2019s own shape, so nothing is cut off, and the painted banner fills the space beside it with the name on top. Same for the weapon banner.'
+    ] },
   { v: '2.4', date: '24 Dec', title: 'Somewhere to actually stand',
     notes: [
       'The six zones are painted now. Moonlit Glade is a standing stone circle under the moon, the Tideway is a flooded sea cavern, Cinder Reach is cracked lava field, the Pass is a snowbound rope bridge, the Sanctum is a candlelit hall and the Abyss is broken stone adrift under a black sun. Walking from one into the next fades between them.',

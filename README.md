@@ -267,6 +267,26 @@ and the middle is left alone. Sakura is a light skin and gets its own
 scrim built from the opposite colour, or white text lands on a white
 cathedral floor.
 
+## Why the banner portrait has a frame round it
+
+The character drawings are 640x800. The banner hero is about 390x200. Fill
+one with the other and you crop away 59% of the picture's height, which
+lands as a band across the eyes with the forehead and chin gone.
+
+Fitting the drawing whole instead is worse, and the reason is worth
+remembering: **these drawings are pencil on white paper, not cut-outs.**
+`background-size: contain` therefore lays a white rectangle across the
+painted banner. Only the enemy art carries an alpha channel.
+
+So the portrait keeps a 160x200 frame of its own, which is the drawing's
+own 4:5 and crops nothing, and the banner art fills the rest with the name
+over it. The weapon hero uses the same 160x200 slot, which is also the
+shape the weapon artwork is being drawn to.
+
+If cut-out character art ever arrives, the frame can go and the drawing can
+stand on the banner directly.
+
+
 ## Finery, and why it had to exist
 
 Measured, every sink in this game but one ran dry. Gold buys 55 million
@@ -370,7 +390,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=28/?v=29/g' index.html     # the current value is 28
+    sed -i 's/?v=29/?v=30/g' index.html     # the current value is 29
 
 
 ## Where the money goes

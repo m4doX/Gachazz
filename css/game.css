@@ -1016,19 +1016,40 @@ details.info > p { margin: 6px 0 0; }
   position: relative; border-radius: var(--rad); overflow: hidden;
   border: 1px solid var(--line); background: #0b0c18;
 }
-/* The drawing is 4:5, which at dock width is taller than the dock. Capped and
-   cropped to the face, so the pity bar and the two buttons stay on screen. */
-.vowhero .art-wrap { height: 200px; overflow: hidden; }
-.vowhero .art-paint { background-position: center 32%; }
+/* The drawing is 4:5 and the banner is nearly 2:1, so cropping one to fill
+   the other showed a horizontal band across the eyes: forehead gone, chin
+   gone. Fitting it whole instead was worse, because these drawings are
+   pencil on white paper rather than cut-outs, so `contain` laid a white
+   slab across the painted banner.
+
+   So the portrait gets a frame of its own at the drawing's own 4:5, which
+   crops nothing, and the banner art fills the space beside it with the name
+   sitting on top. Which is what a gacha banner looks like anyway. */
+.vowhero { display: flex; align-items: center; gap: 0; padding: 10px 0 10px 12px; }
+.vowhero .art-wrap {
+  flex: 0 0 auto; width: 160px; height: 200px; overflow: hidden;
+  border-radius: 10px; border: 1px solid rgba(255,255,255,.2);
+  box-shadow: 0 10px 26px rgba(0,0,0,.55);
+}
+.vowhero .art-paint { background-size: cover; background-position: center top; }
 .vowhero .art-wrap > svg { height: 100%; width: auto; margin: 0 auto; }
 .vowhero > svg { display: block; width: 100%; }
 .vowthumbs .art-wrap { height: 54px; overflow: hidden; }
 .vowthumbs .art-wrap > svg { height: 100%; width: auto; margin: 0 auto; }
+/* The silk under the name is the brightest thing on this banner, so the
+   scrim goes behind the words rather than across the whole hero: darken
+   everything and the artwork may as well not be there. */
 .vowhero .cap {
-  position: absolute; left: 0; right: 0; bottom: 0;
-  padding: 26px 12px 10px;
-  background: linear-gradient(transparent, rgba(6,7,14,.92));
+  position: relative; z-index: 2; flex: 1 1 auto; min-width: 0;
+  align-self: stretch; display: flex; flex-direction: column; justify-content: center;
+  padding: 12px 14px; background: none;
 }
+.vowhero .cap::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, transparent, rgba(6,7,14,.74) 22%, rgba(6,7,14,.82));
+}
+.vowhero .cap h3 { text-shadow: 0 1px 6px rgba(0,0,0,.95); }
+.vowhero .cap .ep { color: #c3c8e2; text-shadow: 0 1px 5px rgba(0,0,0,.95); }
 .vowhero .cap h3 { font-size: 19px; color: var(--gold-hi); }
 .vowhero .cap .ep { font-size: 11.5px; color: var(--muted); }
 .vowthumbs { display: flex; gap: 6px; }
@@ -1293,7 +1314,8 @@ html[data-skin="sakura"] .arena { border: 1px solid #2b2440; }
 /* ------------------------------------------------------- the armoury gate */
 .gatepane[hidden] { display: none; }
 .arm-art { background: #0b0c18; }
-.vowhero.arm .art-wrap { height: 220px; display: grid; place-items: center; background: none; }
+.vowhero.arm .art-wrap { height: 200px; width: 160px; display: grid; place-items: center;
+  background: rgba(9,10,20,.5); }
 .vowhero.arm .art-wrap > svg { height: 100%; width: auto; }
 .vowthumbs button .arm-art { background: #0b0c18; }
 /* The forge is lit from the metal, not from the sky, so its curtain is warmer
@@ -1610,12 +1632,6 @@ html[data-skin="neon"] body::before { opacity: .62; filter: saturate(1.5) hue-ro
 }
 .vowhero.arm {
   background: url(../img/banner/arm.webp) center / cover no-repeat, #0b0c18;
-}
-/* The portrait is a cut-out with transparent corners, so without this the
-   banner art runs straight into the character's face. */
-.vowhero::before {
-  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(70% 90% at 50% 42%, rgba(6,7,14,.55), transparent 72%);
 }
 .vowhero .art-wrap, .vowhero .cap { position: relative; z-index: 2; }
 /* The filigree went on the banner hero first, where the portrait covered
