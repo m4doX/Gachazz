@@ -125,7 +125,15 @@ function playGate(tier, done) {
   const t0 = performance.now();
 
   function frame(now) {
-    const t = now - t0;
+    try { return draw(now); }
+    catch (err) { console.error('[gate] frame failed', err); finish(); }
+  }
+  function draw(now) {
+    /* A rAF callback's `now` is the frame's start time, which can predate
+       the performance.now() taken when it was scheduled, so the first frame
+       can arrive with a negative t. Below, that put tiers 3 and 4 — whose
+       first phase has zero length — into a branch that divides by it. */
+    const t = Math.max(0, now - t0);
     ctx.clearRect(0, 0, W, H);
 
     /* Light adds, it does not cover. Everything from here is drawn additively,
@@ -133,7 +141,7 @@ function playGate(tier, done) {
        one — the first attempt stroked flat lines and looked like a diagram. */
     ctx.globalCompositeOperation = 'lighter';
 
-    if (t < DROP) {                                   /* -------- the gathering */
+    if (DROP > 0 && t < DROP) {                       /* -------- the gathering */
       const k = t / DROP, e = k * k * (3 - 2 * k);    /* in, and slowing as it comes */
       ctx.fillStyle = T.hue[1];
       for (const c of comers) {
@@ -395,7 +403,15 @@ function playForge(tier, done) {
   const t0 = performance.now();
 
   function frame(now) {
-    const t = now - t0;
+    try { return draw(now); }
+    catch (err) { console.error('[gate] frame failed', err); finish(); }
+  }
+  function draw(now) {
+    /* A rAF callback's `now` is the frame's start time, which can predate
+       the performance.now() taken when it was scheduled, so the first frame
+       can arrive with a negative t. Below, that put tiers 3 and 4 — whose
+       first phase has zero length — into a branch that divides by it. */
+    const t = Math.max(0, now - t0);
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
 

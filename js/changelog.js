@@ -12,9 +12,14 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.13';
+const APP_VERSION = '2.14';
 
 const CHANGELOG = [
+  { v: '2.14', date: '24 Dec', title: 'Summoning works again',
+    notes: [
+      'Yesterday\u2019s gate animation broke most summons: the screen went dark and empty and stayed there until you clicked it. Fixed. Three and four star pulls were the ones affected \u2014 about five in six of every pull you made.',
+      'A gate that fails for any reason now closes itself and shows your cards. You paid for the pull; nothing should be able to strand it behind a curtain.'
+    ] },
   { v: '2.13', date: '24 Dec', title: 'The gate takes its time',
     notes: [
       'A five-star character no longer simply appears. The light gathers from the edge of the gate, a star falls through it, hangs a moment, and breaks \u2014 about four seconds, the same length the forge takes for a five-star weapon. Four and three stars are unchanged.',
