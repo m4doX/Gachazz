@@ -309,7 +309,7 @@ function weaponSVG(kind, rarity) {
 
 function foeSVG(shape, element, big) {
   const el = ELEMENTS[element] || { hue: '#9a8cf0', soft: '#cfc6ff', deep: '#2a2250' };
-  const k = (shape + element).replace(/[^a-z]/g, '');
+  const k = (shape + element).replace(/[^a-z]/g, '') + (++portraitSeq);
   const eyes = `<ellipse cx="46" cy="56" rx="5" ry="${big ? 7 : 6}" fill="#fff" opacity=".95"/>
     <ellipse cx="74" cy="56" rx="5" ry="${big ? 7 : 6}" fill="#fff" opacity=".95"/>
     <ellipse cx="46" cy="57" rx="2.4" ry="3.6" fill="#140d22"/>
@@ -328,9 +328,18 @@ function foeSVG(shape, element, big) {
       <path d="M60,24 L84,38 L84,76 L60,96 L36,76 L36,38 Z" fill="none" stroke="${el.soft}" stroke-width="1.6" opacity=".6"/>
       <circle cx="60" cy="58" r="9" fill="${el.soft}" opacity=".85"/>`
   };
-  return `<svg viewBox="0 0 120 120" class="foe" xmlns="http://www.w3.org/2000/svg">
+  const svg = `<svg viewBox="0 0 120 120" class="foe" xmlns="http://www.w3.org/2000/svg">
     <defs><radialGradient id="g${k}" cx=".42" cy=".34" r=".8">
       <stop offset="0" stop-color="${el.soft}"/><stop offset="1" stop-color="${el.deep}"/>
     </radialGradient></defs>
-    ${forms[shape] || forms.wisp}${shape === 'warden' ? '' : eyes}</svg>`;
+    ${forms[big ? 'warden' : shape] || forms.wisp}${big ? '' : eyes}</svg>`;
+
+  /* Bosses asked for a shape called 'boss' while the only form here was named
+     'warden', so every boss in the game has been quietly drawing itself as a
+     wisp. `big` decides it now, which is the flag the caller actually sets. */
+  const file = FOE_ART[big ? 'boss' : shape + ':' + element];
+  if (!file) return svg;
+  return `<div class="art-wrap">${svg}` +
+         `<div class="art-paint${big ? '' : ' fit'}" ` +
+         `style="background-image:url(img/foes/${file})"></div></div>`;
 }

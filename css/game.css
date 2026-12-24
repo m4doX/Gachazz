@@ -657,6 +657,10 @@ footer.credits button:hover { color: var(--rose); }
   background-size: cover; background-position: center top; background-repeat: no-repeat;
 }
 
+/* Enemy drawings are cut out and stand on nothing, so they are fitted whole
+   instead of cropped to fill the frame the way a portrait is. */
+.art-paint.fit { background-size: 86% auto; background-position: center; }
+
 /* ===========================================================================
    SKINS
 

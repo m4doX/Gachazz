@@ -241,6 +241,19 @@ const ZONES = [
 
 const FOE_SHAPES = ['wisp', 'slime', 'beast'];
 
+/* Enemy drawings, keyed by shape and element — and the boss, who is the same
+   cat in every zone. Only what has a drawing is listed: a wisp, a beast, or a
+   slime in a zone with nothing drawn for it keeps the SVG the game generates,
+   exactly as the characters do. */
+const FOE_ART = {
+  'slime:tide':    'slime-tide.png',
+  'slime:umbra':   'slime-umbra.png',
+  'slime:verdant': 'slime-verdant.png',
+  'slime:gale':    'slime-gale.png',
+  'slime:lumen':   'slime-lumen.png',
+  'boss':          'boss.jpg'
+};
+
 /* --------------------------------------------------------------- armoury */
 /* Weapons are bought, not summoned. One to a character; buy again to arm
    another. Each copy costs more than the last. */

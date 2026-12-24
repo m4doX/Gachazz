@@ -33,3 +33,20 @@ game. Promote one by renaming it to a five-star id and adding that id to
 `ART`, or leave it here until the five-star roster grows.
 
 **Credit** — the artwork in this folder was drawn by the repository owner.
+
+## foes/
+
+Enemy artwork, listed in `FOE_ART` in `js/data.js` and keyed by the enemy's
+shape and element — `slime:tide`, `slime:verdant` and so on — plus `boss`,
+which every zone's warden shares. Anything not listed keeps the SVG the game
+generates, so the drawn and the generated stand side by side in one wave.
+
+The slimes are cut out against transparency and fitted whole into the frame
+at 86%, which puts them at about the same visual weight as a generated foe.
+The boss keeps its white page: its outline is open enough that a flood fill
+leaks straight into the animal and erases it.
+
+| | |
+| --- | --- |
+| Slimes | square PNG with alpha, 320 x 320 |
+| Boss | 4:5 JPEG, 640 x 800, padded to fill the frame |
