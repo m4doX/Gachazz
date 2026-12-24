@@ -422,13 +422,34 @@ nav#tabs button .lab { min-width: 0; max-width: 100%; overflow: hidden; text-ove
 .rc .ep { font-size: 10.5px; color: var(--faint); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rc .row { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; margin-top: 3px; color: var(--muted); }
 .rc .lv { color: var(--paper); }
+/* These three sit over the portrait, and the portrait's painting is itself an
+   absolutely-positioned layer that comes LATER in the markup — so without a
+   z-index the stars and the resonance badge were painted underneath it. They
+   showed on the drawn portraits, whose SVG is in normal flow, and vanished on
+   exactly the characters most likely to be maxed: the 5-stars with artwork. */
+.rc .stars, .rc .res, .rc .inteam { z-index: 3; }
 .rc .stars { position: absolute; top: 5px; left: 6px; font-size: 9px; letter-spacing: -1px; text-shadow: 0 1px 3px #000; }
 .rc.own-3 .stars { color: var(--r3); } .rc.own-4 .stars { color: var(--r4); } .rc.own-5 .stars { color: var(--r5); }
+/* This sits on top of the artwork, which is pale in some portraits and
+   near-black in others, so it carries its own near-opaque plate rather than
+   trusting a text shadow to hold against both. */
 .rc .res {
-  position: absolute; top: 5px; right: 6px; font-size: 9.5px; font-weight: 700;
-  background: rgba(10,11,20,.8); border: 1px solid var(--line-2); border-radius: 5px; padding: 0 4px;
+  position: absolute; top: 5px; right: 6px; font-size: 10.5px; font-weight: 700;
+  line-height: 1.6; letter-spacing: .02em;
+  background: rgba(8,9,16,.9); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 5px;
   color: var(--lilac);
 }
+/* Maxed is a different fact from "has three copies", not a bigger number:
+   past here a duplicate deepens nobody and becomes shards. Gold says it the
+   way the rest of the game uses gold, and it reads across a full grid. */
+.rc .res.max {
+  color: #1b1405; letter-spacing: .08em; font-size: 9.5px;
+  background: linear-gradient(180deg, var(--gold-hi), #b8832f);
+  border-color: var(--gold-hi);
+  box-shadow: 0 0 10px rgba(227,177,99,.45);
+}
+html[data-skin="sakura"] .rc .res { background: rgba(255,250,253,.92); color: #6a4a78; border-color: #d9c2d6; }
+html[data-skin="sakura"] .rc .res.max { color: #1b1405; background: linear-gradient(180deg, var(--gold-hi), #b8832f); }
 .rc .inteam {
   position: absolute; bottom: 44px; right: 6px; font-size: 9px; letter-spacing: .1em;
   background: rgba(118,214,173,.18); border: 1px solid rgba(118,214,173,.55);

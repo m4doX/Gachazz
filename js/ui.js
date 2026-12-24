@@ -345,12 +345,22 @@ function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n] || n; }
 
 /* -------------------------------------------------------------------- keep */
 
+/* Resonance on the card, so a maxed character can be told from a fresh one
+   without opening them. Six is the ceiling: past it a duplicate stops
+   deepening anyone and turns into shards, which is a different decision
+   about whether to keep summoning, so it gets a word rather than a number. */
+function resBadge(res) {
+  if (res >= 6) return '<span class="res max" title="Fully resonated \u2014 more copies become shards">MAX</span>';
+  if (res > 0)  return '<span class="res">R' + roman(res) + '</span>';
+  return '';
+}
+
 function cardMarkup(id, owned) {
   const c = BY_ID[id], o = state.owned[id];
   const inTeam = state.team.indexOf(id) >= 0;
   return `<button class="rc ${owned ? 'own-' + c.rarity : 'locked'}${glow(c.rarity)}" data-char="${id}">
     <span class="stars">${RARITY[c.rarity].stars}</span>
-    ${owned && o.res ? `<span class="res">R${roman(o.res)}</span>` : ''}
+    ${owned ? resBadge(o.res) : ''}
     ${art(c)}
     ${inTeam ? '<span class="inteam">VIGIL</span>' : ''}
     <span class="meta">
@@ -376,14 +386,17 @@ function renderKeep() {
   let list = CHARACTERS.slice();
   if (rosterFilter === 'owned') list = list.filter(c => state.owned[c.id]);
   else if (rosterFilter === 'missing') list = list.filter(c => !state.owned[c.id]);
+  else if (rosterFilter === 'maxed') list = list.filter(c => state.owned[c.id] && state.owned[c.id].res >= 6);
   else if (ELEMENTS[rosterFilter]) list = list.filter(c => c.element === rosterFilter);
   list.sort((a, b) => (!!state.owned[b.id] - !!state.owned[a.id]) || (b.rarity - a.rarity)
     || (unitPower(b.id) - unitPower(a.id)) || a.name.localeCompare(b.name));
 
   $('roster').innerHTML = list.map(c => cardMarkup(c.id, !!state.owned[c.id])).join('');
-  $('keep-count').textContent = owned.length + ' of ' + CHARACTERS.length + ' found';
+  const maxed = owned.filter(id => state.owned[id].res >= 6).length;
+  $('keep-count').textContent = owned.length + ' of ' + CHARACTERS.length + ' found'
+    + (maxed ? ' \u00b7 ' + maxed + ' maxed' : '');
 
-  $('filters').innerHTML = [['all', 'Everyone'], ['owned', 'Found'], ['missing', 'Unfound']]
+  $('filters').innerHTML = [['all', 'Everyone'], ['owned', 'Found'], ['maxed', 'Maxed'], ['missing', 'Unfound']]
     .concat(Object.keys(ELEMENTS).map(k => [k, ELEMENTS[k].name]))
     .map(([k, label]) => `<button data-filter="${k}" aria-pressed="${rosterFilter === k}">${label}</button>`).join('');
 }
