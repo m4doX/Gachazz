@@ -274,6 +274,14 @@ cathedral floor.
 feedback table. Until somebody runs it in the Supabase SQL editor the two
 screens open and say they need an account; they do not break.
 
+**A policy is not a grant.** An RLS policy says which rows a role may
+touch; it does not give the role the right to touch the table at all. That
+is a plain `grant`, checked first, and a table without one refuses every
+statement with `permission denied` before a single policy is consulted.
+0001 and 0002 both grant. 0003 shipped without, so every friend request
+failed. Any new table in here needs its `revoke ... from anon` and its
+`grant ... to authenticated` in the same breath as its policies.
+
 Two things in that file are deliberate and should stay that way.
 
 Players get **no UPDATE policy on `profiles`**. That table holds `is_admin`
@@ -448,7 +456,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=34/?v=35/g' index.html     # the current value is 34
+    sed -i 's/?v=35/?v=36/g' index.html     # the current value is 35
 
 
 ## Where the money goes

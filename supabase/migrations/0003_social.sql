@@ -107,6 +107,13 @@ $$;
 grant execute on function public.my_tag() to authenticated;
 
 -- ------------------------------------------------------------- the friends
+--
+-- A policy says WHICH ROWS a role may touch. It does not grant the role the
+-- right to touch the table at all: that is a plain SQL grant, and without it
+-- Postgres refuses the statement before any policy is consulted. 0001 and
+-- 0002 both do this and this file did not, so every friend request came back
+-- "permission denied for table friends" and the game, which was swallowing
+-- the reason, said only that it could not send.
 
 create table if not exists public.friends (
   asker      uuid not null references auth.users (id) on delete cascade,
@@ -120,6 +127,9 @@ create table if not exists public.friends (
 create index if not exists friends_friend_idx on public.friends (friend);
 
 alter table public.friends enable row level security;
+
+revoke all on public.friends from anon;
+grant select, insert, update, delete on public.friends to authenticated;
 
 drop policy if exists "see my own ties"  on public.friends;
 drop policy if exists "ask"              on public.friends;
@@ -210,6 +220,10 @@ create table if not exists public.feedback (
 create index if not exists feedback_new_idx on public.feedback (handled, created_at desc);
 
 alter table public.feedback enable row level security;
+
+revoke all on public.feedback from anon;
+grant select, insert, update on public.feedback to authenticated;
+grant usage, select on sequence public.feedback_id_seq to authenticated;
 
 drop policy if exists "leave feedback"    on public.feedback;
 drop policy if exists "read my feedback"  on public.feedback;

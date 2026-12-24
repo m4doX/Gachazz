@@ -11,6 +11,21 @@
 
 const SOCIAL = { tag: '', name: '', friends: [], loaded: false, busy: false, err: '', tab: 'list' };
 
+/* A generic "could not" told nobody anything, least of all me: the first
+   friend request ever sent failed on a missing table grant and the toast
+   said only that it had not worked. The server's own words go to the
+   console every time, and as much of them as is useful goes on screen. */
+function socialFail(what, error) {
+  if (error) console.error('[social] ' + what, error);
+  const m = error && error.message ? String(error.message) : '';
+  if (/permission denied|violates row-level security/i.test(m)) {
+    return what + ': the server refused it. The friends migration may not have been run.';
+  }
+  if (/duplicate key/i.test(m)) return 'You already have a tie with them.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return what + ': no answer from the server.';
+  return m ? what + ': ' + m : what + '.';
+}
+
 function socialOn() {
   return !!(typeof CLOUD === 'object' && CLOUD.client && CLOUD.user);
 }
@@ -29,11 +44,14 @@ async function socialPublish() {
     card.title = look.title || 'watcher';
     card.plate = look.plate || 'none';
     card.face  = typeof lookFace === 'function' ? lookFace() : null;
-    await CLOUD.client.rpc('publish_card', {
+    const { error } = await CLOUD.client.rpc('publish_card', {
       p_name: (look.name || '').slice(0, 24),
       p_card: card
     });
-  } catch (e) { /* a card that fails to publish is not worth a word to anyone */ }
+    /* Nothing on screen: a stale card is not worth interrupting anybody for.
+       The console still gets it, so it is findable when something is wrong. */
+    if (error) console.error('[social] publish_card', error);
+  } catch (e) { console.error('[social] publish_card', e); }
 }
 
 /* ---------------------------------------------------------------- reading */
@@ -46,11 +64,14 @@ async function socialLoad(quiet) {
       CLOUD.client.rpc('my_tag'),
       CLOUD.client.rpc('my_friends')
     ]);
+    /* An RPC that fails comes back as data:null, not a throw, so without
+       this the roll just looked empty and said nothing was wrong. */
+    if (me.error || list.error) throw (me.error || list.error);
     if (me.data && me.data[0]) { SOCIAL.tag = me.data[0].tag || ''; SOCIAL.name = me.data[0].name || ''; }
     SOCIAL.friends = Array.isArray(list.data) ? list.data : [];
     SOCIAL.loaded = true;
   } catch (e) {
-    SOCIAL.err = 'Could not reach the roll. Try again in a moment.';
+    SOCIAL.err = socialFail('Could not reach the roll', e);
   }
   SOCIAL.busy = false;
   renderFriends();
@@ -74,12 +95,12 @@ async function socialAsk(tag) {
     const { error } = await CLOUD.client.from('friends')
       .insert({ asker: CLOUD.user.id, friend: who.user_id });
     SOCIAL.busy = false;
-    if (error) { toast('Could not send that request.'); renderFriends(); return; }
+    if (error) { toast(socialFail('Could not send that request', error)); renderFriends(); return; }
     toast('Request sent to ' + (who.name || who.tag) + '.', 'good');
     const box = $('fr-tag'); if (box) box.value = '';
     SOCIAL.tab = 'wait';
     socialLoad(true);
-  } catch (e) { SOCIAL.busy = false; toast('Could not send that request.'); renderFriends(); }
+  } catch (e) { SOCIAL.busy = false; toast(socialFail('Could not send that request', e)); renderFriends(); }
 }
 
 async function socialAccept(id) {
@@ -88,7 +109,7 @@ async function socialAccept(id) {
   const { error } = await CLOUD.client.from('friends')
     .update({ status: 'accepted' }).eq('asker', id).eq('friend', CLOUD.user.id);
   SOCIAL.busy = false;
-  if (error) { toast('Could not accept that.'); renderFriends(); return; }
+  if (error) { toast(socialFail('Could not accept that', error)); renderFriends(); return; }
   toast('Friend added.', 'good');
   SOCIAL.tab = 'list';
   socialLoad(true);
@@ -98,10 +119,11 @@ async function socialDrop(id) {
   if (!socialOn()) return;
   SOCIAL.busy = true; renderFriends();
   /* Either direction, because this one button refuses, cancels and removes. */
-  await CLOUD.client.from('friends').delete()
+  const { error } = await CLOUD.client.from('friends').delete()
     .or('and(asker.eq.' + CLOUD.user.id + ',friend.eq.' + id + '),' +
         'and(asker.eq.' + id + ',friend.eq.' + CLOUD.user.id + ')');
   SOCIAL.busy = false;
+  if (error) { toast(socialFail('Could not do that', error)); renderFriends(); return; }
   socialLoad(true);
 }
 
@@ -306,7 +328,7 @@ async function sendFeedback() {
     version: typeof APP_VERSION === 'string' ? APP_VERSION : null
   });
   $('fb-send').disabled = false;
-  if (error) { toast('That did not send. Try again in a moment.'); return; }
+  if (error) { toast(socialFail('That did not send', error)); return; }
   closeFeedback();
   toast('Sent \u2014 thank you. It is read.', 'good');
 }

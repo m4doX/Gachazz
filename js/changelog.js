@@ -12,9 +12,14 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.9';
+const APP_VERSION = '2.10';
 
 const CHANGELOG = [
+  { v: '2.10', date: '24 Dec', title: 'Friend requests actually send',
+    notes: [
+      'Sending a friend request failed every time. The table was missing one line of permission on the server \u2014 nothing to do with your account.',
+      'When something does go wrong now, the message says what went wrong instead of shrugging.'
+    ] },
   { v: '2.9', date: '24 Dec', title: 'Friends has its own door',
     notes: [
       'Friends moved out of the profile and onto the top bar, next to Menu, where you can reach it without going through two screens first.',
