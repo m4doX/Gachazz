@@ -42,6 +42,38 @@ Nothing loads an image. Every face in the game is generated from a handful of
 parameters in `js/data.js` — hair style, two hair tones, eye colour, skin,
 head crest — and drawn by `portraitSVG()`.
 
+## Accounts and saves
+
+Progress is saved to the browser the whole time, account or not. Signing in
+adds a copy in the cloud so a save follows you between devices.
+
+| | |
+| --- | --- |
+| Backend | Supabase (Postgres + Auth) |
+| Schema | `supabase/migrations/0001_saves.sql` — one `saves` row per player |
+| Config | `js/config.js` — project URL and publishable key |
+| Client | `js/cloud.js` |
+
+The publishable key is meant to ship inside the client. Every policy on `saves`
+tests `auth.uid() = user_id` and `anon` is revoked outright, so the key alone
+reads nothing: an account only ever reaches its own row.
+
+Syncing is deliberately dull. The save is pushed every ten seconds, when the tab
+is hidden, and on sign-out. Signing in pulls the stored save; if it disagrees
+with what is on the device, **both are shown and you choose** — neither is
+overwritten behind your back. Nothing here can fail into losing progress,
+because the local save is never discarded.
+
+Leave the two values in `js/config.js` empty and the game runs with no accounts
+at all, saving to the browser alone. That is what the claude.ai build does,
+since that page is not allowed to call other hosts.
+
+To point this at your own Supabase project: run the migration in the SQL editor,
+turn **Confirm email** off under Authentication → Sign In / Providers → Email so
+sign-up is instant, then paste the project URL and publishable key into
+`js/config.js`.
+
+
 ## Tuning it
 
 Balance lives in one place: the `F` object at the bottom of `js/data.js`.

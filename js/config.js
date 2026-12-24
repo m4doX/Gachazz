@@ -7,5 +7,5 @@
    browser only — which is what happens on the claude.ai artifact, where the
    page is not allowed to call other hosts. */
 
-const SUPABASE_URL = '';
-const SUPABASE_ANON_KEY = '';
+const SUPABASE_URL = 'https://lxehexuaepahbkkcqxjr.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_vLarZil2iG0l0EAIWvcvUQ_yAsCj0r5';

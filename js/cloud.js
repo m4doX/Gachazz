@@ -100,7 +100,6 @@ function askWhichSave(local, cloud, cloudData) {
     </div>`;
   $('pick-local').innerHTML = row(local);
   $('pick-cloud').innerHTML = row(cloud);
-  $('pickbox').dataset.pending = '1';
   window.__cloudPending = cloudData;
   $('picksave').hidden = false;
 }
@@ -175,9 +174,15 @@ async function submitAuth() {
 }
 
 async function signOutCloud() {
+  const el = $('account');
+  if (CLOUD.busy) return;                 /* a second click must not race the first */
+  CLOUD.busy = true;
+  if (el) { el.disabled = true; el.textContent = 'Saving\u2026'; }
+  /* push one last time so nothing played since the last sync is lost */
   try { await cloudPush(true); } catch (e) { /* keep going: the local save stands */ }
   try { await CLOUD.client.auth.signOut(); } catch (e) {}
-  CLOUD.user = null; CLOUD.lastPushed = '';
+  CLOUD.user = null; CLOUD.lastPushed = ''; CLOUD.busy = false;
+  if (el) el.disabled = false;
   renderAccount();
   toast('Signed out. This device keeps playing on its local save.');
 }
