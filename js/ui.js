@@ -485,12 +485,12 @@ function renderKeep() {
    person cannot. That is the only real difference between the two panes and
    the sheet says so out loud. */
 
-let keepTab = 'chars', armFilter = 'all';
+let keepTab = 'chars', armFilter = 'all', meltArmed = null;
 
 function setKeepTab(id) { keepTab = id; renderKeep(); $('dock').scrollTop = 0; }
 
 function refBadge(ref) {
-  if (ref >= ARM_REF_MAX) return '<span class="res max" title="Fully refined \u2014 spare copies stay spare">MAX</span>';
+  if (ref >= ARM_REF_MAX) return '<span class="res max" title="Fully refined">MAX</span>';
   if (ref > 0) return '<span class="res">R' + roman(ref) + '</span>';
   return '';
 }
@@ -538,6 +538,7 @@ function renderArmoury() {
 }
 
 function openArmSheet(wid) {
+  if (meltArmed && meltArmed !== wid) meltArmed = null;
   sheetId = null; sheetArm = wid;
   const w = WEAP[wid], box = $('sheetbox');
   const n = armsOwned(wid), owner = w.sig && BY_ID[w.sig] ? BY_ID[w.sig] : null;
@@ -566,6 +567,7 @@ function openArmSheet(wid) {
   const carriers = Object.keys(state.owned).filter(id => state.owned[id].arm === wid).map(id => BY_ID[id].name);
   const spare = armsFree(wid);
   const refFull = ref >= ARM_REF_MAX;
+  const melt = armMeltable(wid), worth = armMeltValue(wid);
 
   box.innerHTML = `
     <div class="top"><div class="art">${armArt(w)}</div>
@@ -588,6 +590,12 @@ function openArmSheet(wid) {
       <div class="sn">What it gives <span style="color:var(--muted);font-size:11.5px">\u00b7 at level ${lv}${ref ? ', refinement ' + roman(ref) : ''}</span></div>
       <div class="sd">${modLines(mods)}</div>
     </div>
+    ${refFull && melt ? `<div class="armrow">
+      <div class="lab">Spare copies</div>
+      <div class="cur">Refinement is full, so a spare does nothing on the shelf. The pot turns
+        each one into ${ARM_DUST[w.rarity]} Echo Dust, which buys character duplicates in the
+        Store \u2014 but keep one back for every character you want carrying it.</div>
+    </div>` : ''}
     <div class="armrow">
       <div class="lab">Carried by</div>
       <div class="cur ${carriers.length ? '' : 'none'}">${carriers.length ? esc(carriers.join(', ')) : 'Nobody \u2014 equip it from a character\u2019s sheet'}</div>
@@ -599,10 +607,15 @@ function openArmSheet(wid) {
         Level \u00d7${afford}<span class="sub">spend what you have</span></button>
       <button class="btn" data-armref="1" ${armCanRefine(wid) ? '' : 'disabled'}>
         ${refFull ? 'Fully refined' : 'Refine'}<span class="sub">${refFull
-          ? 'spare copies stay spare'
+          ? 'nothing left to deepen'
           : n < 2 ? 'your last copy stays whole'
           : spare < 1 ? 'every copy is carried'
           : 'consumes one spare copy'}</span></button>
+      <button class="btn ${melt && meltArmed === wid ? 'danger' : ''}" data-armmelt="1" ${melt ? '' : 'disabled'}>
+        ${melt && meltArmed === wid ? 'Melt \u2014 sure?' : 'Melt spare'}<span class="sub">${melt
+          ? (meltArmed === wid ? 'tap again, this cannot be undone'
+             : melt + (melt > 1 ? ' copies' : ' copy') + ' \u2192 ' + fmt(worth) + ' \u25c7')
+          : n < 2 ? 'your last copy stays whole' : 'every copy is carried'}</span></button>
       <button class="btn quiet" data-close="1">Close</button>
     </div>`;
   $('sheet').hidden = false;
@@ -956,7 +969,7 @@ function wire() {
   paintGateToggle();
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font],[data-shop],[data-gate],[data-wvow],[data-keep],[data-armch],[data-armfilter],[data-armlv],[data-armref]');
+    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font],[data-shop],[data-gate],[data-wvow],[data-keep],[data-armch],[data-armfilter],[data-armlv],[data-armref],[data-armmelt]');
 
     if (e.target.closest('#crystal')) {
       const r = channel();
@@ -984,6 +997,15 @@ function wire() {
       const n = t.dataset.armlv === 'max' ? armLevelsAfford(sheetArm) : 1;
       const got = armLevelUp(sheetArm, n);
       if (got) toast(WEAP[sheetArm].name + ' reaches level ' + armLevel(sheetArm) + '.', 'good');
+      openArmSheet(sheetArm); renderBar(); if (view === 'keep') renderKeep();
+      save(); return;
+    }
+    if (t.dataset.armmelt) {
+      if (meltArmed !== sheetArm) { meltArmed = sheetArm; openArmSheet(sheetArm); return; }
+      const name = WEAP[sheetArm].name, n = armMeltable(sheetArm), dust = armMelt(sheetArm);
+      meltArmed = null;
+      if (dust) toast(n + (n > 1 ? ' spare copies of ' : ' spare copy of ') + name
+        + ' went to the pot for ' + fmt(dust) + ' Echo Dust.', 'good');
       openArmSheet(sheetArm); renderBar(); if (view === 'keep') renderKeep();
       save(); return;
     }

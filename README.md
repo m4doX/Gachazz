@@ -213,6 +213,26 @@ Capping a five-star weapon costs about 1.42x what capping a five-star
 character costs, so it reads as a second investment in someone rather than a
 formality.
 
+## Where spare weapons go
+
+Past refinement V a spare copy does nothing on the shelf, so the sheet offers
+the **melting pot**: every spare copy becomes Echo Dust, which already buys
+character duplicates in the Store. It never touches a carried copy and never
+takes your last one, and it is a two-tap action because it cannot be undone.
+The sheet says plainly that you should keep one copy back per character you
+want carrying the weapon.
+
+This exposed a real hole. `armPrice` charged by how many copies you were
+HOLDING, so anything that consumed one quietly reset the price: buy, melt,
+buy again at the base rate, forever — and refining had the same effect from
+the moment it shipped. The forge now charges by how many it has already made
+you (`state.armBought`), which is what the growth curve always meant. Old
+saves seed it from what they hold, so no price moves.
+
+Melt values (15 / 55 / 200) sit under the character table (30 / 85 / 220) on
+purpose: a weapon can also be bought with gold, so paying full rate for one
+would still make the forge a dust mint, just a slower one.
+
 ## The economy
 
 Income is **geometric in depth**, because everything it buys is geometric too.
@@ -266,7 +286,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=24/?v=25/g' index.html     # the current value is 24
+    sed -i 's/?v=25/?v=26/g' index.html     # the current value is 25
 
 
 ## Where the money goes

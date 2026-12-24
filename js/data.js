@@ -463,6 +463,10 @@ const COST = { one: 120, ten: 1100 };
 const SEALS = { perWarden: 3, firstWarden: 12 };
 const ARM_PRICE_GROWTH = 1.7;
 const ARM_REF_MAX = 5;
+/* What a spare copy is worth at the melting pot. Deliberately under the
+   character table (30 / 85 / 220): a weapon can also be bought with gold,
+   so paying too well for one would make the forge a dust mint. */
+const ARM_DUST = { 3: 15, 4: 55, 5: 200 };
 /* The gate's odds, all in one place.
 
    The first cut ran a flat 1.2% for 65 pulls before soft pity moved at all,

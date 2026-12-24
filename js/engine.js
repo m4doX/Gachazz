@@ -27,7 +27,7 @@ function freshState() {
     /* Kept beside the counts rather than inside them. state.arms has always
        been a plain tally of copies and a dozen places read it that way; two
        more maps migrate from any old save without touching one of them. */
-    armLv: {}, armRef: {},
+    armLv: {}, armRef: {}, armBought: {},
     owned: {}, team: STARTER.slice(), depth: 0, stage: 1, advance: true,
     pity5: 0, pity4: 0, guaranteed: false, focus: 'kagari',
     /* The armoury gate keeps its own count of everything. Sharing pity between
@@ -82,6 +82,9 @@ function adopt(raw) {
   state.arms = raw.arms || {};
   state.armLv = raw.armLv || {};
   state.armRef = raw.armRef || {};
+  /* A save from before the forge counted its own output: assume everything
+     held was forged, which leaves every price exactly where it stands today. */
+  state.armBought = raw.armBought || Object.assign({}, state.arms);
   /* A weapon sold or renamed out of the game must not leave numbers behind,
      and a level past a cap that moved must come back down. */
   for (const k in state.armLv) {
@@ -93,6 +96,11 @@ function adopt(raw) {
     if (!WEAP[k]) { delete state.armRef[k]; continue; }
     const v = Math.floor(state.armRef[k]);
     state.armRef[k] = (isFinite(v) && v >= 0) ? Math.min(v, ARM_REF_MAX) : 0;
+  }
+  for (const k in state.armBought) {
+    if (!WEAP[k]) { delete state.armBought[k]; continue; }
+    const v = Math.floor(state.armBought[k]);
+    state.armBought[k] = (isFinite(v) && v >= 0) ? v : 0;
   }
   state.rites = raw.rites || {};
   state.seals = raw.seals || 0;
@@ -288,6 +296,19 @@ function armLevelsAfford(wid) {
 function armCanRefine(wid) {
   return armRefine(wid) < ARM_REF_MAX && armsFree(wid) >= 1 && armsOwned(wid) >= 2;
 }
+/* How many copies could go to the pot: the spare ones, never the last one you
+   hold. A carried copy is not spare, so nobody loses a weapon off a character. */
+function armMeltable(wid) { return Math.max(0, Math.min(armsFree(wid), armsOwned(wid) - 1)); }
+function armMeltValue(wid) { return (ARM_DUST[WEAP[wid].rarity] || 0) * armMeltable(wid); }
+function armMelt(wid) {
+  const n = armMeltable(wid);
+  if (!n) return 0;
+  const dust = (ARM_DUST[WEAP[wid].rarity] || 0) * n;
+  state.arms[wid] = armsOwned(wid) - n;
+  state.dust += dust;
+  return dust;
+}
+
 function armRefineUp(wid) {
   if (!armCanRefine(wid)) return false;
   state.arms[wid] = armsOwned(wid) - 1;
@@ -299,8 +320,12 @@ function armsEquipped(wid) {
 }
 function armsFree(wid) { return armsOwned(wid) - armsEquipped(wid); }
 
+/* The forge charges by how many it has ALREADY made you, not by how many you
+   are holding. Keying it to the current count meant anything that consumed a
+   copy — refining, and now melting — quietly reset the price, so a weapon
+   could be bought, melted and bought again at the base rate forever. */
 function armPrice(wid) {
-  const w = WEAP[wid], n = armsOwned(wid);
+  const w = WEAP[wid], n = state.armBought[wid] || 0;
   return {
     ember: Math.round(w.ember * Math.pow(ARM_PRICE_GROWTH, n)),
     seals: w.seals ? Math.round(w.seals * Math.pow(1.45, n)) : 0
@@ -311,6 +336,7 @@ function buyWeapon(wid) {
   if (state.ember < p.ember || state.seals < p.seals) return false;
   state.ember -= p.ember; state.seals -= p.seals;
   state.arms[wid] = armsOwned(wid) + 1;
+  state.armBought[wid] = (state.armBought[wid] || 0) + 1;
   return true;
 }
 function equipWeapon(charId, wid) {
