@@ -624,6 +624,19 @@ function renderObservatory() {
 
 /* ------------------------------------------------------------------ events */
 
+/* The arena is built once when a fight starts, so a post filled or emptied
+   mid-fight used to change the Characters tab and nothing else: you could be
+   looking at a team of four while three of them fought. That was survivable
+   when the battle lived behind a tab. Now it is always on screen, and the
+   two disagreeing is the first thing you see — so changing the line-up
+   reforms it. The fight restarts, which is the honest cost of swapping
+   someone in: no bringing a fresh character into a fight already half lost. */
+function reformVigil() {
+  startBattle(state.stage);
+  buildArena();
+  renderVigilChrome();
+}
+
 function wire() {
   /* A click anywhere over the animation cuts to the cards — the genre trains
      players to mash through it, and nothing good comes of making them wait. */
@@ -656,7 +669,8 @@ function wire() {
     if (t.dataset.char) { openSheet(t.dataset.char); return; }
     if (t.dataset.slot !== undefined) {
       const i = +t.dataset.slot, id = state.team[i];
-      if (id) { state.team[i] = null; renderKeep(); renderBar(); save(); toast(BY_ID[id].name + ' stands down.'); }
+      if (id) { state.team[i] = null; renderKeep(); renderBar(); reformVigil(); save();
+                toast(BY_ID[id].name + ' stands down. The vigil reforms.'); }
       else { rosterFilter = 'owned'; renderKeep(); $('roster').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       return;
     }
@@ -676,7 +690,7 @@ function wire() {
         if (slot < 0) { toast('The vigil is full. Stand someone down first.', 'bad'); return; }
         state.team[slot] = id;
       }
-      openSheet(id); renderBar(); renderKeep(); renderVigilChrome(); save(); return;
+      openSheet(id); renderBar(); renderKeep(); reformVigil(); save(); return;
     }
     if (t.dataset.up) {
       if (buyUpgrade(t.dataset.up)) { toast(UP[t.dataset.up].name + ' raised.', 'gold'); renderObservatory(); renderBar(); renderWell(); save(); }

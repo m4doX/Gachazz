@@ -180,7 +180,7 @@ function eyeGroup(L) {
 function art(ch) {
   const ext = ART[ch.id];
   if (!ext) return portraitSVG(ch);          /* undrawn: the generated face stands alone */
-  return `<div class="art-wrap">${portraitSVG(ch)}` +
+  return `<div class="art-wrap painted">${portraitSVG(ch)}` +
          `<div class="art-paint" style="background-image:url(img/${ch.id}.${ext})"></div></div>`;
 }
 
@@ -344,7 +344,7 @@ function foeSVG(shape, element, big) {
   /* The SVG stays underneath as the fallback, and the element's colour sits
      behind the drawing as a glow — none of the five is red, so the art itself
      cannot say which zone you are in. */
-  return `<div class="art-wrap foe-art" style="--foeglow:${el.hue}">${svg}` +
+  return `<div class="art-wrap foe-art painted" style="--foeglow:${el.hue}">${svg}` +
          `<div class="art-paint${big ? '' : ' fit'}" ` +
          `style="background-image:url(img/foes/${file})"></div></div>`;
 }
