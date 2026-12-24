@@ -152,10 +152,25 @@ create policy "delete own save" on public.saves
 
 -- --------------------------------------------------------- the first admin
 -- Deliberately not in this file. The repository is public and an email address
--- in it would be too. Run this once in the SQL editor, with your own address:
+-- in it would be too.
 --
---   update public.profiles set is_admin = true where email = 'you@example.com';
+-- FIRST make the account by signing up in the game, or in the Supabase
+-- dashboard under Authentication -> Users -> Add user, with Auto Confirm on.
+-- A profile row only exists for an account that exists: this table mirrors
+-- auth.users and cannot be written into by hand.
 --
--- Check it took:
+-- Then, with that exact address:
 --
---   select email, is_admin, banned from public.profiles order by created_at;
+--   update public.profiles set is_admin = true
+--    where email = 'you@example.com'
+--    returning email, is_admin;
+--
+-- The `returning` matters. Without it an update that matched nothing reports
+-- "Success. No rows returned", which reads exactly like an update that worked.
+-- With it you get your row back, or an empty result that tells you the address
+-- is not one the database knows.
+--
+-- To see every account the game has:
+--
+--   select email, is_admin, banned, created_at
+--     from public.profiles order by created_at;

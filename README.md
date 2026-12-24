@@ -134,10 +134,18 @@ Two things follow from the game being a static page:
   inserts a row in `grants` instead; the player's client claims it on load and
   once a minute thereafter, applies it, and stamps it applied.
 
-To create the first admin, run the migration, then — separately, not in this
-repository, which is public —
+To create the first admin: make the account first (sign up in the game, or in
+the Supabase dashboard under Authentication → Users), run the migration, then
+— separately, not in this repository, which is public —
 
-    update public.profiles set is_admin = true where email = 'your address';
+    update public.profiles set is_admin = true
+     where email = 'your address'
+     returning email, is_admin;
+
+`profiles` mirrors `auth.users` and has no row for an account that does not
+exist, so this matches nothing until the account is made. Keep the
+`returning`: without it an update that matched nothing reports "Success. No
+rows returned", which reads exactly like one that worked.
 
 ## Shipping a change
 
