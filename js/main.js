@@ -67,6 +67,8 @@ function loop() {
       save();
     }
   } else if (battle && battle.over && !battle.empty && performance.now() > holdUntil) {
+    /* Always back to the ladder. A trial is one attempt, not a loop: left
+       to restart itself it would farm its own reward on repeat. */
     startBattle(state.stage);
     buildArena();
   } else if (battle && battle.empty && state.team.some(Boolean)) {
@@ -80,7 +82,11 @@ function loop() {
   if (++barTick >= 3) {
     barTick = 0;
     renderBar(); renderTabs();
-    if (view === 'vigil') { renderWell(); if (typeof renderDaily === 'function') renderDaily(); }
+    if (view === 'vigil') {
+      renderWell();
+      if (typeof renderDaily === 'function') renderDaily();
+      if (typeof renderTrials === 'function') renderTrials();
+    }
   }
   /* Only the clocks move every second; the board itself is left alone so a
      rebuild never lands under a finger that is mid-choice. */
@@ -109,6 +115,7 @@ function rebootViews() {
   renderBar(); renderTabs(); renderWell(); renderVigilChrome();
   renderSummon(); renderKeep(); renderStore(); renderObservatory();
   if (typeof renderDaily === 'function') renderDaily();
+  if (typeof renderTrials === 'function') renderTrials();
   startBattle(state.stage); buildArena();
 }
 
@@ -163,6 +170,7 @@ function start(hot) {
      alternative is a write to the server every time anybody taps the well. */
   if (typeof wireExped === 'function') wireExped();
   if (typeof wireDaily === 'function') wireDaily();
+  if (typeof wireTrials === 'function') wireTrials();
   if (typeof wireSocial === 'function') {
     wireSocial();
     setInterval(() => { if (typeof socialPublish === 'function') socialPublish(); }, 600000);

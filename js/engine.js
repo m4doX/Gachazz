@@ -571,10 +571,12 @@ function makeAllies() {
 
 let battle = null;
 
-function startBattle(stage) {
+function startBattle(stage, trial) {
   battle = {
-    stage, zone: zoneName(stage), boss: isBossStage(stage),
-    allies: makeAllies(), foes: makeFoes(stage),
+    stage, zone: trial ? trial.name : zoneName(stage), boss: trial ? true : isBossStage(stage),
+    trial: trial || null,
+    allies: makeAllies(),
+    foes: trial ? [trialFoe(trial)] : makeFoes(stage),
     over: false, won: false, elapsed: 0, pops: [], log: [], holdUntil: 0
   };
   if (!battle.allies.length) { battle.over = true; battle.won = false; battle.empty = true; }
@@ -607,6 +609,19 @@ function dealDamage(src, tgt, mult, opts) {
   const critRate = 0.05 + buffValue(src, 'crit') + (src.critBonus || 0) + (opts.crit || 0);
   const crit = Math.random() < critRate;
   let dmg = F.damage(atk, mult, def, em, crit ? CRIT_MULT : 1);
+
+  /* A trial's standing condition: the element it names strikes true and
+     nothing else does. Applied here rather than to the attacker's stats so
+     it covers every skill, every hit of a multi, and never leaks into the
+     ladder. */
+  if (typeof trialDamageScale === 'function') {
+    const ts = trialDamageScale(src);
+    /* No Math.max(1) here. F.damage floors at 1 so that a hit always does
+       something, which is right on the ladder and wrong here: a floor of 1
+       times four allies times a hundred swings is a win by attrition, and
+       the condition would mean nothing again. */
+    if (ts !== 1) dmg = Math.floor(dmg * ts);
+  }
 
   if (tgt.shield > 0) {
     const used = Math.min(tgt.shield, dmg);
@@ -738,6 +753,15 @@ function stepBattle(dt) {
 }
 
 function finishBattle() {
+  /* A trial borrows the arena and nothing else: no depth, no stage, none
+     of the ladder's pay. The Vigil goes back to exactly where it stood. */
+  if (battle.trial) {
+    const out = { won: battle.won, stage: battle.stage, star: 0, ember: 0,
+                  firstClear: false, next: state.stage, trial: battle.trial };
+    say(battle.won ? battle.trial.name + ' gives way.' : 'The Vigil withdraws.');
+    if (typeof trialFinish === 'function') trialFinish(battle.won);
+    return out;
+  }
   const st = battle.stage, boss = battle.boss;
   const out = { won: battle.won, stage: st, star: 0, ember: 0, firstClear: false, next: st };
 

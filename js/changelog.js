@@ -12,9 +12,15 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.17';
+const APP_VERSION = '2.18';
 
 const CHANGELOG = [
+  { v: '2.18', date: '24 Dec', title: 'Trials',
+    notes: [
+      'Three trials a day, on the Battle screen. Each is one hard warden with a condition: only the element it names can hurt it at all. Bring Verdant to the Choking Green or you will not scratch it.',
+      'They pay shards and medals, once each per day. A trial borrows the arena for one fight and changes nothing else \u2014 not your stage, not your depth, none of the ladder\u2019s pay. Win or lose, the Vigil carries on where it left off.',
+      'The point is to make the roster matter. Four of one element clears it fastest, one scrapes through, none cannot win at all.'
+    ] },
   { v: '2.17', date: '24 Dec', title: 'Something to do today',
     notes: [
       'Three small goals a day, on the Battle screen: hold a few stages, open the gate, work the forge, strike the well, bring back expeditions, raise an upgrade. Each pays gems and shards, and finishing all three pays again with a medal on top.',
