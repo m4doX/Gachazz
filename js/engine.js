@@ -298,7 +298,7 @@ function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
 function rollOnce() {
   state.pity5++; state.pity4++;
-  let p5 = 0.012;
+  let p5 = PITY.base;
   if (state.pity5 >= PITY.hard) p5 = 1;
   else if (state.pity5 > PITY.soft) p5 += (state.pity5 - PITY.soft) * PITY.softStep;
 
@@ -307,7 +307,7 @@ function rollOnce() {
   if (r < p5) {
     rarity = 5;
     if (state.guaranteed) { id = state.focus; state.guaranteed = false; }
-    else if (Math.random() < 0.5) { id = state.focus; }
+    else if (Math.random() < PITY.vow) { id = state.focus; }
     else { id = pick(POOL[5].filter(x => x !== state.focus)); state.guaranteed = true; }
     state.pity5 = 0; state.pity4 = 0; state.stats.five++;
   } else if (state.pity4 >= PITY.four || r < p5 + 0.085) {

@@ -9,7 +9,7 @@ dependencies, no network calls — open `index.html` and it plays.
    for up to eight hours while the tab is shut. Tapping it in a quick rhythm
    builds a resonance multiplier and pays more.
 2. **Summon.** Starlight buys pulls at the Nightfold Gate. 22 characters across
-   three rarities, with a pity counter (★5 certain at 80, soft pity from 65)
+   three rarities, with a pity counter (★5 certain at 65, soft pity from 45)
    and a vow system — half of every ★5 is the one you vowed to, and the half
    you miss makes the next one certain.
 3. **Duplicate.** A repeat copy raises that character's resonance to VI, each

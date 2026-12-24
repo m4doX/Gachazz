@@ -390,5 +390,13 @@ const F = {
 const COST = { one: 120, ten: 1100 };
 const SEALS = { perWarden: 3, firstWarden: 12 };
 const ARM_PRICE_GROWTH = 1.7;
-const PITY = { hard: 80, soft: 65, softStep: 0.065, four: 10 };
+/* The gate's odds, all in one place.
+
+   The first cut ran a flat 1.2% for 65 pulls before soft pity moved at all,
+   so 46% of the time you paid 7,800 gems to watch nothing happen, and the
+   character you actually vowed to took 134 pulls at the unlucky end. The dead
+   stretch was the problem, not the ceiling: a ramp that starts at 45 is felt,
+   a ramp that starts at 65 is only read about. `vow` is the chance a 5-star
+   is the one you vowed to; miss it and the next is certain regardless. */
+const PITY = { base: 0.02, hard: 65, soft: 45, softStep: 0.05, four: 10, vow: 0.65 };
 const EXCHANGE = { 4: 600, 5: 2400 };

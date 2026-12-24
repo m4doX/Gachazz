@@ -243,10 +243,17 @@ function renderSummon() {
       ${art(c)}<div class="nm">${esc(c.name)}</div></button>`;
   }).join('');
 
+  /* Two different promises live here and the old wording ran them together:
+     one is WHEN a 5-star arrives, the other is WHICH 5-star it is. Reading
+     "your vow, certain" as "a 5-star is coming" is the obvious mistake, so
+     each line now says which of the two it is talking about. */
+  const vowName = esc(BY_ID[state.focus].name);
   $('pityline').innerHTML = `
     <span>Pulls since a ★5: <b class="num">${state.pity5}</b></span>
-    <span class="${warm ? 'warm' : ''}">${warm ? 'The gate is warm — ' : ''}Guaranteed within <b class="num">${toPity}</b></span>
-    <span>Next ★5: <b>${state.guaranteed ? 'your vow, certain' : '50/50 for your vow'}</b></span>
+    <span class="${warm ? 'warm' : ''}">${warm ? 'The gate is warm — ' : ''}a ★5 within <b class="num">${toPity}</b> more</span>
+    <span>When a ★5 lands: <b>${state.guaranteed
+        ? vowName + ', certain'
+        : '2 in 3 it is ' + vowName}</b></span>
     <span>Total summons: <b class="num">${state.stats.pulls}</b></span>`;
 
   $('pull-1').disabled = !one;
