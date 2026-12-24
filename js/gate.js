@@ -15,6 +15,18 @@
 
 const FALL = 420;                    /* ms the star takes to come down */
 
+/* The character gate keeps its own numbers for the same reason the forge
+   does: TIER is shared between the two and moving a five-star there would
+   change both. A five-star is not a louder three-star, it is a longer one.
+   The sky gathers before anything falls, and the star does not land the
+   moment it arrives — it hangs, and you get a beat to realise what colour
+   it is, which is the part worth paying for. */
+const STAR = {
+  5: { gather: 600, fall: 560, hang: 380, hold: 2400, rings: 6, sparks: 320 },
+  4: { gather: 0, fall: FALL, hang: 0 },
+  3: { gather: 0, fall: FALL, hang: 0 }
+};
+
 const TIER = {
   5: { hold: 1850, rings: 3, sparks: 170, rays: 18, motes: 38,
        hue: ['#fff6da', '#ffd98a', '#e8a53f'] },
@@ -53,6 +65,8 @@ function playGate(tier, done) {
   if (!gateOn() || calmMotion() || !wrap || !cv || !cv.getContext) { done(); return; }
 
   const T = TIER[tier] || TIER[3];
+  const S = STAR[tier] || STAR[3];
+  const HOLD = S.hold || T.hold, RINGS = S.rings || T.rings, NSPARK = S.sparks || T.sparks;
   const ctx = cv.getContext('2d');
   let over = false;
 
@@ -62,6 +76,7 @@ function playGate(tier, done) {
     cancelAnimationFrame(GATE.raf);
     GATE.stop = null;
     wrap.hidden = true;
+    delete wrap.dataset.tier;
     window.removeEventListener('keydown', onKey);
     done();
   }
@@ -85,8 +100,15 @@ function playGate(tier, done) {
   const maxR = Math.max(W, H) * 0.62;
   const trail = [];
 
+  /* Points of light drawn in from every edge while the sky makes up its mind. */
+  const comers = [];
+  for (let i = 0; i < (S.gather ? 56 : 0); i++) {
+    comers.push({ a: Math.random() * 6.2832, d: 0.55 + Math.random() * 0.8,
+                  r: 0.6 + Math.random() * 1.7, lag: Math.random() * 0.3 });
+  }
+
   const sparks = [];
-  for (let i = 0; i < T.sparks; i++) {
+  for (let i = 0; i < NSPARK; i++) {
     const a = Math.random() * 6.2832, s = 90 + Math.random() * 520;
     sparks.push({ vx: Math.cos(a) * s, vy: Math.sin(a) * s,
                   r: 0.7 + Math.random() * 1.9, life: 0.55 + Math.random() * 0.75 });
@@ -97,7 +119,9 @@ function playGate(tier, done) {
                  r: 0.6 + Math.random() * 1.5, ph: Math.random() * 6.2832 });
   }
 
-  const total = FALL + T.hold;
+  const DROP = S.gather;                  /* when the star starts to fall */
+  const LAND = DROP + S.fall + S.hang;    /* and when it finally breaks */
+  const total = LAND + HOLD;
   const t0 = performance.now();
 
   function frame(now) {
@@ -109,9 +133,38 @@ function playGate(tier, done) {
        one — the first attempt stroked flat lines and looked like a diagram. */
     ctx.globalCompositeOperation = 'lighter';
 
-    if (t < FALL) {                                   /* ---------- the fall */
-      const k = t / FALL, e = k * k;                  /* accelerating, not linear */
+    if (t < DROP) {                                   /* -------- the gathering */
+      const k = t / DROP, e = k * k * (3 - 2 * k);    /* in, and slowing as it comes */
+      ctx.fillStyle = T.hue[1];
+      for (const c of comers) {
+        const p = Math.max(0, (e - c.lag) / (1 - c.lag));
+        const d = maxR * c.d * (1 - p * 0.92);
+        ctx.globalAlpha = p * p * 0.9;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(c.a) * d, cy + Math.sin(c.a) * d, c.r * (0.6 + 1.2 * p), 0, 6.2832);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      halo(cx, cy, 10 + 40 * e * e);
+
+    } else if (t < DROP + S.fall) {                   /* ---------- the fall */
+      const k = (t - DROP) / S.fall, e = k * k;       /* accelerating, not linear */
       const x = sx + (cx - sx) * e, y = sy + (cy - sy) * e;
+
+      /* The star starts off-screen and accelerates, so for the first third
+         of the fall there was nothing on screen at all: the gathering had
+         ended and the star had not arrived. Half a second of blank canvas in
+         the middle of the build-up reads as a hang, not as suspense. What
+         the gathering drew in stays lit, and brightens as the thing it is
+         waiting for comes down. */
+      if (S.gather) {
+        /* Picks up exactly where the gathering left off — 50px at full
+           alpha — and grows from there. A hand-off that starts dimmer than
+           it ended is a dip, and the eye reads a dip as something having
+           gone wrong. */
+        ctx.globalAlpha = 1;
+        halo(cx, cy, 50 + 16 * e);
+      }
       trail.push({ x, y });
       if (trail.length > 20) trail.shift();
       for (let i = 0; i < trail.length; i++) {
@@ -123,9 +176,43 @@ function playGate(tier, done) {
       ctx.globalAlpha = 1;
       halo(x, y, 40);
 
+    } else if (t < LAND) {                            /* ---------- held, burning */
+      /* The star has arrived and has not broken yet. It swells, it shakes,
+         and the light it is about to throw is already the colour it will be.
+         This is the beat that tells you what you have before the cards do. */
+      const k = (t - DROP - S.fall) / S.hang;
+      for (let i = trail.length - 1; i >= 0; i--) {
+        const p = trail[i], f = i / trail.length;
+        ctx.globalAlpha = f * f * 0.75 * (1 - k);
+        ctx.fillStyle = T.hue[1];
+        ctx.beginPath();
+        ctx.arc(p.x + (cx - p.x) * k, p.y + (cy - p.y) * k, (1 + f * 7) * (1 - k * 0.6), 0, 6.2832);
+        ctx.fill();
+      }
+      ctx.globalAlpha = (1 - k) * 0.45;               /* a ring closing on it */
+      ctx.strokeStyle = T.hue[1];
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR * 0.34 * (1 - k * k) + 46, 0, 6.2832);
+      ctx.stroke();
+
+      ctx.globalAlpha = 1;
+      /* 62, not 40: the fall ends with the landing glow and the star's own
+         halo both lit, so a hang that opens at 40 is a step down at exactly
+         the beat that is meant to be building. */
+      const shake = Math.sin(t / 26) * 2.4 * k;
+      halo(cx + shake, cy, 72 + 30 * k * k);
+
     } else {                                          /* ------- and the landing */
-      const a = t - FALL;
-      const fade = Math.max(0, 1 - a / T.hold);       /* everything dies together */
+      const a = t - LAND;
+      const fade = Math.max(0, 1 - a / HOLD);         /* everything dies together */
+
+      /* A five-star takes the screen for a tenth of a second. Nothing else does. */
+      if (S.gather && a < 120) {
+        ctx.globalAlpha = (1 - a / 120) * 0.62;
+        ctx.fillStyle = T.hue[0];
+        ctx.fillRect(0, 0, W, H);
+      }
 
       const fl = Math.max(0, 1 - a / 420);            /* the flash of arrival */
       if (fl > 0) {
@@ -155,7 +242,7 @@ function playGate(tier, done) {
       }
 
       ctx.shadowColor = T.hue[1];                     /* shock rings */
-      for (let i = 0; i < T.rings; i++) {
+      for (let i = 0; i < RINGS; i++) {
         const ra = a - i * 230;
         if (ra <= 0) continue;
         const k = Math.min(1, ra / 900);

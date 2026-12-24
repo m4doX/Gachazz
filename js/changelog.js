@@ -12,9 +12,14 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.12';
+const APP_VERSION = '2.13';
 
 const CHANGELOG = [
+  { v: '2.13', date: '24 Dec', title: 'The gate takes its time',
+    notes: [
+      'A five-star character no longer simply appears. The light gathers from the edge of the gate, a star falls through it, hangs a moment, and breaks \u2014 about four seconds, the same length the forge takes for a five-star weapon. Four and three stars are unchanged.',
+      'Escape or a click skips it at any point, as before, and the animation is skipped outright if your system asks for reduced motion.'
+    ] },
   { v: '2.12', date: '24 Dec', title: 'Three things that were in the way',
     notes: [
       'Holding an upgrade button threw a new message on screen for every single level. The same message now lands once and counts itself \u2014 \u201cThe Long Vigil raised. \u00d714\u201d \u2014 and no more than four can ever be up at once.',
