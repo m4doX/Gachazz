@@ -182,9 +182,16 @@ function art(ch) {
          `<div class="art-paint" style="background-image:url(img/${ch.id}.png)"></div></div>`;
 }
 
+/* Every portrait defines its own gradients and clip path, and an id may only
+   appear once in a document. Keying them to the character id looked fine until
+   a ten-pull showed the same character twice: the duplicate ids collided and
+   every gradient fill fell back to black. The counter makes each drawing's ids
+   unique, however many copies of a character are on screen at once. */
+let portraitSeq = 0;
+
 function portraitSVG(ch) {
   const L = Object.assign({}, ch.look);
-  L.k = ch.id;                                   /* gradient ids must not collide */
+  L.k = ch.id + '_' + (++portraitSeq);
   L.el = (ELEMENTS[ch.element] || {}).hue || '#9a8cf0';
   const H = HAIR[L.hair] || HAIR.long;
   const lift = BROW[ch.role] || 0;

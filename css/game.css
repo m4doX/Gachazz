@@ -627,8 +627,12 @@ footer.credits button:hover { color: var(--rose); }
 .unit.foe .hpn { color: #e8a0a8; }
 @media (max-width: 620px) { .hpn { font-size: 8.5px; } }
 
-/* Painted artwork, when a character has any, sits over the generated SVG. */
-.art-wrap { position: relative; width: 100%; height: 100%; }
+/* Painted artwork, when a character has any, sits over the generated SVG.
+   The wrapper must size itself to the portrait inside it, not to its parent:
+   stretching it to the card's full height pushed each card's name and rarity
+   past the clip and they vanished. */
+.art-wrap { position: relative; display: block; line-height: 0; }
+.art-wrap > svg { display: block; width: 100%; height: auto; }
 .art-paint {
   position: absolute; inset: 0;
   background-size: cover; background-position: center top; background-repeat: no-repeat;
