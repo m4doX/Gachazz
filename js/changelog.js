@@ -12,9 +12,15 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.14';
+const APP_VERSION = '2.15';
 
 const CHANGELOG = [
+  { v: '2.15', date: '24 Dec', title: 'Gale joins the wheel',
+    notes: [
+      'Gale was never in the element table. Gale characters could not land a strong hit on anything, and Shrieking Pass was the one zone you could never bring a counter to. The wheel is now ember \u2192 verdant \u2192 gale \u2192 tide \u2192 ember.',
+      'This changes one old matchup: Verdant no longer beats Tide \u2014 Gale does. Verdant now beats Gale. Lumen and Umbra still answer each other.',
+      'Every character sheet now says what that character is strong against and weak to, and roster cards show a small green \u25b2 or red \u25bc for how they fare in the zone you are actually standing in.'
+    ] },
   { v: '2.14', date: '24 Dec', title: 'Summoning works again',
     notes: [
       'Yesterday\u2019s gate animation broke most summons: the screen went dark and empty and stayed there until you clicked it. Fixed. Three and four star pulls were the ones affected \u2014 about five in six of every pull you made.',

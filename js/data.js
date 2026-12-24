@@ -12,9 +12,20 @@ const ELEMENTS = {
   umbra:   { name: 'Umbra',   glyph: '闇', hue: '#ae8bf5', soft: '#dbc9ff', deep: '#2d1c52' }
 };
 
-/* ember burns verdant, verdant drinks tide, tide drowns ember.
-   lumen and umbra answer each other. */
-const ELEMENT_BEATS = { ember: 'verdant', verdant: 'tide', tide: 'ember', lumen: 'umbra', umbra: 'lumen' };
+/* ember burns verdant, verdant breaks gale, gale drives tide, tide drowns
+   ember. lumen and umbra answer each other.
+
+   Gale was in ELEMENTS and on four characters and a whole zone, but it was
+   not in this table at all, so it sat outside the game: a Gale character
+   could never land the 1.35, and Shrieking Pass was the one zone nobody
+   could ever bring a counter to. Rather than bolt it on, the three-cycle
+   opens into a four, which keeps two of the three original readings word
+   for word and gives every element exactly one thing it beats and one
+   thing that beats it. */
+const ELEMENT_BEATS = {
+  ember: 'verdant', verdant: 'gale', gale: 'tide', tide: 'ember',
+  lumen: 'umbra', umbra: 'lumen'
+};
 
 const ROLES = {
   striker:  { name: 'Striker',  mark: '◈', atk: 1.26, hp: 0.90, def: 0.95, spd: 104 },

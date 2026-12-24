@@ -503,10 +503,39 @@ function cardMarkup(id, owned) {
       </span>
       <span class="ep">${esc(c.epithet)}</span>
       <span class="row">
-        <span class="role" style="color:${ELEMENTS[c.element].hue}">${ELEMENTS[c.element].name} ${ROLES[c.role].name}</span>
+        <span class="role" style="color:${ELEMENTS[c.element].hue}">${ELEMENTS[c.element].name} ${ROLES[c.role].name}</span>${zoneEdge(c.element)}
         <span class="lv num">${owned ? 'Lv ' + o.level : '—'}</span>
       </span>
     </span></button>`;
+}
+
+/* Who an element eats and who eats it. Derived from the same function the
+   fight uses, never from a second copy of the table, so the sheet can never
+   quietly disagree with the damage. A wheel nobody can see changes nobody's
+   mind, which is most of why Gale sitting outside it went unnoticed. */
+function matchup(e) {
+  const ks = Object.keys(ELEMENTS);
+  return { strong: ks.filter(o => F.elementMult(e, o) > 1),
+           weak:   ks.filter(o => F.elementMult(e, o) < 1) };
+}
+function matchupLine(e) {
+  const m = matchup(e), bit = [];
+  if (m.strong.length) bit.push('Strong against ' + m.strong.map(k => ELEMENTS[k].name).join(' and '));
+  if (m.weak.length)   bit.push('weak to ' + m.weak.map(k => ELEMENTS[k].name).join(' and '));
+  return bit.length ? bit.join(' \u00b7 ') : 'Even against everything';
+}
+/* How a character fares in the zone the player is actually standing in. */
+function zoneEdge(el) {
+  if (typeof zoneOf !== 'function') return '';
+  const z = zoneOf(Math.max(1, state.depth || 1));
+  if (!z) return '';
+  const m = F.elementMult(el, z.element);
+  /* edge-hi / edge-lo, not up / down: `.up` is already the upgrade card in
+     game.css, a grid with a border and a background, and a bare `.up` here
+     inherited the lot — a 9px triangle came out as a 57x37 panel. */
+  if (m > 1) return '<span class="edge edge-hi" title="Strong in ' + esc(z.name) + '">\u25b2</span>';
+  if (m < 1) return '<span class="edge edge-lo" title="Weak in ' + esc(z.name) + '">\u25bc</span>';
+  return '';
 }
 
 function renderKeep() {
@@ -703,6 +732,7 @@ function openSheet(id) {
           <span class="tag-el" style="color:${el.hue};border-color:${el.hue}66">${el.name}</span>
           <span class="tag-el" style="color:var(--muted);border-color:var(--line)">${ROLES[c.role].mark} ${ROLES[c.role].name}</span>
         </div>
+        <div class="matchup">${matchupLine(c.element)}</div>
         <div class="line">Not yet found. ${c.rarity >= 4 ? EXCHANGE[c.rarity] + ' shards buys them outright at the Starforge.' : 'They turn up often at the gate.'}</div></div>
       </div>
       <div class="skillbox"><div class="sn">${esc(c.skill.name)}</div><div class="sd">${esc(c.skill.text)}</div></div>
@@ -726,6 +756,7 @@ function openSheet(id) {
           <span class="tag-el" style="color:${el.hue};border-color:${el.hue}66">${el.name}</span>
           <span class="tag-el" style="color:var(--muted);border-color:var(--line)">${ROLES[c.role].mark} ${ROLES[c.role].name}</span>
         </div>
+        <div class="matchup">${matchupLine(c.element)}</div>
         <div class="resbar" title="Resonance ${o.res} of 6">
           ${[1,2,3,4,5,6].map(i => `<i class="${o.res >= i ? 'on' : ''}"></i>`).join('')}
         </div>
