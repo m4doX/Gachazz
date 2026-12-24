@@ -178,8 +178,10 @@ function eyeGroup(L) {
    SVG stays underneath, so a character with no art still has a face and the
    game never shows a broken image. */
 function art(ch) {
+  const ext = ART[ch.id];
+  if (!ext) return portraitSVG(ch);          /* undrawn: the generated face stands alone */
   return `<div class="art-wrap">${portraitSVG(ch)}` +
-         `<div class="art-paint" style="background-image:url(img/${ch.id}.png)"></div></div>`;
+         `<div class="art-paint" style="background-image:url(img/${ch.id}.${ext})"></div></div>`;
 }
 
 /* Every portrait defines its own gradients and clip path, and an id may only

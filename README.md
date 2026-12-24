@@ -59,11 +59,11 @@ two blocks and the switcher.
 
 ## Character art
 
-Portraits are drawn in code by `js/portrait.js` — no images are loaded. That
-keeps the game tiny and lets a new character be five numbers, but it cannot
-reach the look of painted illustration. Painted art wins where it exists: see
-`img/README.md` to drop in real artwork per character, which the generated
-portrait then sits behind as a fallback.
+Eleven characters use hand-drawn artwork from `img/`, named after the
+character id. The rest are drawn in code by `js/portrait.js` from five values
+on each character — two hair colours, an eye colour, a skin tone, a hairstyle
+and a crest — so a character without art still has a face and the game never
+shows a broken image. See `img/README.md` to add more.
 
 
 ## Shipping a change
