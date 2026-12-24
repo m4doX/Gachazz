@@ -130,7 +130,11 @@ function adminUnlockAll() {
     if (!o) state.owned[c.id] = { level: 1, res: 6, copies: 7, arm: null };
     else { o.res = 6; o.copies = Math.max(o.copies, 7); }
   });
-  WEAPONS.forEach(w => { state.arms[w.id] = Math.max(armsOwned(w.id), 4); });
+  WEAPONS.forEach(w => {
+    state.arms[w.id] = Math.max(armsOwned(w.id), 6);   /* enough to refine AND carry */
+    state.armLv[w.id] = RARITY[w.rarity].cap;
+    state.armRef[w.id] = ARM_REF_MAX;
+  });
   /* the gold-paid upgrades finish; the Long Vigil has no ceiling, so it is
      left where it is rather than given an arbitrary number */
   UPGRADES.forEach(u => { if (u.pay !== 'gems') state.up[u.id] = u.max; });

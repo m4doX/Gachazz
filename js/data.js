@@ -433,6 +433,15 @@ const F = {
 
   upgradeCost(u, level) { return Math.round(u.base * Math.pow(u.growth, level)); },
 
+  /* A weapon's printed mods are what it gives at level 1, unrefined; both of
+     these multiply them. The numbers are far gentler than a character's own
+     levelling because a mod is a BONUS on top of a multiplier, not a stat:
+     scaling 0.42 attack the way a character scales would end at +320%. Fully
+     levelled and fully refined comes to about 3.8x the printed figure, which
+     is a real prize without making the character carrying it incidental. */
+  armLevelCost(level, rarity) { return Math.round(45 * Math.pow(level, 1.32) * (1 + (rarity - 3) * 0.35)); },
+  armGain(level, ref) { return (1 + 0.015 * (level - 1)) * (1 + 0.15 * ref); },
+
   /* a bought duplicate costs more the deeper the resonance already runs */
   dupePrice(rarity, res) {
     return Math.round(({ 3: 130, 4: 430, 5: 1500 })[rarity] * (1 + res * 0.55));
@@ -453,6 +462,7 @@ const F = {
 const COST = { one: 120, ten: 1100 };
 const SEALS = { perWarden: 3, firstWarden: 12 };
 const ARM_PRICE_GROWTH = 1.7;
+const ARM_REF_MAX = 5;
 /* The gate's odds, all in one place.
 
    The first cut ran a flat 1.2% for 65 pulls before soft pity moved at all,

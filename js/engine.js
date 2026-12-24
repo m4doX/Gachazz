@@ -24,6 +24,10 @@ function freshState() {
     v: 1,
     starlight: 2400, ember: 700, dust: 0, seals: 0,
     arms: {}, rites: {},
+    /* Kept beside the counts rather than inside them. state.arms has always
+       been a plain tally of copies and a dozen places read it that way; two
+       more maps migrate from any old save without touching one of them. */
+    armLv: {}, armRef: {},
     owned: {}, team: STARTER.slice(), depth: 0, stage: 1, advance: true,
     pity5: 0, pity4: 0, guaranteed: false, focus: 'kagari',
     /* The armoury gate keeps its own count of everything. Sharing pity between
@@ -76,6 +80,20 @@ function adopt(raw) {
     if (typeof state.stats[k] !== 'number' || !isFinite(state.stats[k])) state.stats[k] = 0;
   }
   state.arms = raw.arms || {};
+  state.armLv = raw.armLv || {};
+  state.armRef = raw.armRef || {};
+  /* A weapon sold or renamed out of the game must not leave numbers behind,
+     and a level past a cap that moved must come back down. */
+  for (const k in state.armLv) {
+    if (!WEAP[k]) { delete state.armLv[k]; continue; }
+    const v = Math.floor(state.armLv[k]);
+    state.armLv[k] = (isFinite(v) && v >= 1) ? Math.min(v, RARITY[WEAP[k].rarity].cap) : 1;
+  }
+  for (const k in state.armRef) {
+    if (!WEAP[k]) { delete state.armRef[k]; continue; }
+    const v = Math.floor(state.armRef[k]);
+    state.armRef[k] = (isFinite(v) && v >= 0) ? Math.min(v, ARM_REF_MAX) : 0;
+  }
   state.rites = raw.rites || {};
   state.seals = raw.seals || 0;
   /* saves written before the armoury existed carry no arm field */
@@ -204,7 +222,7 @@ function unitStats(id) {
   const o = state.owned[id], ch = BY_ID[id];
   if (!o || !ch) return null;
   const R = RARITY[ch.rarity], ro = ROLES[ch.role], rm = F.resonanceMult(o.res);
-  const w = (o.arm && WEAP[o.arm]) ? WEAP[o.arm].mods : {};
+  const w = (o.arm && WEAP[o.arm]) ? armMods(o.arm) : {};
   return {
     atk: F.statAt(R.atk * ro.atk, o.level) * rm
          * (1 + UP.prism.per * state.up.prism + UP.vigil.per * state.up.vigil
@@ -222,6 +240,60 @@ function unitStats(id) {
 /* --------------------------------------------------------------- armoury */
 
 function armsOwned(wid) { return state.arms[wid] || 0; }
+function armLevel(wid) { return state.armLv[wid] || 1; }
+function armRefine(wid) { return state.armRef[wid] || 0; }
+function armCap(wid) { return WEAP[wid] ? RARITY[WEAP[wid].rarity].cap : 1; }
+function armLevelCost(wid) { return F.armLevelCost(armLevel(wid), WEAP[wid].rarity); }
+
+/* What the weapon actually gives, once its level and refinement are counted.
+   `cd` is deliberately left alone: it is a whole turn off a cooldown, and
+   multiplying it would hand a fully refined staff twelve free turns. */
+function armMods(wid) {
+  const w = WEAP[wid];
+  if (!w) return {};
+  const k = F.armGain(armLevel(wid), armRefine(wid));
+  const out = {};
+  for (const key in w.mods) out[key] = key === 'cd' ? w.mods[key] : w.mods[key] * k;
+  return out;
+}
+
+function armLevelUp(wid, times) {
+  const cap = armCap(wid);
+  let n = 0;
+  while (n < times && armLevel(wid) < cap) {
+    const c = armLevelCost(wid);
+    if (state.ember < c) break;
+    state.ember -= c;
+    state.armLv[wid] = armLevel(wid) + 1;
+    n++;
+  }
+  return n;
+}
+
+function armLevelsAfford(wid) {
+  const cap = armCap(wid);
+  let lv = armLevel(wid), purse = state.ember, n = 0;
+  while (lv < cap) {
+    const c = F.armLevelCost(lv, WEAP[wid].rarity);
+    if (purse < c) break;
+    purse -= c; lv++; n++;
+  }
+  return n;
+}
+
+/* Refining eats a spare copy. That is the whole decision: a duplicate is
+   either a second weapon for a second character or a deeper version of the
+   one you have, and it cannot be both. Characters do not face this because a
+   character cannot stand in two posts at once. */
+function armCanRefine(wid) {
+  return armRefine(wid) < ARM_REF_MAX && armsFree(wid) >= 1 && armsOwned(wid) >= 2;
+}
+function armRefineUp(wid) {
+  if (!armCanRefine(wid)) return false;
+  state.arms[wid] = armsOwned(wid) - 1;
+  state.armRef[wid] = armRefine(wid) + 1;
+  return true;
+}
 function armsEquipped(wid) {
   return Object.keys(state.owned).filter(id => state.owned[id].arm === wid).length;
 }

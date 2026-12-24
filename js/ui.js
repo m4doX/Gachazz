@@ -6,7 +6,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 let view = 'vigil';
 let rosterFilter = 'all';
-let sheetId = null;
+let sheetId = null, sheetArm = null;
 let arenaBuilt = null;      /* the battle object whose DOM is on screen */
 let newSince = {};          /* ids summoned this session, for the badge */
 let lastTabSig = '';        /* tab markup only rebuilds when the badges change */
@@ -465,9 +465,147 @@ function renderKeep() {
   $('keep-count').textContent = owned.length + ' of ' + CHARACTERS.length + ' found'
     + (maxed ? ' \u00b7 ' + maxed + ' maxed' : '');
 
+  renderArmoury();
+  ['chars', 'arms'].forEach(k => { $('pane-keep-' + k).hidden = k !== keepTab; });
+  document.querySelectorAll('#keep-tabs [data-keep]').forEach(b =>
+    b.setAttribute('aria-selected', b.dataset.keep === keepTab));
+
   $('filters').innerHTML = [['all', 'Everyone'], ['owned', 'Found'], ['maxed', 'Maxed'], ['missing', 'Unfound']]
     .concat(Object.keys(ELEMENTS).map(k => [k, ELEMENTS[k].name]))
     .map(([k, label]) => `<button data-filter="${k}" aria-pressed="${rosterFilter === k}">${label}</button>`).join('');
+}
+
+
+/* -------------------------------------------------------------- the armoury
+
+   The same screen as the roster, for the other half of the collection. A
+   weapon levels on gold exactly as a character does, and a duplicate deepens
+   it exactly as a duplicate deepens a character — except that refining EATS
+   the spare copy, because a weapon can be in two places at once in a way a
+   person cannot. That is the only real difference between the two panes and
+   the sheet says so out loud. */
+
+let keepTab = 'chars', armFilter = 'all';
+
+function setKeepTab(id) { keepTab = id; renderKeep(); $('dock').scrollTop = 0; }
+
+function refBadge(ref) {
+  if (ref >= ARM_REF_MAX) return '<span class="res max" title="Fully refined \u2014 spare copies stay spare">MAX</span>';
+  if (ref > 0) return '<span class="res">R' + roman(ref) + '</span>';
+  return '';
+}
+
+function armCardMarkup(wid) {
+  const w = WEAP[wid], n = armsOwned(wid), owned = n > 0;
+  const on = armsEquipped(wid);
+  const owner = w.sig && BY_ID[w.sig] ? BY_ID[w.sig] : null;
+  return `<button class="rc arm ${owned ? 'own-' + w.rarity : 'locked'}${glow(w.rarity)}" data-armch="${wid}">
+    <span class="stars">${RARITY[w.rarity].stars}</span>
+    ${owned ? refBadge(armRefine(wid)) : ''}
+    ${armArt(w)}
+    ${on ? `<span class="inteam">${on > 1 ? on + ' carried' : 'carried'}</span>` : ''}
+    <span class="meta">
+      <span class="nm">${esc(w.name)}</span>
+      <span class="ep">${owner ? esc(owner.name) + '&rsquo;s signature' : esc(w.kind)}</span>
+      <span class="row">
+        <span>${owned ? '&times;' + n + ' held' : w.gate ? 'at the gate' : 'in the forge'}</span>
+        <span class="lv num">${owned ? 'Lv ' + armLevel(wid) : '\u2014'}</span>
+      </span>
+    </span></button>`;
+}
+
+function renderArmoury() {
+  let list = WEAPONS.slice();
+  if (armFilter === 'owned') list = list.filter(w => armsOwned(w.id));
+  else if (armFilter === 'missing') list = list.filter(w => !armsOwned(w.id));
+  else if (armFilter === 'sig') list = list.filter(w => w.sig);
+  else if (armFilter === 'maxed') list = list.filter(w => armRefine(w.id) >= ARM_REF_MAX);
+  list.sort((a, b) => (!!armsOwned(b.id) - !!armsOwned(a.id)) || (b.rarity - a.rarity)
+    || (armLevel(b.id) - armLevel(a.id)) || a.name.localeCompare(b.name));
+
+  $('armgrid').innerHTML = list.length
+    ? list.map(w => armCardMarkup(w.id)).join('')
+    : '<p class="hint" style="grid-column:1/-1;margin:0">Nothing here yet.</p>';
+
+  const held = WEAPONS.filter(w => armsOwned(w.id)).length;
+  const refined = WEAPONS.filter(w => armRefine(w.id) >= ARM_REF_MAX).length;
+  $('arm-count').textContent = held + ' of ' + WEAPONS.length + ' held'
+    + (refined ? ' \u00b7 ' + refined + ' refined' : '');
+
+  $('armfilters').innerHTML = [['all', 'Everything'], ['owned', 'Held'], ['sig', 'Signatures'],
+                               ['maxed', 'Refined'], ['missing', 'Missing']]
+    .map(([k, label]) => `<button data-armfilter="${k}" aria-pressed="${armFilter === k}">${label}</button>`).join('');
+}
+
+function openArmSheet(wid) {
+  sheetId = null; sheetArm = wid;
+  const w = WEAP[wid], box = $('sheetbox');
+  const n = armsOwned(wid), owner = w.sig && BY_ID[w.sig] ? BY_ID[w.sig] : null;
+
+  if (!n) {
+    box.innerHTML = `
+      <div class="top"><div class="art">${armArt(w)}</div>
+        <div style="min-width:0">
+          <h3>${esc(w.name)}</h3>
+          <div class="ep">${owner ? esc(owner.name) + '&rsquo;s signature' : esc(w.kind)} \u00b7 ${RARITY[w.rarity].stars}</div>
+          <div class="line">${esc(w.text)}</div>
+          <div class="line">Not yet held. ${w.gate
+            ? 'The armoury gate is the only place it turns up \u2014 the forge does not stock the signatures.'
+            : 'The forge will make one, in the Store.'}</div>
+        </div>
+      </div>
+      <div class="skillbox"><div class="sn">At level 1</div><div class="sd">${modLines(w.mods)}</div></div>
+      <div class="acts"><button class="btn quiet" data-close="1">Close</button></div>`;
+    $('sheet').hidden = false;
+    return;
+  }
+
+  const lv = armLevel(wid), cap = armCap(wid), ref = armRefine(wid);
+  const maxed = lv >= cap, cost = armLevelCost(wid), afford = armLevelsAfford(wid);
+  const mods = armMods(wid);
+  const carriers = Object.keys(state.owned).filter(id => state.owned[id].arm === wid).map(id => BY_ID[id].name);
+  const spare = armsFree(wid);
+  const refFull = ref >= ARM_REF_MAX;
+
+  box.innerHTML = `
+    <div class="top"><div class="art">${armArt(w)}</div>
+      <div style="min-width:0">
+        <h3>${esc(w.name)}</h3>
+        <div class="ep">${owner ? esc(owner.name) + '&rsquo;s signature' : esc(w.kind)} \u00b7 ${RARITY[w.rarity].stars}</div>
+        <div class="resbar" title="Refinement ${ref} of ${ARM_REF_MAX}">
+          ${[1, 2, 3, 4, 5].map(i => `<i class="${ref >= i ? 'on' : ''}"></i>`).join('')}
+        </div>
+        <div class="line">&ldquo;${esc(w.text)}&rdquo;</div>
+      </div>
+    </div>
+    <div class="statgrid num">
+      <div><span>Level</span><span>${lv} / ${cap}</span></div>
+      <div><span>Copies held</span><span>${n}</span></div>
+      <div><span>Refinement</span><span>${ref ? roman(ref) : '\u2014'} ${ref ? '(\u00d7' + F.armGain(1, ref).toFixed(2) + ')' : ''}</span></div>
+      <div><span>Spare</span><span>${spare}</span></div>
+    </div>
+    <div class="skillbox">
+      <div class="sn">What it gives <span style="color:var(--muted);font-size:11.5px">\u00b7 at level ${lv}${ref ? ', refinement ' + roman(ref) : ''}</span></div>
+      <div class="sd">${modLines(mods)}</div>
+    </div>
+    <div class="armrow">
+      <div class="lab">Carried by</div>
+      <div class="cur ${carriers.length ? '' : 'none'}">${carriers.length ? esc(carriers.join(', ')) : 'Nobody \u2014 equip it from a character\u2019s sheet'}</div>
+    </div>
+    <div class="acts">
+      <button class="btn gold" data-armlv="1" ${maxed || state.ember < cost ? 'disabled' : ''}>
+        Level up<span class="sub">${maxed ? 'at cap' : fmt(cost) + ' \u2726'}</span></button>
+      <button class="btn" data-armlv="max" ${afford < 1 ? 'disabled' : ''}>
+        Level \u00d7${afford}<span class="sub">spend what you have</span></button>
+      <button class="btn" data-armref="1" ${armCanRefine(wid) ? '' : 'disabled'}>
+        ${refFull ? 'Fully refined' : 'Refine'}<span class="sub">${refFull
+          ? 'spare copies stay spare'
+          : n < 2 ? 'your last copy stays whole'
+          : spare < 1 ? 'every copy is carried'
+          : 'consumes one spare copy'}</span></button>
+      <button class="btn quiet" data-close="1">Close</button>
+    </div>`;
+  $('sheet').hidden = false;
 }
 
 function openSheet(id) {
@@ -541,10 +679,16 @@ function openSheet(id) {
 function armRow(id, o) {
   const equipped = o.arm && WEAP[o.arm] ? WEAP[o.arm] : null;
   const options = WEAPONS.filter(w => armsFree(w.id) > 0 || o.arm === w.id);
+  /* The printed mods are level-1 figures. Showing them here while the sheet's
+     stats use the levelled ones would have the two disagree on the same row. */
   return `<div class="armrow">
     <div class="lab">Armament</div>
     <div class="cur ${equipped ? '' : 'none'}">
-      ${equipped ? esc(equipped.name) + ' — ' + modLines(equipped.mods) : 'None carried'}
+      ${equipped
+        ? esc(equipped.name) + ' <span class="armlv">Lv ' + armLevel(o.arm)
+          + (armRefine(o.arm) ? ' · R' + roman(armRefine(o.arm)) : '') + '</span> — '
+          + modLines(armMods(o.arm))
+        : 'None carried'}
     </div>
     <div class="armpick">
       ${options.map(w => `<button data-equip="${id}:${w.id}" aria-pressed="${o.arm === w.id}"
@@ -736,7 +880,7 @@ function reformVigil() {
    repeat only starts after a held pause, the native click handles the single
    tap, and when the repeat did run its click is swallowed in the capture
    phase so the release does not buy one extra. */
-const HOLD_SELECTORS = '[data-up],[data-lv],[data-arm],[data-font]';
+const HOLD_SELECTORS = '[data-up],[data-lv],[data-arm],[data-font],[data-armlv]';
 
 function wireHold() {
   let timer = null, sel = '', gap = 0, fired = false, ox = 0, oy = 0;
@@ -755,8 +899,8 @@ function wireHold() {
   document.addEventListener('pointerdown', e => {
     const t = e.target.closest(HOLD_SELECTORS);
     if (!t || t.disabled) return;
-    const key = ['up', 'lv', 'arm', 'font'].find(k => t.dataset[k] !== undefined);
-    sel = '[data-' + key + '="' + CSS.escape(t.dataset[key]) + '"]';
+    const key = ['up', 'lv', 'armlv', 'arm', 'font'].find(k => t.dataset[k] !== undefined);
+    sel = '[data-' + (key === 'armlv' ? 'armlv' : key) + '="' + CSS.escape(t.dataset[key]) + '"]';
     gap = 190; ox = e.clientX; oy = e.clientY;
     timer = setTimeout(step, 420);                   /* a tap is under this */
   });
@@ -812,7 +956,7 @@ function wire() {
   paintGateToggle();
 
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font],[data-shop],[data-gate],[data-wvow]');
+    const t = e.target.closest('[data-tab],[data-vow],[data-char],[data-slot],[data-filter],[data-up],[data-forge],[data-lv],[data-team],[data-close],[data-arm],[data-rite],[data-dupe],[data-equip],[data-font],[data-shop],[data-gate],[data-wvow],[data-keep],[data-armch],[data-armfilter],[data-armlv],[data-armref]');
 
     if (e.target.closest('#crystal')) {
       const r = channel();
@@ -833,6 +977,24 @@ function wire() {
     if (t.dataset.shop) { setStoreTab(t.dataset.shop); return; }
     if (t.dataset.vow) { state.focus = t.dataset.vow; renderSummon(); save(); return; }
     if (t.dataset.gate) { setGateTab(t.dataset.gate); return; }
+    if (t.dataset.keep) { setKeepTab(t.dataset.keep); return; }
+    if (t.dataset.armch) { openArmSheet(t.dataset.armch); return; }
+    if (t.dataset.armfilter) { armFilter = t.dataset.armfilter; renderArmoury(); return; }
+    if (t.dataset.armlv) {
+      const n = t.dataset.armlv === 'max' ? armLevelsAfford(sheetArm) : 1;
+      const got = armLevelUp(sheetArm, n);
+      if (got) toast(WEAP[sheetArm].name + ' reaches level ' + armLevel(sheetArm) + '.', 'good');
+      openArmSheet(sheetArm); renderBar(); if (view === 'keep') renderKeep();
+      save(); return;
+    }
+    if (t.dataset.armref) {
+      const name = WEAP[sheetArm].name;
+      if (armRefineUp(sheetArm)) {
+        toast(name + ' is refined to ' + roman(armRefine(sheetArm)) + '. One spare copy went into it.', 'gold');
+      }
+      openArmSheet(sheetArm); renderBar(); if (view === 'keep') renderKeep();
+      save(); return;
+    }
     if (t.dataset.wvow) { state.wfocus = t.dataset.wvow; renderSummon(); save(); return; }
     if (t.dataset.filter) { rosterFilter = t.dataset.filter; renderKeep(); return; }
     if (t.dataset.char) { openSheet(t.dataset.char); return; }

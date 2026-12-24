@@ -1307,3 +1307,14 @@ html[data-skin="sakura"] .arena { border: 1px solid #2b2440; }
 #gate[data-mode="forge"][data-tier="4"] {
   background: radial-gradient(circle at 50% 54%, rgba(26,16,46,.94), rgba(3,2,6,.99));
 }
+
+.keeppane[hidden] { display: none; }
+#keep-tabs, #gate-tabs { margin-bottom: 8px; }
+.armrow .cur .armlv {
+  font-size: 11px; color: var(--gold-hi); border: 1px solid rgba(227,177,99,.4);
+  border-radius: 5px; padding: 0 5px; margin-left: 2px;
+}
+/* "carried" rides at bottom-right on a character card, where the epithet is
+   short. A weapon's epithet is "Someone's signature" and reaches further, so
+   on these cards it tucks under the stars instead of across the text. */
+.rc.arm .inteam { top: 19px; left: 6px; right: auto; bottom: auto; }

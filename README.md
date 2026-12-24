@@ -182,6 +182,37 @@ close on the centre, strike, and throw embers that *arc* — they have weight an
 fall back — while heat climbs out of the anvil line. Same skip, same reduced-
 motion rule, same guarantee that the cards arrive however it ends.
 
+## Two halves of one collection
+
+The Characters screen has the same two sub-tabs as Summon, for the same
+reason: a weapon you can pull is a thing you collect, and a thing you collect
+needs a shelf, a level and a use for its duplicates. The armoury pane is the
+roster pane with weapons in it — same cards, same rarity glow, same filters,
+same sheet, same press-and-hold levelling.
+
+One difference, and the sheet says it out loud: **refining eats the spare
+copy.** A character cannot stand in two posts at once, so a duplicate of one
+has nothing better to do than deepen them. A weapon can be carried by a
+second character, so every duplicate is a real choice — a second weapon, or a
+deeper version of the one you have. The last copy can never be consumed.
+
+Levels and refinement live in `state.armLv` and `state.armRef`, beside
+`state.arms` rather than inside it: the counts have always been a plain tally
+and a dozen places read them that way, so two new maps migrate from any old
+save without touching one of them. Both are clamped on load, and entries for
+weapons that no longer exist are dropped.
+
+`F.armGain` is deliberately far gentler than a character's own levelling
+(about 3.8x the printed figure at level 80, refinement V) because a weapon mod
+is a BONUS on a multiplier, not a stat — scaling 0.42 attack the way a
+character scales would end at +320% and make whoever carried it incidental.
+`cd` does not scale at all: it is a whole turn off a cooldown, and multiplying
+it would hand a refined staff twelve free turns.
+
+Capping a five-star weapon costs about 1.42x what capping a five-star
+character costs, so it reads as a second investment in someone rather than a
+formality.
+
 ## The economy
 
 Income is **geometric in depth**, because everything it buys is geometric too.
@@ -235,7 +266,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=23/?v=24/g' index.html     # the current value is 23
+    sed -i 's/?v=24/?v=25/g' index.html     # the current value is 24
 
 
 ## Where the money goes
