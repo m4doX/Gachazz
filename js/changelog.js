@@ -12,9 +12,18 @@
    "reform the vigil on team change".
 --------------------------------------------------------------------------- */
 
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.7';
 
 const CHANGELOG = [
+  { v: '2.7', date: '24 Dec', title: 'The forge takes its time',
+    notes: [
+      'A five-star weapon no longer lands on the first swing. The smith works the metal first \u2014 three ringing taps, each brighter than the last \u2014 and only then swings properly, and the blow throws turning light across the whole screen.',
+      'A three-star still takes a second and a bit. A five-star takes four. The skip works through all of it, as it always did.',
+      'A five-star in the results now has a light running round its edge and a sheen crossing its face, so you can see which card it is before you have read a word.',
+      'The weapons sit further off the edge of their cards. The blades were running into the border.',
+      'The Store\u2019s armoury showed the same plain sword against every weapon in it. It shows the right one now.',
+      'The version moved out of the middle of the menu and down to the foot of it, where it was always going to be less in the way.'
+    ] },
   { v: '2.6', date: '24 Dec', title: 'Every weapon is painted',
     notes: [
       'All eighteen weapons now have real artwork instead of the drawn shapes \u2014 in the armoury, on the banner, in the shop, on the forge screen and in every reveal.',

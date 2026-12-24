@@ -1717,3 +1717,61 @@ html[data-skin="sakura"] #profile .pfhead.plated::before {
       color-mix(in srgb, var(--armglow) 34%, transparent),
       color-mix(in srgb, var(--armglow) 10%, transparent) 48%, transparent 70%);
 }
+
+/* ------------------------------------------- room round the weapon art
+   The drawings were trimmed to their own edges when they were converted,
+   which is right for the big slots and too tight in a 78px reveal card,
+   where the blade ran into the border. The inset is on the painting layer
+   rather than the wrapper because the layer is absolutely positioned and
+   padding on a parent would not move it. */
+.art-paint.arm { inset: 7% 6%; }
+.card .art-paint.arm { inset: 11% 10%; }
+
+/* ---------------------------------------- a five-star worth looking at
+   The pulsing box-shadow every rarity-5 card gets is fine on a roster
+   tile and far too quiet for the one card in ten pulls you were hoping
+   for. These two add a light running round the edge and a sheen crossing
+   the face, on the weapon reveal only. */
+.card { position: relative; }
+.r5ring, .r5sheen {
+  position: absolute; inset: 0; border-radius: 10px;
+  overflow: hidden; pointer-events: none;
+}
+.r5ring {
+  z-index: 4; padding: 2px; box-sizing: border-box;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.r5ring::before {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: 260%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(from 0turn,
+    transparent 0 .50turn, rgba(255,226,170,.25) .62turn,
+    #ffe9bd .72turn, #fffaf0 .75turn, #ffe9bd .78turn,
+    rgba(255,226,170,.25) .88turn, transparent 1turn);
+  animation: r5spin 2.6s linear infinite;
+}
+@keyframes r5spin { to { rotate: 1turn; } }
+
+.r5sheen { z-index: 3; }
+.r5sheen::before {
+  content: ''; position: absolute; top: -60%; bottom: -60%; width: 34%; left: -60%;
+  background: linear-gradient(90deg, transparent, rgba(255,243,214,.5), transparent);
+  rotate: 16deg; animation: r5sweep 2.6s ease-in-out infinite;
+}
+@keyframes r5sweep {
+  0%, 48% { left: -60%; }
+  82%, 100% { left: 130%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r5ring::before, .r5sheen::before { animation: none; }
+  .r5sheen::before { opacity: 0; }
+}
+
+/* The store's weapon rows carry the painting at thumbnail size. The icon box
+   is square and the art is 4:5, so the wrapper sets the height and the box
+   lets it. */
+.item .icon { background: #0b0c18; }
+.item .icon .art-wrap { width: 100%; }
+.item .icon .art-paint.arm { inset: 5%; }

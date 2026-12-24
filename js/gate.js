@@ -225,11 +225,25 @@ function playGate(tier, done) {
 
 const STRIKE = 380;                  /* ms the two bars take to meet */
 
+/* The forge keeps its own numbers. TIER is shared with playGate, and moving
+   a five-star's `hold` there would quietly lengthen the character animation
+   too. A five-star here is a different event from a three-star rather than a
+   louder one: the smith works the metal first, three ringing taps that build,
+   and only then swings properly. */
+const FORGE = {
+  5: { strike: 620, taps: [0, 250, 480], work: 760, hold: 2500, rings: 5, sparks: 300, rays: 20 },
+  4: { strike: STRIKE, taps: [], work: 0 },
+  3: { strike: STRIKE, taps: [], work: 0 }
+};
+const TAP = 300;                     /* ms a single working tap rings for */
+
 function playForge(tier, done) {
   const wrap = $('gate'), cv = $('gate-fx');
   if (!gateOn() || calmMotion() || !wrap || !cv || !cv.getContext) { done(); return; }
 
   const T = TIER[tier] || TIER[3];
+  const F = FORGE[tier] || FORGE[3];
+  const HOLD = F.hold || T.hold, RINGS = F.rings || T.rings, NSPARK = F.sparks || T.sparks;
   const ctx = cv.getContext('2d');
   let over = false;
 
@@ -240,6 +254,7 @@ function playForge(tier, done) {
     GATE.stop = null;
     wrap.hidden = true;
     delete wrap.dataset.mode;
+    delete wrap.dataset.tier;
     window.removeEventListener('keydown', onKey);
     done();
   }
@@ -263,7 +278,7 @@ function playForge(tier, done) {
 
   /* Struck metal throws sparks upward and out, not evenly in a circle. */
   const sparks = [];
-  for (let i = 0; i < T.sparks * 1.2; i++) {
+  for (let i = 0; i < NSPARK * 1.2; i++) {
     const a = -Math.PI + Math.random() * Math.PI;        /* the upper half only */
     const s = 120 + Math.random() * 780;
     sparks.push({ x: 0, y: 0, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
@@ -277,7 +292,19 @@ function playForge(tier, done) {
                 ph: Math.random() * 6.2832, sw: 8 + Math.random() * 26 });
   }
 
-  const total = STRIKE + T.hold;
+  /* Each working tap throws its own, smaller handful. */
+  const taps = F.taps.map((at, i) => ({
+    at,
+    sparks: Array.from({ length: 22 + i * 12 }, () => {
+      const a = -Math.PI + Math.random() * Math.PI;
+      const sp = 80 + Math.random() * 380;
+      return { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+               r: 0.6 + Math.random() * 1.5, life: 0.42 + Math.random() * 0.38 };
+    })
+  }));
+
+  const BLOW = F.strike + F.work;          /* when the real swing lands */
+  const total = BLOW + HOLD;
   const t0 = performance.now();
 
   function frame(now) {
@@ -285,8 +312,8 @@ function playForge(tier, done) {
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
 
-    if (t < STRIKE) {                            /* ------------- the closing */
-      const k = t / STRIKE, e = k * k * k;       /* slow, then sudden */
+    if (t < F.strike) {                          /* ------------- the closing */
+      const k = t / F.strike, e = k * k * k;     /* slow, then sudden */
       const gap = (W * 0.55) * (1 - e);
       const h = 3 + 26 * e;
       [-1, 1].forEach(side => {
@@ -303,9 +330,59 @@ function playForge(tier, done) {
       ctx.fillStyle = T.hue[0];
       ctx.fillRect(cx - 26, cy - 1.5, 52, 3);
 
+    } else if (t < BLOW) {                       /* ------------ working it */
+      /* The metal is held in the fire and tapped. Each tap is the real thing
+         in miniature, and each one is brighter, so the swing that follows has
+         something to be bigger than. */
+      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(t / 60);
+      ctx.fillStyle = T.hue[0];
+      ctx.fillRect(cx - 30, cy - 2, 60, 4);
+
+      taps.forEach((tp, i) => {
+        const age = t - F.strike - tp.at;
+        if (age < 0 || age > TAP) return;
+        const k = age / TAP, grow = 0.6 + 0.2 * i;
+
+        ctx.globalAlpha = (1 - k) * (1 - k) * 0.55 * grow;
+        const fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.22 * grow * (0.4 + k * 2));
+        fg.addColorStop(0, T.hue[0]);
+        fg.addColorStop(0.45, T.hue[1]);
+        fg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.globalAlpha = (1 - k) * 0.5;
+        ctx.strokeStyle = T.hue[1];
+        ctx.lineWidth = 1.8 * (1 - k) + 0.4;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, W * 0.34 * grow * k, H * 0.05 * grow * k, 0, 0, 6.2832);
+        ctx.stroke();
+
+        const ss = age / 1000;
+        for (const p of tp.sparks) {
+          const a2 = ss / p.life;
+          if (a2 > 1) continue;
+          const x = cx + p.vx * ss, y = cy + p.vy * ss + 0.5 * G * ss * ss;
+          if (y > H + 10) continue;
+          ctx.globalAlpha = (1 - a2) * (1 - a2) * 0.9;
+          ctx.fillStyle = a2 > 0.55 ? T.hue[2] : T.hue[1];
+          ctx.beginPath();
+          ctx.arc(x, y, p.r * (1 - a2 * 0.4), 0, 6.2832);
+          ctx.fill();
+        }
+      });
+
     } else {                                     /* -------------- the strike */
-      const u = (t - STRIKE) / T.hold;           /* 0 -> 1 across the hold */
-      const s = (t - STRIKE) / 1000;             /* seconds, for the physics */
+      const u = (t - BLOW) / HOLD;               /* 0 -> 1 across the hold */
+      const s = (t - BLOW) / 1000;               /* seconds, for the physics */
+
+      /* A five-star whites the screen out for a tenth of a second. Nothing
+         else in the game does this, which is the whole point of it. */
+      if (F.rays && u < 0.1) {
+        ctx.globalAlpha = (1 - u / 0.1) * 0.6;
+        ctx.fillStyle = T.hue[0];
+        ctx.fillRect(0, 0, W, H);
+      }
 
       /* the flash, gone almost at once */
       if (u < 0.18) {
@@ -319,8 +396,26 @@ function playForge(tier, done) {
         ctx.fillRect(0, 0, W, H);
       }
 
+      /* light thrown off the metal, turning slowly as it goes */
+      if (F.rays && u < 0.8) {
+        const spin = s * 0.38, fade = 1 - u / 0.8;
+        const len = Math.max(W, H) * (0.22 + 0.85 * u);
+        ctx.fillStyle = T.hue[1];
+        for (let i = 0; i < F.rays; i++) {
+          const ang = spin + i * 6.2832 / F.rays;
+          const wd = 0.028 + 0.022 * Math.abs(Math.sin(i * 2.3));
+          ctx.globalAlpha = fade * fade * 0.30;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(ang - wd) * len, cy + Math.sin(ang - wd) * len);
+          ctx.lineTo(cx + Math.cos(ang + wd) * len, cy + Math.sin(ang + wd) * len);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
       /* shockwaves along the anvil, flat and wide rather than round */
-      for (let i = 0; i < T.rings; i++) {
+      for (let i = 0; i < RINGS; i++) {
         const d = u - i * 0.13;
         if (d <= 0 || d > 1) continue;
         ctx.globalAlpha = (1 - d) * 0.55;

@@ -281,30 +281,6 @@ function portraitSVG(ch) {
 </svg>`;
 }
 
-/* ------------------------------------------------------------- weapons */
-
-function weaponSVG(kind, rarity) {
-  const tone = { 3: '#9fb0c8', 4: '#a99af2', 5: '#f0c070' }[rarity] || '#9fb0c8';
-  const dark = shade(tone, -0.45);
-  const body = {
-    sword: `<path d="M30,8 L36,14 L18,46 L14,42 Z" fill="${tone}"/>
-            <path d="M14,42 L18,46 L10,54 L8,50 Z" fill="${dark}"/>
-            <path d="M28,6 L38,16" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>`,
-    greatsword: `<path d="M30,4 L40,14 L18,48 L10,40 Z" fill="${tone}"/>
-            <path d="M24,2 L42,20" stroke="${dark}" stroke-width="5" stroke-linecap="round"/>
-            <path d="M10,40 L18,48 L8,56 L4,50 Z" fill="${dark}"/>`,
-    shield: `<path d="M24,6 C34,10 40,10 44,8 C44,30 38,44 24,52 C10,44 4,30 4,8 C8,10 14,10 24,6 Z" fill="${tone}"/>
-            <path d="M24,14 C30,16 34,16 36,15 C36,30 32,38 24,43 C16,38 12,30 12,15 C14,16 18,16 24,14 Z" fill="${dark}" opacity=".55"/>`,
-    staff: `<path d="M24,14 L24,54" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="24" cy="12" r="9" fill="none" stroke="${tone}" stroke-width="3"/>
-            <circle cx="24" cy="12" r="4" fill="${tone}"/>`,
-    needle: `<path d="M26,4 L30,8 L12,50 L8,46 Z" fill="${tone}"/>
-            <circle cx="28" cy="6" r="4" fill="${dark}"/>`
-  }[kind] || '';
-  return `<svg viewBox="0 0 48 60" class="wp" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="24" cy="30" r="22" fill="${tone}" opacity=".07"/>${body}</svg>`;
-}
-
 /* --------------------------------------------------------------- foes */
 
 function foeSVG(shape, element, big) {

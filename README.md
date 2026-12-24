@@ -275,7 +275,15 @@ Eighteen cut-outs in `img/arm/<id>.webp`, keyed to the weapon's own id, all
 the sheet, the banner slot and the reveal, so `contain` crops nothing
 anywhere and one file serves every size.
 
-`armArt()` in `js/armory.js` is the only place that decides. It keeps the
+`armArt()` in `js/armory.js` is the only place that decides, and that is
+load-bearing. There used to be a second `weaponSVG` in `portrait.js` taking
+`(kind, rarity)` while the real one takes the weapon object. Both are plain
+globals, so whichever script loaded last won, and the Store's call still
+used the old signature: every row in the armoury drew the same default
+sword for months without a single error in the console. The dead copy is
+gone. Do not add a second function with a name this file already uses.
+
+`armArt()` It keeps the
 generated shape in the markup and hides it with `visibility`, exactly as
 the portraits do, because a hidden element still sizes its parent and a
 removed one does not. Add a weapon to `data.js` without an image and it
@@ -416,7 +424,7 @@ both carrying `?v=15`, and anyone who had loaded the site in between kept the
 first deploy's CSS and JS under URLs the second deploy reused: new HTML, old
 everything else, a layout in pieces. The number is cheap. Reusing it is not.
 
-    sed -i 's/?v=30/?v=31/g' index.html     # the current value is 30
+    sed -i 's/?v=31/?v=32/g' index.html     # the current value is 31
 
 
 ## Where the money goes

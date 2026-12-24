@@ -393,8 +393,12 @@ function doSummon(n) {
   if (arm) {
     sheet = res.map((r, i) => {
       const w = WEAP[r.id];
+      /* The ring and the sheen are real elements rather than pseudo-elements
+         because both have to spin and sweep inside the card's rounded clip,
+         and a pseudo-element cannot carry its own overflow. */
       return `<div class="card r${r.rarity}${glow(r.rarity)}" style="animation-delay:${i * 90}ms">
         ${armArt(w)}
+        ${r.rarity === 5 ? '<i class="r5ring" aria-hidden="true"></i><i class="r5sheen" aria-hidden="true"></i>' : ''}
         <div class="tag">
           <span class="pip">${RARITY[r.rarity].stars}</span>
           <span class="nm">${esc(w.name)}</span>
@@ -772,7 +776,7 @@ function renderStore() {
       const p = armPrice(w.id), have = armsOwned(w.id), free = armsFree(w.id);
       const can = state.ember >= p.ember && state.seals >= p.seals;
       return `<div class="item rar-${w.rarity}">
-        <div class="icon">${weaponSVG(w.kind, w.rarity)}</div>
+        <div class="icon">${armArt(w)}</div>
         <div>
           <span class="pip">${RARITY[w.rarity].stars}</span>
           <h3>${esc(w.name)}</h3>
